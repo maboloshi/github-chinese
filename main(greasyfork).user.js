@@ -11,6 +11,7 @@
 // @match        https://skills.github.com/*
 // @match        https://gist.github.com/*
 // @match        https://www.githubstatus.com/*
+// @match        https://cli.github.com/*
 // @require      https://greasyfork.org/scripts/435207-github-%E4%B8%AD%E6%96%87%E5%8C%96%E6%8F%92%E4%BB%B6-%E4%B8%AD%E6%96%87%E8%AF%8D%E5%BA%93%E8%A7%84%E5%88%99/code/GitHub%20%E4%B8%AD%E6%96%87%E5%8C%96%E6%8F%92%E4%BB%B6%20-%20%E4%B8%AD%E6%96%87%E8%AF%8D%E5%BA%93%E8%A7%84%E5%88%99.js?v1.9.2.4-2026-10-14
 // @run-at       document-end
 // @grant        GM_xmlhttpRequest
@@ -541,7 +542,8 @@
         const siteMapping = {
             'gist.github.com': 'gist',
             'www.githubstatus.com': 'status',
-            'skills.github.com': 'skills'
+            'skills.github.com': 'skills',
+            'cli.github.com': 'cli'
         };
         const site = siteMapping[location.hostname] || 'github'; // 站点
         const pathname = location.pathname; // 当前路径
@@ -558,34 +560,35 @@
 
         // 优先匹配 body 的 class
         let page, t = document.body.className.match(I18N.conf.rePageClass);
-        if (t) {
-            if (t[1] === 'page-profile') {
-                let matchResult = location.search.match(/tab=(\w+)/);
-                if (matchResult) {
-                    page = 'page-profile/' + matchResult[1];
+        switch (true) {
+            case !!t: {
+                if (t[1] === 'page-profile') {
+                    const matchResult = location.search.match(/tab=(\w+)/);
+                    page = matchResult
+                        ? 'page-profile/' + matchResult[1]
+                        : pathname.match(/\/(stars)/) ? 'page-profile/stars' : 'page-profile';
                 } else {
-                    page = pathname.match(/\/(stars)/) ? 'page-profile/stars' : 'page-profile';
+                    page = t[1];
                 }
-            } else {
-                page = t[1];
+                break;
             }
-        } else if (site === 'gist') { // Gist 站点
-            page = 'gist';
-        } else if (site === 'status') {  // GitHub Status 页面
-            page = 'status';
-        } else if (site === 'skills') {  // GitHub Skills 页面
-            page = 'skills';
-        } else if (pathname === '/' && site === 'github') { // github.com 首页
-            page = isLogin ? 'page-dashboard' : 'homepage';
-        } else if (isRepository) { // 仓库页
-            t = pathname.match(I18N.conf.rePagePathRepo);
-            page = t ? 'repository/' + t[1] : 'repository';
-        } else if (isOrganization) { // 组织页
-            t = pathname.match(I18N.conf.rePagePathOrg);
-            page = t ? 'orgs/' + (t[1] || t.slice(-1)[0]) : 'orgs';
-        } else {
-            t = pathname.match(I18N.conf.rePagePath);
-            page = t ? (t[1] || t.slice(-1)[0]) : false; // 取页面 key
+            case ['gist', 'status', 'skills', 'cli'].includes(site):
+                page = site;
+                break;
+            case pathname === '/' && site === 'github': // github.com 首页
+                page = isLogin ? 'page-dashboard' : 'homepage';
+                break;
+            case isRepository: // 仓库页
+                t = pathname.match(I18N.conf.rePagePathRepo);
+                page = t ? 'repository/' + t[1] : 'repository';
+                break;
+            case isOrganization: // 组织页
+                t = pathname.match(I18N.conf.rePagePathOrg);
+                page = t ? 'orgs/' + (t[1] || t.slice(-1)[0]) : 'orgs';
+                break;
+            default:
+                t = pathname.match(I18N.conf.rePagePath);
+                page = t ? (t[1] || t.slice(-1)[0]) : false; // 取页面 key
         }
 
         if (!page || !I18N[lang][page]) {
@@ -610,7 +613,24 @@
                 }
             }
         }
-        document.title = str;
+        document.title = str ? applyCliPunctuation(key, str) : str;
+    }
+
+    function applyCliPunctuation(source, text) {
+        if (page !== 'cli') return text;
+        const punctuation = [...source.matchAll(/[.!?,:;→]/g)]
+            .filter(match => !source[match.index + 1] || /\s/.test(source[match.index + 1]));
+        let result = text;
+        for (const match of punctuation) {
+            let index = Math.round(result.length * match.index / Math.max(source.length, 1));
+            while (index < result.length && !/\s/.test(result[index])) index++;
+            result = `${result.slice(0, index).trimEnd()}${match[0] === '→' && match.index > 0 && /\s/.test(source[match.index - 1]) ? ' ' : ''}${{ '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' }[match[0]]}${result.slice(index).trimStart()}`;
+        }
+        return result;
+    }
+
+    function normalizeCliLookupText(text) {
+        return text.replace(/[.!?,:;→]/g, '').replace(/\s+/g, ' ').trim();
     }
 
     /**
@@ -665,7 +685,7 @@
         let str = fetchTranslatedText(_key_neat); // 翻译已知页面 (局部优先)
 
         if (str && str !== _key_neat) { // 已知页面翻译完成
-            return text.replace(_key, str); // 替换原字符，保留首尾空白部分
+            return text.replace(_key, applyCliPunctuation(_key_neat, str)); // 替换原字符，保留首尾空白部分
         }
 
         return false;
@@ -680,6 +700,11 @@
 
         // 静态翻译
         let str = I18N[lang][page]['static'][key] || I18N[lang]['public']['static'][key]; // 默认翻译 公共部分
+        if (!str && page === 'cli') {
+            const normalizedKey = normalizeCliLookupText(key);
+            str = Object.entries(I18N[lang][page]['static'])
+                .find(([source]) => normalizeCliLookupText(source) === normalizedKey)?.[1];
+        }
 
         if (typeof str === 'string') {
             return str;
