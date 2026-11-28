@@ -18512,15 +18512,15 @@ defineI18nPage(I18N["zh-CN"], "repository/settings", () => ({ // 仓库设置 - 
                 "Remove image": "删除图片",
 
             "Features": "功能",
-            // "Wikis": "",
-                "Wikis host documentation for your repository.": "Wikis 为您的仓库托管文档。",
+            "Wikis": "Wiki",
+                "Wikis host documentation for your repository.": "使用 Wiki 托管仓库文档。",
                 "Restrict editing to collaborators only": "仅限协作者进行编辑",
                 "Restrict editing to users in teams with push access only": "仅限具有推送访问权限的团队中的成员进行编辑", //组织仓库
-                    "Public wikis will still be readable by everyone.": "公共 Wikis 仍然可供所有人阅读。",
+                    "Public wikis will still be readable by everyone.": "所有人仍可阅读公开的 Wiki。",
 
             // 私人库 启用 Wiki 提醒
                 "Upgrade or make this repository public to enable Wikis": "升级或公开此仓库，以启用 Wiki",
-                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wikis 是一种让他人贡献内容的简单方法。任何 GitHub 用户都可以创建和编辑页面，用于文档、示例、支持或任何您想要的东西。",
+                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wiki 便于他人贡献内容。任何 GitHub 用户都可以创建和编辑页面，用于文档、示例、支持或其他用途。",
                 // "Upgrade": "升级",
                     "Learn more about wikis": "了解更多关于 Wiki 的信息",
 
@@ -21166,6 +21166,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/pages", () => ({ // 仓库设
         [/Your site's DNS settings are using a custom subdomain, ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?), that's not set up with a correct CNAME record. We recommend you set this CNAME record to point at [YOUR USERNAME].github.io. For more information, see/, "您网站的 DNS 设置使用的是自定义子域 $1，该子域未设置正确的 CNAME 记录。我们建议您将此 CNAME 记录设置为指向 [YOUR USERNAME].github.io。有关详细信息，请参阅"],
         [/Something went wrong issuing a certificate for ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?). Please contact the Pages team./, "为 $1 颁发证书时出现问题。请联系 Pages 团队。"],
     ],
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "repository/settings/security_analysis", () => ({ // 仓库设置 - 高级安全 /<user-name>/<repo-name>/settings/security_analysis
