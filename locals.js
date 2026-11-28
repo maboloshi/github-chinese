@@ -19119,6 +19119,8 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/branch_protection_rules", () 
                     "Require approval of the most recent reviewable push": "要求批准最新的可审查推送",
                         "Whether the most recent reviewable push must be approved by someone other than the person who pushed it.": "最新的可审核推送是否必须得到推送者以外的其他人批准。",
                 "Require status checks to pass before merging": "要求在合并前通过状态检查",
+                    "No required checks": "尚未设置必需的检查",
+                    "No checks have been added": "未添加任何检查",
                     "Choose which": "选择那些",
                     "status checks": "状态检查",
                     "must pass before branches can be merged into a branch that matches this rule. When enabled, commits must first be pushed to another branch, then merged or pushed directly to a branch that matches this rule after status checks have passed.": "必须通过，才能将分支合并到符合此规则的分支。启用后，提交的内容必须先推送到另一个分支，然后在状态检查通过后再合并或直接推送到符合此规则的分支。",
@@ -19354,6 +19356,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设
                     "This ruleset will not be enforced": "规则将不被执行",
 
             "Bypass list": "旁路列表",
+                "Exempt roles, teams, agents, apps, and users from this ruleset by adding them to the bypass list.": "将角色、团队、智能体、应用和用户加入旁路列表，以免受此规则集约束。",
+                "Actors": "参与者",
+                "Roles": "角色",
+                "Apps": "应用",
+                "Others": "其他",
                 "Exempt roles, teams, and apps from this ruleset by adding them to the bypass list.": "通过将角色、团队和应用程序添加到旁路列表，使其免受此规则集的约束。",
                 "Exempt roles, teams, or apps from this ruleset by adding them to the bypass list.": "通过将角色、团队或应用程序添加到旁路列表，使其免受此规则集的约束。",
                 "Exempt roles or teams from this ruleset by adding them to the bypass list": "通过将角色或团队添加到旁路列表，使其免受此规则集的约束", // 组织设置
@@ -19390,6 +19397,8 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设
                 "Bypass list is empty": "旁路列表为空",
 
             "Target branches": "目标分支",
+            "Target tags": "目标标签",
+                "Which tags should be matched?": "应匹配哪些标签？",
                 "Which branches should be matched?": "哪些分支应匹配？",
                 "Which branches do you want to make a ruleset for?": "您想为哪些分支制定规则集？",
                 "Which tags do you want to make a ruleset for?": "您想为哪些标签制定规则集？", // 标签
@@ -19485,6 +19494,13 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设
 
             // 规则
             "Branch rules": "分支规则",
+            "Tag rules": "标签规则",
+                "Restrict code coverage": "限制代码覆盖率",
+                    "Enforce minimum line coverage thresholds on pull requests. This rule evaluates uploaded coverage data but does not wait for coverage uploads. To ensure coverage is evaluated before merging, make each status check associated with a coverage upload a required status check.": "对拉取请求强制执行最低行覆盖率阈值。此规则会评估已上传的覆盖率数据，评估过程不会等待数据上传。为确保在合并前完成评估，请将各项与覆盖率上传关联的状态检查设为必需。",
+                    "Minimum line coverage percentage": "最低行覆盖率",
+                    "The absolute minimum line coverage percentage required. Pull requests with line coverage below this threshold will be blocked.": "要求达到的最低行覆盖率。行覆盖率低于此阈值的拉取请求将被阻止。",
+                    "Maximum line coverage drop": "行覆盖率最大降幅",
+                    "The maximum percentage points that line coverage may drop relative to the default branch. Pull requests that reduce line coverage by more than this amount will be blocked.": "相较于默认分支，行覆盖率最多可下降的百分点。降幅超过此值的拉取请求将被阻止。",
             "rules": "规则",
                 "Which rules should be applied to the targets that you have selected?": "哪些规则应适用于您选择的目标？",
                 "Which rules should be applied?": "应适用哪些规则？",
@@ -19573,7 +19589,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设
                                     "Allow repositories and branches to be created if a check would otherwise prohibit it.": "允许创建仓库和分支，否则检查将禁止创建。",
                                 // "Enter the name of a status check": "输入状态检查的名称",
                                     // [/Add '(.*)'/, "添加 $1"],
-                                "No required checks": "无需进行必要的检查",
+                                "No required checks": "尚未设置必需的检查",
                                     "Add checks": "添加检查",
                                         "Add Checks": "添加检查",
                                             "Search for checks": "搜索检查",
@@ -19611,6 +19627,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设
 
                     "Automatically request Copilot code review": "自动请求 Copilot 代码审查",
                         "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and their premium requests quota has not reached the limit.": "如果作者有权访问 Copilot 代码审查并且其高级请求配额尚未达到限制，则自动请求 Copilot 对新的拉取请求进行代码审查。",
+                        "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and AI credits.": "如果作者有权使用 Copilot 代码审查且有可用的 AI 额度，则自动请求 Copilot 审查新建的拉取请求。",
                         "Review new pushes": "审查新的推送",
                         "Copilot automatically reviews each new push to the pull request.": "Copilot 自动审查拉取请求的每条新推送。",
                         "Review draft pull requests": "审查拉取请求草案", // #195 (https://github.com/maboloshi/github-chinese/issues/195#issue-2375583925)
