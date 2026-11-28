@@ -48,7 +48,7 @@ I18N.conf = {
     rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
-    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
+    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
 
     // 组织路径
     rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules\/insights|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
@@ -20070,10 +20070,87 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/actions", () => ({ // 仓库�
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
     "title": {
+        "static": {
+            "OIDC Configuration": "OIDC 配置",
+        },
         "regexp": [
             [/Actions settings/, "Actions 设置"],
             [/Runners/, "运行器"],
             [/Add new self-hosted runner/, "添加自托管运行器"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/actions/rules", () => ({ // 仓库设置 - Actions 策略
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/actions"]["static"],
+        "New actions policy": "新建 Actions 策略",
+        "Protect your most important actions workflows": "保护最重要的 Actions 工作流",
+        "define whether actions can run in specific contexts.": "定义 Actions 能否在特定情境下运行。",
+        "Policy": "策略",
+        "Enforcement status": "执行状态",
+        "Target workflows": "目标工作流",
+        "Which workflows should be matched?": "应匹配哪些工作流？",
+        "Workflow targeting criteria": "工作流匹配条件",
+        "Add target": "添加目标",
+        "Include:": "包含：",
+        "All workflows": "所有工作流",
+        "Target by inclusion or exclusion pattern": "按包含或排除模式选择目标",
+        "Include by pattern": "按模式包含",
+        "Exclude by pattern": "按模式排除",
+        "Workflows that match the matching pattern will be targeted by this policy.": "与此模式匹配的工作流将受到此策略约束。",
+        "Workflows that do not match the matching pattern will be targeted by this policy.": "与此模式不匹配的工作流将受到此策略约束。",
+        "Workflow path pattern": "工作流路径模式",
+        "Example patterns: \"": "模式示例：\"",
+        "Learn more about fnmatch": "深入了解 fnmatch",
+        "Add Inclusion pattern": "添加包含模式",
+        "Add Exclusion pattern": "添加排除模式",
+        "Which policies should be applied?": "应应用哪些策略？",
+        "Workflow execution protections": "工作流执行防护",
+        "GitHub features such as Dependabot, code scanning, Codespaces prebuilds, and Pages are exempt from these protections.": "Dependabot、代码扫描、代码空间预构建和 GitHub Pages 等 GitHub 功能不受这些防护规则限制。",
+        "Restrict actors": "限制触发者",
+        "Choose specific actors that are authorized to trigger Actions workflows.": "选择允许触发 Actions 工作流的触发者。",
+        "Allowed actors": "允许的触发者",
+        "All": "全部",
+        "Roles": "角色",
+        "Automations": "自动化",
+        "Add actors": "添加触发者",
+        "Select actors": "选择触发者",
+        "No actors have been added.": "尚未添加触发者。",
+        "Restrict events": "限制事件",
+        "Choose specific GitHub events that will trigger Actions workflows.": "选择可触发 Actions 工作流的 GitHub 事件。",
+        "Allowed events": "允许的事件",
+        "Deselect all": "取消全选",
+        "Add values": "添加值",
+        "Require lockfile": "要求使用锁定文件",
+        "Require workflows to use a lockfile.": "要求工作流使用锁定文件。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · (?:Actions policies|Ruleset) · (.+)$/, "设置 · Actions 策略 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/actions/rules/insights", () => ({ // 仓库设置 - Actions 策略洞察
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/actions"]["static"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["static"],
+        "Search or filter": "搜索或筛选",
+        "Workflow run": "工作流运行",
+        "triggered a pull_request_target workflow run": "触发了 pull_request_target 工作流运行",
+        "Evaluate": "评估",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-settings-insights"]["regexp"],
+        ...I18N["zh-CN"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Insights · (.+)$/, "设置 · Actions 策略洞察 · $1"],
         ],
     },
 }));
