@@ -21505,6 +21505,8 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/secrets", () => ({ // 仓库�
         // 操作机密 /<user-name>/<repo-name>/settings/secrets/actions
             "Actions secrets and variables": "Actions 机密和变量",
             "Agents secrets and variables": "智能体机密和变量",
+            "Agents secrets": "智能体机密",
+            "New secret": "新建机密",
                 "Anyone with collaborator access to this repository can use these secrets and variables for the Copilot cloud agent.": "任何拥有此仓库协作者权限的人都可以将这些机密和变量用于 Copilot 云端智能体。",
             "New repository secret": "新建仓库机密",
             "Secrets and variables allow you to manage reusable configuration data. Secrets are": "机密和变量允许您管理可重复使用的配置数据。机密是",
@@ -21640,6 +21642,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/secrets", () => ({ // 仓库�
             [/Add Actions variable/, "新建 Actions 变量"],
             [/Codespaces secrets/, "代码空间机密"],
             [/Add Codespaces secret/, "新建代码空间机密"],
+            [/^Agents secrets\b/, "智能体机密"],
+            [/^Add Agents secret\b/, "新建智能体机密"],
+            [/^Agents variables\b/, "智能体变量"],
+            [/^Dependabot secrets\b/, "Dependabot 机密"],
+            [/^Add Dependabot secret\b/, "新建 Dependabot 机密"],
         ],
     },
 }));
