@@ -4753,6 +4753,7 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                     "Included usage": "包含",
                         "Manage budgets": "管理预算",
                         "Actions minutes": "Actions 分钟数",
+                        "Included compute usage": "包含的计算用量",
                         "Git LFS bandwidth": "Git LFS 带宽",
                         "Git LFS storage": "Git LFS 存储",
                         "Packages data transfer": "软件包数据传输",
@@ -4785,6 +4786,7 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                     "Top four repositories this month": "上年排名前四的仓库",
 
                     "View all": "查看全部",
+                    "All other usage": "其他用量",
                     "usage": "用量",
                     "Gross amount": "总计",
                     "All other repositories": "其他",
@@ -4800,6 +4802,7 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                     "Copilot usage": "Copilot 用量",
                         "Total spend on Copilot for the selected timeframe, excluding applicable discounts.": "所选时间段内 Copilot 的总支出，不含适用折扣。",
                         "Total gross spend on Copilot for the selected timeframe including licenses and AI Credits.": "所选时间段内 Copilot 的总支出（含许可和 AI 额度）。",
+                        "Total gross spend on Copilot for the selected timeframe including licenses and AI credits.": "所选时间段内 Copilot 的总支出（含许可和 AI 额度）。",
 
                     "Billable licenses": "计费许可数",
                         "Billable licenses info": "计费许可信息",
@@ -4884,11 +4887,15 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                 "None": "无",
                 // "SKU": "库存单位",
             "Metered usage grouped by Product": "分组：产品",
+            "Group by: Products": "分组：产品",
+            "Metered usage grouped by products": "按产品分组的计费用量",
                 "actions": "Actions",
                 "codespaces": "代码空间",
 
                 "Products": "产品",
             "Metered usage grouped by SKU": "分组：库存单位",
+            "Group by: SKUs": "分组：库存单位",
+            "Metered usage grouped by skus": "按库存单位分组的计费用量",
                 "Actions storage": "Actions 存储",
                 "Codespaces storage": "代码空间存储",
                 "Actions Windows": "Actions Windows",
@@ -4898,6 +4905,8 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                 "Codespaces compute 2-core": "代码空间 - 双核",
                 "Copilot Premium Request": "Copilot 高级请求",
             "Metered usage grouped by Repository": "分组：仓库",
+            "Group by: Repositories": "分组：仓库",
+            "Metered usage grouped by repositories": "按仓库分组的计费用量",
                 "All other": "其他",
 
             "For license-based products, the price/unit is a prorated portion of the monthly price.": "对于基于许可证的产品，每单位价格为月度价格按比例分摊的部分。",
@@ -4962,9 +4971,15 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
 
         // AI 用量 https://github.com/settings/billing/ai_usage
             "AI usage": "AI 用量",
+            "Overage spend": "超额支出",
+            "Months": "月份",
+            "Accessing historical usage": "查看历史用量",
+            "GitHub now uses": "GitHub 现已使用",
+            "to track Copilot usage. Your past usage in premium request units for the selected timeframe is available via the AI usage report.": "统计 Copilot 用量。您可以通过 AI 用量报告查看所选时间段内按高级请求单位计量的历史用量。",
             "If enabled, you will be billed for additional AI credits usage after your included credits have been exhausted.": "启用后，在包含的积分用尽后，将按额外 AI 积分用量计费。",
 
         // 预算和警报 https://github.com/settings/billing/budgets
+            "Budgets": "预算",
            "Account budgets": "账户预算",
                 "Filter by scope, repository, product or SKU": "按范围、仓库、产品或 SKU 筛选",
                 "Scope:": "范围：",
@@ -4994,8 +5009,11 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
 
             "Budgets and Alerts": "预算和警报",
             "New monthly budget": "新建月度预算",
+            "New Copilot AI Credits": "新建 Copilot AI 额度预算",
+            "New Actions": "新建 Actions 预算",
             "Edit monthly budget": "编辑每月预算", // edit
                 "Create a budget to track spending for a selected product and scope.": "创建预算以跟踪选定产品和范围的支出。",
+                "Create a budget to track spending for a selected product and scope": "为选定产品和范围创建预算，以跟踪支出",
             // 缺失支付方式
                 "Payment method is missing":"支付方式缺失",
                 "Please set up a valid payment method before creating or adjusting your budget.": "请在创建或调整预算前设置有效的付款方式。",
@@ -5003,6 +5021,9 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
 
             "Budget type": "预算类型",
                 "Set budget for either a product or individual SKU within a product.": "为产品或产品中的单个 SKU 设置预算。",
+                "Set budget for either a product or individual SKU within a product": "为产品或产品中的单个 SKU 设置预算",
+                "AI credits budget": "AI 额度预算",
+                "Set a budget for all SKUs that consume AI credits": "为所有消耗 AI 额度的 SKU 设置预算",
                 "Product-level budget": "产品级预算",
                     "Codespaces": "代码空间",
                     "Actions": "Actions",
@@ -5016,6 +5037,11 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                     "Select an item": "选择项目",
 
             "Next: Configure budget": "下一步：配置预算",
+            "Set a budget amount to track your spending on a monthly basis": "设置预算金额以跟踪每月支出",
+            "Budget usage information": "预算用量说明",
+            "Usage before budget creation isn't counted in the current billing cycle": "当前计费周期内，创建预算前产生的用量不会计入预算",
+            "BudgetAmountInput": "预算金额",
+            "Receive emails when usage reaches 75%, 90%, and 100% of the budget amount": "当用量对应的支出达到预算金额的 75%、90% 和 100% 时接收电子邮件",
 
             "All Premium Request SKUs":"所有高级请求 SKU",
             "All AI Credit SKUs": "所有 AI 额度 SKU",
@@ -5061,6 +5087,7 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                 "Please add a payment method to use budgets.": "请添加付款方式，以便使用预算。",
 
         // 许可 https://github.com/settings/billing/licensing
+            "AI coding agent for tasks, projects, and automated work": "用于任务、项目和自动化工作的 AI 编程智能体",
             // Github Copllot
                 "Your AI pair programmer": "您的 AI 编程助理",
                     "Upgrade Individual Plan": "升级个人计划",
@@ -5138,7 +5165,7 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
             "Last payment": "最后一次支付",
                 "You have not made any payments.": "您尚未支付任何款项。",
 
-            "Coupon": "优惠劵",
+            "Coupon": "优惠券",
                 "Redeem a coupon": "兑换优惠券",
                 "You don't have an active coupon.": "您没有有效的优惠券。",
                 "* Discount only applies for GitHub Pro": "* 优惠仅限 GitHub Pro。",
@@ -5587,8 +5614,10 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
         "static": {
             "Billing Overview": "账单概览",
             "Billing Usage": "计费用量",
+            "AI usage": "AI 用量",
             "Premium request analytics": "高级请求分析",
             "Budgets": "预算",
+            "New monthly budget": "新建月度预算",
             "Billing": "账单",
             "Payment Information": "支付信息",
             "Payment history": "支付历史",
