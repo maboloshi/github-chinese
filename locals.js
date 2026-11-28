@@ -20460,6 +20460,18 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/code_review", () => (
                 "Go to repository rules": "前往仓库规则",
 
         "General settings": "常规设置",
+        "Maximum review effort": "最高审查力度",
+        "Limits the review effort Copilot can use in this repository. Organization and enterprise limits still apply.": "限制 Copilot 在此仓库可使用的审查力度。组织和企业的限制仍然适用。",
+        "No limit": "无限制",
+        "Copilot can use any available review effort": "Copilot 可以使用任意可用的审查力度",
+        "Adaptive": "自适应",
+        "Copilot picks the effort for each pull request": "Copilot 为每个拉取请求选择审查力度",
+        "Search public repositories": "搜索公开仓库",
+        "Copilot can search public repositories that a pull request uses for context when it reviews pull requests in this repository.": "Copilot 审查此仓库的拉取请求时，可以搜索该拉取请求引用的公开仓库以获取上下文。",
+        "Secret Protection AI Scan": "机密保护 AI 扫描",
+        "Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests.": "Copilot 审查拉取请求时，使用机器学习和已知模式检测机密。",
+        "Scans use": "扫描会消耗",
+        "Secret Protection AI credits": "机密保护 AI 额度",
             "Allow Copilot to use MCP tools when reviewing pull requests": "允许 Copilot 在审查拉取请求时使用 MCP 工具",
                 "Copilot code review uses the tools from your": "Copilot 代码审查会使用您的",
                 "during reviews.": "中的工具进行审查。",
@@ -20518,7 +20530,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/code_review", () => (
     ],
     "title": {
         "regexp": [
-            [/Settings · Code review/, "设置 · 代码审查"],
+            [/^Settings · (?:Copilot )?Code review\b/i, "设置 · Copilot 代码审查"],
         ],
     },
 }));
@@ -20630,6 +20642,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/coding_agent", () => 
                 "Check new dependencies against the GitHub Advisory Database for known vulnerabilities.": "根据 GitHub Advisory Database 检查新依赖项是否存在已知漏洞。",
 
         "Model Context Protocol (MCP)": "模型上下文协议（MCP）",
+            "Custom allowlist for Copilot in the cloud": "云端 Copilot 自定义白名单",
+            "Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.": "将条目加入白名单，以允许云端 Copilot 访问指定的域名、IP 地址或 URL。",
+            "Custom allowlist for Copilot code review": "Copilot 代码审查自定义白名单",
+            "Add items to the allowlist to enable Copilot code review to access specific domains, IP addresses, or URLs.": "将条目加入白名单，以允许 Copilot 代码审查访问指定的域名、IP 地址或 URL。",
+            "Rule to add": "要添加的规则",
             "Supported agents": "支持的智能体",
             "With MCP, you can extend the capabilities of Copilot in the cloud and Copilot code review by connecting them to other tools and services. The": "借助 MCP，您可以将云端 Copilot 和 Copilot 代码审查连接到其他工具和服务，从而扩展它们的能力。",
                 "This MCP configuration applies to Copilot in the cloud and Copilot code review. IDEs and Copilot CLI use their own MCP configuration.": "此 MCP 配置适用于云端 Copilot 和 Copilot 代码审查。IDE 和 Copilot CLI 使用各自的 MCP 配置。",
@@ -20672,6 +20689,9 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/coding_agent", () => 
         "static": {
             "Copilot coding agent": "Copilot 编程智能体",
             "Copilot cloud agent": "Copilot 云端智能体",
+            "Copilot in the cloud": "云端 Copilot",
+            "Settings · GitHub Copilot · Internet access": "设置 · GitHub Copilot · 访问互联网",
+            "MCP servers": "MCP 服务器",
         },
     },
 }));
@@ -20685,6 +20705,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/dreaming", () => ({ /
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
 
         "Copilot Dreaming": "Copilot 梦境",
+        "General settings": "常规设置",
         "Manage Dreaming for this repository. Only repository administrators can change this setting.": "管理此仓库的梦境功能。只有仓库管理员可以更改此设置。",
         "Dreaming works in the background to improve the memories and guidance Copilot uses in future coding sessions and code reviews.": "梦境在后台运行，改进 Copilot 在后续编程会话和代码审查中使用的记忆与指引。",
         "Memories are fully managed.": "记忆由 Copilot 自动管理。",
@@ -20719,6 +20740,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/suggestions", () => ({
             "Full automation": "完全自动化",
                 "Every change is applied automatically. The agent only holds a change back if it's flagged as uncertain.": "自动应用所有更改。智能体仅在更改被标记为不确定时将其暂缓。",
     },
+    "title": {
+        "static": {
+            "Agent suggestions for issues": "议题智能体建议",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "repository/settings/environments", () => ({ // 仓库设置 - 环境 /<user-name>/<repo-name>/settings/environment
@@ -20728,6 +20754,9 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/environments", () => ({ // �
 
         // 仓库 环境 /<user-name>/<repo-name>/settings/environments
             "New environment": "新建环境",
+            "Copilot agent secrets and variables are now managed from the": "Copilot 智能体的机密和变量现由",
+            "agent secrets page": "智能体机密页面管理",
+            ". Secrets and variables in this environment can continue to be used by Actions workflows, but any changes will not be reflected in the values available to agent workflows.": "。Actions 工作流仍可使用此环境的机密和变量。在此更改的值不会同步给智能体工作流。",
             "You can configure environments with protection rules, variables, and secrets.": "您可以使用保护规则，变量和机密配置环境。",
             "Learn more about configuring environments.": "了解更多关于配置环境的信息。",
 
