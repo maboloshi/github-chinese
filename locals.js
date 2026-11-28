@@ -45,7 +45,7 @@ I18N.conf = {
      * 导入仓库 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
     rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
@@ -54,7 +54,7 @@ I18N.conf = {
     rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules\/insights|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
 
     // 特定页面，启用`字符数据`监测
-    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users'],
+    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users', 'settings/issue-fields'],
 
     // 特定页面，忽略突变元素规则
     ignoreMutationSelectorPage: {
@@ -3672,8 +3672,11 @@ defineI18nPage(I18N["zh-CN"], "settings-menu", () => ({ // 设置 - 公共部分
                 "Interaction limits": "互动限制",
                 "Code review limits": "代码审查限制",
 
-        "Code, planning, and automation": "代码、规划和自动化",
+        "Code, planning, and automation": "代码、计划和自动化",
             // "Repository": "仓库"
+            "Planning": "计划",
+                "Issue types": "议题类型",
+                "Issue fields": "议题字段",
             // 代码空间
             "Models": "模型",
             "Packages": "软件包",
@@ -6124,6 +6127,7 @@ defineI18nPage(I18N["zh-CN"], "settings/repositories", () => ({ // 设置 - 仓�
     "title": {
         "static": {
             "Repositorys": "仓库",
+            "Repositories": "仓库",
         },
     },
 }));
@@ -6157,6 +6161,104 @@ defineI18nPage(I18N["zh-CN"], "settings/deleted_repositories", () => ({ // 设�
         [/by/, "由"], // 删除的仓库
         [/Are you sure you want to restore ([^ ]+)?/, "您确定要恢复 $1 吗？"], // 删除的仓库
     ],
+    "title": {
+        "static": {
+            "Deleted Repositories": "删除的仓库",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "settings/issue-types", () => ({ // 设置 - 议题类型
+    "static": {
+        ...I18N["zh-CN"]["settings-menu"]["static"],
+        "New type": "新建类型",
+        "Customize your issue types. Issue types can be used to classify and manage issues in your repositories.": "自定义议题类型，以便在仓库中对议题进行分类和管理。",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一项具体工作",
+        "An unexpected problem or behavior": "意外的问题或行为",
+        "A request, idea, or new functionality": "请求、想法或新功能",
+        "(max 25)": "（最多 25 种）",
+        "/ Create new": "/ 新建类型",
+        "Type name": "类型名称",
+        "Unique name for your issue type": "为议题类型指定唯一名称",
+        "Description": "描述",
+        "What is this type for?": "此类型用于什么？",
+        "Color": "颜色",
+        "Pinned issue fields": "已固定的议题字段",
+        "The fields shown by default when this issue type is selected.": "选择此议题类型时默认显示的字段。",
+        "No pinned fields yet": "尚无固定字段",
+        "You haven't added any fields for this type. Selected fields will appear here.": "您尚未为此类型添加字段。选中的字段将显示在这里。",
+        "Revert changes": "撤销更改",
+        "Danger zone": "危险区域",
+        "Disable issue type": "禁用议题类型",
+        "This will prevent the issue type from being used on new or existing issues.": "禁用后，新建议题和现有议题都无法使用此议题类型。",
+        "Delete issue type": "删除议题类型",
+        "Deleting an issue type will remove it from all existing issues. This action cannot be undone.": "删除议题类型会将其从所有现有议题中移除。此操作无法撤销。",
+    },
+    "regexp": [
+        [/^(\d+) types?$/, "$1 种类型"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Types · ([^·]+) · Create$/, "设置 · 议题类型 · $1 · 新建"],
+            [/^Settings · Issue Types · ([^·]+) · Edit$/, "设置 · 议题类型 · $1 · 编辑"],
+            [/^Settings · Issue Types · ([^·]+)$/, "设置 · 议题类型 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "settings/issue-fields", () => ({ // 设置 - 议题字段
+    "static": {
+        ...I18N["zh-CN"]["settings-menu"]["static"],
+        "New field": "新建字段",
+        "Issue fields let you define structured data to capture for each issue, helping you keep information consistent across all of your repositories.": "议题字段可定义每条议题需要记录的结构化数据，让所有仓库使用一致的信息格式。",
+        "You don’t have any issue fields yet": "您还没有议题字段",
+        "Create your own field, or add a starter set with Priority, Start date, Target date, and Effort. You can edit or delete them anytime.": "您可以创建自己的字段，或添加包含优先级、开始日期、目标日期和工作量的预设字段。您可以随时编辑或删除这些字段。",
+        "Add starter fields": "添加预设字段",
+        "/ New field": "/ 新建字段",
+        "Field name": "字段名称",
+        "Unique name for your issue field": "为议题字段指定唯一名称",
+        "Description": "描述",
+        "What is this field for?": "此字段用于什么？",
+        "Field type": "字段类型",
+        "Text": "文本",
+        "Single Select": "单选",
+        "Multi Select": "多选",
+        "Date": "日期",
+        "Number": "数字",
+        "Add option": "添加选项",
+        "Add option…": "添加选项…",
+        "Label text": "标签文本",
+        "Field Visibility": "字段可见性",
+        "Permissions": "权限",
+        "Choose who should be able to see this field and its value": "选择可以查看此字段及其值的人员",
+        "Restricted": "受限",
+        "Field is visible to you and any repository collaborators": "您和所有仓库协作者均可查看此字段",
+        "Field is visible to anyone viewing the issue": "任何能查看议题的人均可查看此字段",
+        "Pin to issues": "固定到议题",
+        "Choose which": "选择要固定此字段的",
+        "issue types": "议题类型",
+        "show this field when viewing and creating issues.": "。查看或新建议题时将显示此字段。",
+        "Not pinned to any issue types yet": "尚未固定到任何议题类型",
+        "This field will stay hidden in the issue viewer and creator until it is pinned or has a value": "此字段在查看和新建议题时默认隐藏，固定后或具有值时才会显示",
+        "Show this field on the selected issue types when viewing or creating issues.": "查看或新建所选类型的议题时显示此字段。",
+        "Issues without a type": "没有类型的议题",
+        "When the issue has no type": "议题未设置类型时",
+        "Types": "类型",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一项具体工作",
+        "An unexpected problem or behavior": "意外的问题或行为",
+        "A request, idea, or new functionality": "请求、想法或新功能",
+        "Pin to selected types": "固定到所选类型",
+    },
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Fields · ([^·]+) · Create$/, "设置 · 议题字段 · $1 · 新建"],
+            [/^Settings · Issue Fields · ([^·]+)$/, "设置 · 议题字段 · $1"],
+        ],
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "settings/codespaces", () => ({ // 设置 - 代码空间
