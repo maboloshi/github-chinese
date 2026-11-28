@@ -18838,11 +18838,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/access", () => ({ // 仓库�
             "Manage access": "访问管理",
             "You haven't invited any collaborators yet": "您尚未邀请任何协作者",
             // "invite a collaborator": "邀请协作者",
-            "Add people": "添加他人",
+            "Add people": "添加协作者",
                 // 邀请对话框
                     "Add people to": "添加成员到",
-                    "Search by username, full name, or email": "搜索用户名、全名、或电子邮箱",
-                    "Find people": "查找",
+                    "Search by username, full name, or email": "按用户名、全名或电子邮箱搜索",
+                    "Find people": "查找用户",
                     "Invite collaborator": "邀请协作者",
                     "Add to repository": "添加到仓库",
                     // 顶部提醒
@@ -18907,7 +18907,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/access", () => ({ // 仓库�
         [/([^ ]+) • Invite collaborator/, "$1 • 邀请协作者"],
         [/(\d+) users?/, "$1 个用户"],
         [/(\d+) teams?/, "$1 个团队"],
-        [/Add people to ([^ ]+)/, "添加人员到 $1"],
+        [/^Add people to (.+)$/, "向 $1 添加协作者"],
         [/([^ ]+) has been added as a collaborator on the repository./, "已将 $1 添加为仓库协作者。"],
         [/Cancel ([^ ]+)'s invitation/, "取消邀请 $1"],
         [/([^ ]+) is no longer invited to this repository./, "$1 不再受邀访问该仓库。"],
@@ -18933,6 +18933,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/interaction_limits", () => ({
             "Temporary interaction restrictions": "临时互动限制",
             "Pull request limits": "拉取请求限制",
                 "Restrict how many pull requests users without write access can have open at one time and add specific users to a bypass list. These settings stay in effect until you change them.": "限制无写入权限的用户同时打开的拉取请求数量，并将指定用户添加到绕过列表。这些设置将一直生效，直到您更改它们。",
+                "Restrict how many pull requests users without write access can have open at one time and add specific users to an exemption list. These settings stay in effect until you change them.": "限制无写入权限的用户同时打开的拉取请求数量，并将指定用户加入豁免列表。此设置在更改前持续生效。",
                 "Currently, users without write access can open an unlimited number of pull requests.": "目前，无写入权限的用户可以打开的拉取请求数量不受限制。",
                 "Limit open pull requests from users without write access": "限制无写入权限用户打开的拉取请求数量",
             "Temporarily restrict which external users can interact with your repository (comment, open issues, or create pull requests) for a configurable period of time.": "在配置的时间段内，可临时限制哪些外部用户与您的仓库互动（评论、打开议题或创建拉取请求）。",
@@ -18982,6 +18983,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/interaction_limits", () => ({
     "title": {
         "static": {
             "Temporary interaction limits": "临时互动限制",
+            "Interaction limits": "互动限制",
         },
     },
 }));
