@@ -45,7 +45,7 @@ I18N.conf = {
      * 导入仓库 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
     rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
@@ -25116,6 +25116,37 @@ defineI18nPage(I18N["zh-CN"], "account/organizations/new", () => ({ // 创建组
     "title": {
         "static": {
             "Set up your organization": "设置您的组织",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "account/enterprises/new", () => ({ // 选择企业套餐
+    "static": {
+        "30-day free trial": "免费试用 30 天",
+        "Unlock GitHub's premium features": "解锁 GitHub 高级功能",
+        "What you get in your premium free trial:": "免费试用包含以下高级功能：",
+        "Enterprise:": "企业版：",
+        "Seamlessly plan, build, and ship great software with an extensible DevOps platform": "使用可扩展的 DevOps 平台，轻松规划、构建和交付优质软件",
+        "For Copilot access, please": "如需使用 Copilot，请",
+        "contact sales": "联系销售团队",
+        "Advanced Security:": "高级安全：",
+        "Spend less time fixing security vulnerabilities with AI-powered AppSec tools": "使用 AI 驱动的应用安全工具，缩短修复安全漏洞所需的时间",
+        "Start by choosing an enterprise type": "选择企业类型",
+        "Your enterprise type determines whether members can contribute to public repositories and if they can use their personal GitHub accounts.": "企业类型决定成员能否向公开仓库贡献内容，以及能否使用个人 GitHub 账户。",
+        "Learn more about enterprise types": "深入了解企业类型",
+        "Recommended for public and private work": "推荐用于公开和私有项目",
+        "Enterprise with personal accounts": "使用个人账户的企业",
+        "For public, open source and private work, that allows members to access your repositories with their personal GitHub accounts.": "适用于公开、开源和私有项目。成员可以使用个人 GitHub 账户访问您企业的仓库。",
+        "Get started with personal accounts": "开始使用个人账户",
+        "Recommended for internal work": "推荐用于内部项目",
+        "Enterprise with managed users": "使用托管用户的企业",
+        "For private and internal work only, with member accounts provisioned from your identity provider.": "仅适用于私有和内部项目。成员账户由您的身份提供商创建。",
+        "Choose which geographical location to store your data": "可选择存储数据的地区",
+        "Get started with managed users": "开始使用托管用户",
+    },
+    "title": {
+        "static": {
+            "Choose an Enterprise plan": "选择企业套餐",
         },
     },
 }));
