@@ -6195,6 +6195,7 @@ defineI18nPage(I18N["zh-CN"], "settings/keys", () => ({ // 设置 - SSH 与 GPG 
     "regexp": [ // 正则翻译
         [/You have successfully added the key \'([^ ]+)\'./, "成功添加密钥 “$1”。"],
         [/Last used within the last (\d+) weeks?/, "$1 周内最后一次使用"],
+        [/^Last used within the last (\d+) months?$/, "最近 $1 个月内使用过"],
     ],
     "title": {
         "static": {
@@ -6219,6 +6220,11 @@ defineI18nPage(I18N["zh-CN"], "settings/ssh", () => ({ // 设置 - SSH 与 GPG �
     },
     "regexp": [ // 正则翻译
     ],
+    "title": {
+        "static": {
+            "Add new SSH key": "添加新 SSH 密钥",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "settings/gpg", () => ({ // 设置 - SSH 与 GPG 公钥 - 添加 GPG 公钥
@@ -6234,6 +6240,11 @@ defineI18nPage(I18N["zh-CN"], "settings/gpg", () => ({ // 设置 - SSH 与 GPG �
     },
     "regexp": [ // 正则翻译
     ],
+    "title": {
+        "static": {
+            "Add new GPG key": "添加新 GPG 密钥",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "settings/organizations", () => ({ // 设置 - 组织
