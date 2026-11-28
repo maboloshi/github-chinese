@@ -6345,6 +6345,7 @@ defineI18nPage(I18N["zh-CN"], "settings/blocked_users", () => ({ // 设置 - 黑
             "On repositories you haven't contributed to yet, we'll warn you when a user you've blocked has previously made contributions.": "在您还没有贡献的仓库里，当您拉黑的用户之前有贡献时，我们会警告您。",
             "All blocked users": "所有被拉黑的用户",
             "Currently blocked": "当前已拉黑的用户",
+                "Find blocked users": "查找已拉黑的用户",
                 "Search by username, full name, or public email": "按用户名、全名或公开电子邮箱搜索",
                 "User": "用户",
                 "Date blocked": "拉黑日期",
