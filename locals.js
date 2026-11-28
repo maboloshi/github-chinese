@@ -6616,6 +6616,8 @@ defineI18nPage(I18N["zh-CN"], "settings/codespaces", () => ({ // 设置 - 代码
         // 代码空间 https://github.com/settings/codespaces
             "Dotfiles": "点文件",
             "Automatically install dotfiles": "自动安装点文件",
+            "This setting automatically installs your dotfiles in environments created by Codespaces and Copilot cloud agent.": "此设置会在代码空间和 Copilot 云端智能体创建的环境中自动安装您的点文件。",
+            "Learn how to set up your dotfiles.": "了解如何设置点文件。",
             "Codespaces can automatically install your dotfiles into every codespace you create.": "代码空间可以自动将您点文件安装到您创建的每个代码空间。",
             "Learn how to set up your dotfiles for Codespaces.": "了解如何为代码空间设置点文件。",
             "Select repository": "选择仓库",
@@ -6847,6 +6849,9 @@ defineI18nPage(I18N["zh-CN"], "settings/copilot", () => ({ // 设置 - GitHub Co
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
         // GitHub Copilot https://github.com/settings/copilot/features
+            "Cloud Sandbox paid usage": "云沙箱付费用量",
+            "When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage.": "启用后，超出套餐包含用量的云沙箱使用量将产生费用。",
+            "Set a budget to control your maximum spend.": "设置预算以控制最高支出。",
             "Trained on billions of lines of code,": "经过数十亿行代码的训练，",
             "turns natural language prompts into coding suggestions across dozens of languages.": "将自然语言提示转换为多种语言的编码建议。",
             "Start free trial": "开始免费试用",
@@ -7073,6 +7078,14 @@ defineI18nPage(I18N["zh-CN"], "settings/copilot", () => ({ // 设置 - GitHub Co
                 "Choose which repositories Copilot in the cloud should be enabled in. Cloud will only be an environment option where it is enabled for the repository and in the Copilot license policies.": "选择要启用云端 Copilot 的仓库。只有在仓库和 Copilot 许可策略中均启用后，云端才会作为可选环境出现。",
                 "Choose which repositories Coding agent should be enabled in. Coding agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用编程智能体的仓库。编程智能体仅在为该仓库启用并符合 Copilot 许可证政策的情况下可用。",
                 "Choose which repositories Copilot cloud agent should be enabled in. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用 Copilot 云端智能体的仓库。Copilot 云端智能体仅在为该仓库启用并符合 Copilot 许可证政策的情况下可用。",
+                "Choose which repositories Copilot cloud agent should be enabled in. You can select up to 500 repositories or enable all repositories. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用 Copilot 云端智能体的仓库。您最多可选择 500 个仓库，也可为所有仓库启用。只有在仓库和 Copilot 许可策略中均已启用时，才能使用 Copilot 云端智能体。",
+            "With Agent Merge, Copilot can watch your pull requests, get them ready to merge and keep them ready to merge.": "借助 Agent Merge，Copilot 可以监控您的拉取请求，使其达到并保持可合并状态。",
+            "Enable Agent Merge automatically for pull requests I create": "为我创建的拉取请求自动启用 Agent Merge",
+            "Turn on Agent Merge when I create a pull request in the ready state or mark a draft pull request as ready for review. Applies to pull requests I create in any repository": "当我创建可供审查的拉取请求，或将草稿拉取请求标记为可供审查时，启用 Agent Merge。此设置适用于我在任何仓库中创建的拉取请求",
+            "Dotfiles": "点文件",
+            "Automatically install dotfiles": "自动安装点文件",
+            "This setting installs your dotfiles in environments created by Copilot in the cloud and Codespaces.": "此设置会在云端 Copilot 和代码空间创建的环境中安装您的点文件。",
+            "Learn how to set up your dotfiles.": "了解如何设置点文件。",
 
                 "No repositories": "无仓库",
                 // 所有
@@ -7120,6 +7133,7 @@ defineI18nPage(I18N["zh-CN"], "settings/copilot", () => ({ // 设置 - GitHub Co
         "static": {
             "Copilot coding agent": "Copilot 编程智能体",
             "Copilot cloud agent": "Copilot 云端智能体",
+            "Copilot in the cloud": "云端 Copilot",
         },
     },
 }));
