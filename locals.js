@@ -7783,6 +7783,7 @@ defineI18nPage(I18N["zh-CN"], "settings/sponsors-log", () => ({ // 设置 - 赞�
     "title": {
         "static": {
             "Sponsorship Log": "赞助日志",
+            "Sponsorship log": "赞助日志",
         },
     },
 }));
