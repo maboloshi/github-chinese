@@ -7193,6 +7193,12 @@ defineI18nPage(I18N["zh-CN"], "settings/pages", () => ({ // 设置 - GitHub Page
         [/Successfully verified/, "已成功验证"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+            "Add a Pages verified domain": "添加 GitHub Pages 验证域名",
+        },
+    },
 }));
 defineI18nAlias(I18N["zh-CN"], "orgs/settings/pages", "settings/pages");
 
