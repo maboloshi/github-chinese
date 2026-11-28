@@ -58,6 +58,7 @@ I18N.conf = {
 
     // 特定页面，忽略突变元素规则
     ignoreMutationSelectorPage: {
+        'repository/settings/codespaces': ['#days'], // GitHub 用星期摘要中的英文名称更新选择
         'page-profile': [
             'article.markdown-body', // 用户资料页 README 正文是用户内容（#759）
         ],
@@ -138,6 +139,7 @@ I18N.conf = {
 
     // 特定页面，忽略元素规则
     ignoreSelectorPage: {
+        'repository/settings/codespaces': ['#days'],
         'page-profile': [
             'span.p-nickname', // 用户昵称
             'span.p-name', // 同上
@@ -20966,6 +20968,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/codespaces", () => ({ // 仓�
                 "Your codespace will prebuild when a change is detected on the devcontainer.json and associated configuration files": "当检测到 devcontainer.json 和相关的配置文件有变化时，您的代码空间将预构建。",
             "Scheduled": "计划",
                 "Your codespace will prebuild on a schedule": "您的代码空间将按计划进行预构建",
+            "Select days": "选择星期",
+            "Selected days": "已选星期",
+            "Time and Time Zone": "时间与时区",
+            "Time zone": "时区",
+            "Select a time": "选择时间",
             "Days": "天",
                 "Weekdays": "工作日",
                 "Every day": "每日",
@@ -20989,6 +20996,11 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/codespaces", () => ({ // 仓�
                     "Southeast Asia": "东南亚",
                     "Australia": "澳大利亚",
             "Template history": "模板历史",
+            "Template versions": "模板版本",
+            "Choose when prebuilds run based on changes to your repository or a schedule to manage Actions usage.": "根据仓库变更或计划选择预构建运行时机，以管理 Actions 用量。",
+            "A prebuild will run on every push to this branch": "每次推送到此分支时运行预构建",
+            "A prebuild will run when a change is detected in the prebuild configuration": "检测到预构建配置变更时运行预构建",
+            "Prebuilds will run on a schedule": "按计划运行预构建",
                 "You can specify the number of prebuild template versions retained to speed up codespaces from an older commit to manage storage costs. The maximum value is 5 versions.": "您可以指定保留的预构建模板版本的数量，以加快旧提交的代码空间，以管理存储成本。最大值为 5 个版本。",
                 "Learn about template history": "了解模板历史",
             "versions": "个版本",
@@ -21012,11 +21024,14 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/codespaces", () => ({ // 仓�
 
     },
     "regexp": [ // 正则翻译
+        [/^\d{1,2}:\d{2} (?:AM|PM)(?:, \d{1,2}:\d{2} (?:AM|PM))*$/, times =>
+            times.replace(/(\d{1,2}:\d{2}) (AM|PM)/g, (_, time, period) => (period === "AM" ? "上午 " : "下午 ") + time).replaceAll(", ", "、")],
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
     "title": {
         "static": {
             "Codespaces": "代码空间",
+            "Codespaces New Prebuild Configuration": "代码空间 · 新建预构建设置",
         },
     },
 }));
