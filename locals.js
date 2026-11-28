@@ -21183,6 +21183,12 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/security_analysis", () => ({ 
             "Agentic autofix": "智能体自动修复",
                 "Assign code scanning alerts to Copilot to create a fix and open a pull request. This feature consumes AI credits.": "将代码扫描警报分配给 Copilot，以创建修复并提交拉取请求。此功能会消耗 AI 点数。",
             "AI Scan": "AI 扫描",
+            "Identify code security findings using AI. All features": "使用 AI 识别代码安全问题。所有功能均会",
+            "consume AI credits": "消耗 AI 额度",
+            "AI Scan for repositories": "仓库 AI 扫描",
+            "Scan this repository with AI for additional security findings. Only scans the default branch.": "使用 AI 扫描此仓库，查找更多安全问题。仅扫描默认分支。",
+            "Scan for AI applications": "扫描 AI 应用",
+            "Find risks such as indirect prompt injection in AI applications and agents, in any language. Only scans pull requests.": "查找各类语言编写的 AI 应用和智能体中的间接提示注入等风险。仅扫描拉取请求。",
             "AI Scan for pull requests": "拉取请求 AI 扫描",
                 "Generate security findings for non-CodeQL languages using AI.": "使用 AI 检测 CodeQL 不支持的语言中的安全问题。",
                 "Identify code security findings using AI.": "使用 AI 识别代码安全问题。",
@@ -21206,6 +21212,15 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/security_analysis", () => ({ 
             "Advanced Security features help keep your repository secure and updated. By enabling these features, you're granting us permission to perform read-only analysis on your repository.": "高级安全功能有助于保护您的仓库安全并保持更新。启用这些功能，即表示您授权我们对您的仓库执行只读分析。",
 
             "Private vulnerability reporting": "私下漏洞报告",
+                "Submission requirements": "提交要求",
+                "Require a CWE assignment": "要求指定 CWE",
+                "Require at least one CWE before submission.": "提交前必须指定至少一项 CWE。",
+                "Daily advisory limit": "每日漏洞报告上限",
+                "Limit how many private vulnerability reports this repository can receive per day.": "限制此仓库每天可接收的私下漏洞报告数量。",
+                "Trusted reporters": "受信任的报告者",
+                "Find a trusted reporter": "查找受信任的报告者",
+                "Find a trusted reporter...": "查找受信任的报告者…",
+                "Add trusted reporter": "添加受信任的报告者",
                 "Allow your community to privately report potential security vulnerabilities to maintainers and repository owners.": "允许您的社区向维护者和仓库所有者私下报告潜在的安全漏洞。",
                 "Learn more about private vulnerability reporting": "了解更多关于私下漏洞报告的信息",
 
@@ -21419,6 +21434,7 @@ defineI18nPage(I18N["zh-CN"], "repository/settings/security_analysis", () => ({ 
     "title": {
         "regexp": [
             [/Settings · Advanced Security/, "设置 · 高级安全"],
+            [/^Private vulnerability reporting · Advanced Security · (.+)$/, "私下漏洞报告 · 高级安全 · $1"],
         ],
     },
 }));
@@ -28330,6 +28346,11 @@ defineI18nPage(I18N["zh-CN"], "orgs/settings/dependabot_rules", () => ({ // 组�
                 "Edit curated rule": "编辑策划规则",
                 "Edit rule": "编辑规则",  // 仓库规则
                 "Dismiss low-impact alerts for development-scoped dependencies": "解除开发范围下依赖项的低影响警报",
+                "Dismiss package malware alerts": "忽略软件包恶意软件警报",
+                    "Matches malware:": "匹配条件 malware:",
+                    "This rule auto-dismisses alerts for": "此规则会自动忽略",
+                    "false positives from private packages": "私有软件包的误报",
+                    "as well as public packages where all versions are flagged as malicious.": "，以及所有版本均被标记为恶意的公开软件包所产生的警报。",
                     "In a developer (non-production or runtime) environment, these alerts are unlikely to be exploitable or have limited effect like slow builds or long-running tests.": "在开发人员（非生产或运行时）环境中，这些警报不太可能被利用，或者影响有限，例如缓慢的构建或长时间运行的测试。",
                     "Learn more about this methodology.": "了解更多关于此方式的信息。",
             "Repository rules": "仓库规则", // 仓库规则
@@ -28406,6 +28427,11 @@ defineI18nPage(I18N["zh-CN"], "orgs/settings/dependabot_rules", () => ({ // 组�
         [/This will permanently delete the rule \"(.*)\" and potentially reopen associated alerts./, "这将永久删除规则 “$1” 并可能重新打开相关警报。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
+    "title": {
+        "static": {
+            "Dependabot rules": "Dependabot 规则",
+        },
+    },
 }));
 defineI18nAlias(I18N["zh-CN"], "repository/settings/dependabot_rules", "orgs/settings/dependabot_rules");
 
