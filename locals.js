@@ -2524,6 +2524,14 @@ defineI18nAlias(I18N["zh-CN"], "orgs/dashboard", "page-dashboard");
 
 defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（含组织）
     "static": { // 静态翻译
+        // 私密个人资料提示
+            "Only you can see your full profile": "只有您可以查看完整的个人资料",
+            "Only you can see your full profile.": "只有您可以查看完整的个人资料。",
+                "You have marked your profile as private, which limits what activity other people can see.": "您已将个人资料设为私密，这会限制其他人查看您的活动。",
+                "Update profile settings": "更新个人资料设置",
+            "View what others see": "以他人视角查看",
+            "View full profile": "查看完整个人资料",
+
         // 左侧用户信息栏
             "Change your avatar": "修改头像",
             "they/them": "他们",
@@ -2740,12 +2748,6 @@ defineI18nPage(I18N["zh-CN"], "page-profile", () => ({ // 个人首页
             "You unlocked new Achievements! Show them off by including achievements and private contributions in your Profile in": "您通过私人贡献解锁了新成就！通过在您的个人资料中包含私人贡献来展示它们。",
             "Your pins have been updated. Drag and drop to reorder them.": "您的置顶已更新。拖放来重新排列它们。",
             "Your popular repositories will now be shown instead of your pins.": "现在将显示您的热门仓库，而不是您的置顶。",
-
-            "Only you can see your full profile.": "只有您可以查看完整的个人资料。",
-                "You have marked your profile as private, which limits what activity other people can see.": "您已将个人资料设为私密，这会限制其他人查看您的活动。",
-                "Update profile settings": "更新个人资料设置",
-            "View what others see": "以他人视角查看",
-            "View full profile": "查看完整个人资料",
 
             "Your pins have been updated.": "您的置顶已更新。",
             // 拖拽排序提醒
