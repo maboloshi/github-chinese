@@ -4683,6 +4683,9 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
                 "Spent": "已支出",
                 "Usage blocked": "已阻止使用",
                 "budget": "预算",
+            // 删除预算确认弹层
+                "Delete budget": "删除预算",
+                "Once deleted, the budget will no longer exist and unlimited usage will be allowed.": "删除后，此预算将被移除，用量将不受限制。",
             "Budgets let you set monthly usage limits for specific GitHub products or SKUs. If no budget is set, usage for that product is unlimited.":"预算允许您为特定的 GitHub 产品或 SKU 设置每月使用限制。如果未设置预算，该产品的使用量将不受限制。",
             "Product":"产品类型",
 
@@ -5277,6 +5280,10 @@ defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和
               //}],
 
         // 账户预算 https://github.com/settings/billing/budgets
+            [/^Are you sure you want to delete the (.+?) budget for (.+)\?$/, (_match, product, scope) => {
+                const productName = I18N["zh-CN"]["settings/billing"]["static"][product] ?? product;
+                return `确定要删除 ${scope} 的 ${productName} 预算吗？`;
+            }],
             [/^Showing (\d+) to (\d+) of (\d+) budgets?$/, "显示第 $1 至 $2 项，共 $3 项预算"],
             [/(\d+) budgets?/, "$1 预算"],
 
