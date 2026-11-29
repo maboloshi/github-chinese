@@ -45,7 +45,7 @@ I18N.conf = {
      * 导入仓库 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|purchase|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
     rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
@@ -29455,6 +29455,28 @@ defineI18nPage(I18N["zh-CN"], "github-copilot/free_signup", () => ({ // GitHub C
     },
     "regexp": [ // 正则翻译
     ],
+}));
+
+defineI18nPage(I18N["zh-CN"], "github-copilot/purchase", () => ({ // GitHub Copilot 购买页面
+    "static": {
+        "Activate GitHub Copilot": "激活 GitHub Copilot",
+        "GitHub Copilot plans require a valid organization or enterprise": "GitHub Copilot 套餐需要有效的组织或企业",
+        "To purchase and try latest Copilot features, including Chat-based assistance in the GitHub Platform, conversational search and summarization on internal documentation and skills for pull request:": "要购买并体验 Copilot 的最新功能，包括在 GitHub 平台上通过聊天获取帮助、以对话方式搜索和总结内部文档，以及使用拉取请求技能：",
+        "Make sure you're signed in as the owner of an Enterprise": "请确保您以企业所有者的身份登录",
+        "See the list of Enterprises you own.": "查看您拥有的企业列表。",
+        "Make sure you're signed in as the owner of an Organization": "请确保您以组织所有者的身份登录",
+        "See the list of Organizations you own.": "查看您拥有的组织列表。",
+        "Purchase GitHub Copilot Pro instead": "改为购买 GitHub Copilot Pro",
+        "For more information on purchasing GitHub Copilot,": "有关购买 GitHub Copilot 的更多信息，请",
+        "visit the documentation": "查阅文档",
+        "Your organization or enterprise's use of GitHub Copilot is subject to your GitHub agreement and": "您的组织或企业使用 GitHub Copilot 时须遵守您的 GitHub 协议及",
+        "the specific GitHub Copilot terms": "GitHub Copilot 专用条款",
+    },
+    "title": {
+        "static": {
+            "GitHub Copilot - Checkout": "GitHub Copilot - 结账",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "github-copilot/pro", () => ({ // GitHub Copilot 专业版适用页面
