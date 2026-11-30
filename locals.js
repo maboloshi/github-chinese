@@ -30202,6 +30202,21 @@ defineI18nPage(I18N["zh-CN"], "features/copilot/plans", () => ({ // GitHub Copil
         [/^\$([\d,.]+) per month$/, "每月 $1 美元"],
         [/^([\d,]+) per month$/, "每月 $1 次"],
     ],
+    // 长段落超过常规文本节点的处理上限。只在原文完全匹配时应用选择器。
+    "selector": [
+        [
+            '#faq-panel-3 > details:first-of-type p:nth-of-type(2):not(:has(*))',
+            "Copyright law permits the use of copyrighted works to train AI models: Countries around the world have provisions in their copyright laws that enable machines to learn, understand, extract patterns, and facts from copyrighted materials, including software code. For example, the European Union, Japan, and Singapore, have express provisions permitting machine learning to develop AI models. Other countries including Canada, India, and the United States also permit such training under their fair use/fair dealing provisions. GitHub Copilot’s AI model was trained with the use of code from GitHub’s public repositories—which are publicly accessible and within the scope of permissible copyright use.",
+            "著作权法允许使用受著作权保护的作品训练 AI 模型。世界各地的著作权法都有相关条款，允许机器从包括软件代码在内的受保护材料中学习、理解并提取模式和事实。例如，欧盟、日本和新加坡均有明确条文允许通过机器学习开发 AI 模型。加拿大、印度和美国等国家也依据合理使用或公平处理条款允许此类训练。GitHub Copilot 的 AI 模型使用 GitHub 公共仓库中的代码训练。这些代码可公开访问，其使用也在著作权法允许的范围内。",
+        ],
+        [
+            '#faq-panel-3 > details:first-of-type p:nth-of-type(4):not(:has(*))',
+            "Our experience shows that matching suggestions are most likely to occur in two situations: (i) when there is little or no context in the code editor for Copilot’s model to synthesize, or (ii) when a matching suggestion represents a common approach or method. If a code suggestion matches existing code, there is risk that using that suggestion could trigger claims of copyright infringement, which would depend on the amount and nature of code used, and the context of how the code is used. In many ways, this is the same risk that arises when using any code that a developer does not originate, such as copying code from an online source, or reusing code from a library. That is why responsible organizations and developers recommend that users employ code scanning policies to identify and evaluate potential matching code.",
+            "根据我们的经验，建议与现有代码匹配最常见于两种情况：代码编辑器提供给 Copilot 模型的上下文很少或为空，或建议采用了常见的做法。使用与现有代码匹配的建议可能引发著作权侵权主张，具体取决于所用代码的数量、性质和使用情境。复制网上的代码或复用代码库等使用外部代码的行为，也存在类似风险。因此，注重合规的组织和开发者建议通过代码扫描策略识别和评估潜在的匹配代码。",
+        ],
+    ].flatMap(([selector, original, translated]) => globalThis.document?.querySelector?.(selector)?.textContent.trim().replace(/\s+/g, " ") === original
+        ? [[selector, translated]]
+        : []),
     "title": {
         "static": {
             "GitHub Copilot · Plans & pricing for every developer & team · GitHub": "GitHub Copilot · 适合各类开发者和团队的套餐与定价 · GitHub",
