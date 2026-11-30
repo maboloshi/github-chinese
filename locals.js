@@ -16458,7 +16458,7 @@ defineI18nPage(I18N["zh-CN"], "repository/security", () => ({ // 仓库 - 安全
 
             "Suggest a policy": "建议政策",
 
-            "Code scanning configuratierror": "代码扫描配置错误",
+            "Code scanning configuration error": "代码扫描配置错误",
                 "CodeQL is reporting errors. Check the": "CodeQL 出错。检查",
                 "status page": "状态页",
                 "for help.": "以寻求帮助",
