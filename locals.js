@@ -22,6 +22,21 @@
 */
 var I18N = {};
 
+const issueContentSelectors = [
+    '[data-testid="issue-listitem-title-link"]',
+    '[data-testid="issue-title"]',
+    '[class^="CardFrame__"] a[class^="title__"][href*="/issues/"]',
+    'span[class*="IssueLabelToken__"]',
+    'span[class^="labelNameText__"]',
+    '[role="option"]:has(span[class^="labelNameText__"]) [class*="ItemDescriptionWrap"]',
+];
+
+const labelContentSelectors = [
+    'a[class^="labelRowTitleLink__"]',
+    'li:has(a[class^="labelRowTitleLink__"]) h4',
+    'div[class*="labelRowDescriptionItemDescription__"]',
+];
+
 I18N.conf = {
 
     /**
@@ -103,7 +118,9 @@ I18N.conf = {
             'div.Box-body>div.markdown-body', // 发行版正文
             ".Box-footer", // 附件清单
         ],
+        'repository/labels': labelContentSelectors,
         'repository/issues': [
+            ...issueContentSelectors,
             'div[aria-live="polite"]>div.markdown-body', // 新建议题 - 正文编辑器预览
             '.markdown-body[data-team-hovercards-enabled="true"]', // 某个议题 - 正文以及正文编辑器、添加评论编辑器预览
         ],
@@ -187,7 +204,9 @@ I18N.conf = {
             'nav[data-testid="breadcrumbs"]', // 面包屑导航
             'div[data-testid="breadcrumbs-filename"]', // 面包屑导航 文件名部分
         ],
+        'repository/labels': labelContentSelectors,
         'repository/issues': [
+            ...issueContentSelectors,
             'div[aria-live="polite"]>div.markdown-body', // 新建议题 - 正文编辑器预览
             '.markdown-body[data-team-hovercards-enabled="true"]', //  某个议题 - 正文以及正文编辑器、添加评论编辑器预览
         ],
@@ -9999,7 +10018,14 @@ defineI18nPage(I18N["zh-CN"], "repository/milestones", () => ({ // 仓库 - 里�
             "closed": "关闭",
 
         // 新建里程碑页面 /<user-name>/<repo-name>/milestones/new
-            "New milestone": "新建里程牌",
+            "New milestone": "新建里程碑",
+            "Create a milestone": "创建里程碑",
+            "Create a new milestone to help organize your issues and pull requests.": "创建里程碑，以便管理议题和拉取请求。",
+            "Milestone name": "里程碑名称",
+            "Due date": "截止日期",
+            "Choose date...": "选择日期…",
+            "Describe your milestone": "描述此里程碑",
+            "Select a date from the grid.": "从日历中选择日期。",
                 "Create a new milestone to help organize your issues and pull requests. Learn more about": "创建一个新的里程碑来帮助组织您的议题和拉取请求。了解更多关于",
                 "milestones and issues": "里程碑和议题",
             "Title": "标题",
@@ -10472,7 +10498,48 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
             "Filter by assignees": "筛选受理人",
                 "No assignees": "无人受理",
 
+            // 议题列表和看板
+            "Active": "活跃",
+            "View options": "视图选项",
+            "Layout": "布局",
+            "List": "列表",
+            "Board": "看板",
+            "Configuration": "配置",
+            "Column by": "分列依据",
+            "Swimlane by": "泳道分组依据",
+            "Sort Done by recency": "按完成时间从近到远排序",
+            "Discard": "放弃更改",
+            "Save changes to new view": "将更改保存为新视图",
+            "Loading board": "正在加载看板",
+            "Column overview": "列概览",
+            "Backlog": "待安排",
+            "Todo": "待办",
+            "In progress": "进行中",
+            "In review": "审查中",
+            "No cards": "暂无卡片",
+            "Sub-issues progress": "子议题进度",
+            "Linked pull requests": "关联的拉取请求",
+            "Stacked pull requests": "堆叠拉取请求",
+            "Checks": "检查",
+            "Agent session": "智能体会话",
+            "Created": "创建时间",
+            "Status": "状态",
+            "on issue statuses (opens in a new tab)": "议题状态（在新标签页打开）",
+
             // 议题视图 /<user-name>/<repo-name>/issues/views
+            "New view": "新建视图",
+            "Create a private view": "创建私有视图",
+            "to track your work.": "来跟踪您的工作。",
+            "Create a shared view": "创建共享视图",
+            "for everyone in this repository.": "，供所有有权访问此仓库的人使用。",
+            "Create view": "创建视图",
+            "Icon": "图标",
+            "Untitled view": "未命名视图",
+            "Visibility": "可见性",
+            "Only you": "仅自己可见",
+            "Everyone who can view this repository": "所有有权查看此仓库的人均可见",
+            "result": "个结果",
+            "results": "个结果",
             "Shared": "共享",
             "No private views yet": "暂无私有视图",
             "No shared views yet": "暂无共享视图",
@@ -10550,11 +10617,15 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
                 //"Create sub-issue": "创建子议题",
                     // 窗口
                         "Create new issue": "新建议题",
+                        "Create new sub-issue": "新建子议题",
                                 "Select repository": "选择仓库",
                             "Templates and forms": "模板和表单",
                                 // 空白议题
                                     "Create a new issue from scratch": "从头开始创建新议题",
                                     "Maintainers only": "仅维护者",
+                                    "(Maintainers only)": "（仅维护者）",
+                                    "Please review our security policy for more details": "详情请参阅安全政策",
+                                    "Report a security vulnerability": "报告安全漏洞",
                 "Add existing issue": "添加现有议题",
                     "Search issues": "搜索议题",
                         "Group selected": "分组选择",
@@ -10563,6 +10634,8 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
                 "Blank issue": "空白议题",
                     "in": "在",
                 "Type your description here…": "在此键入介绍…",
+                "Markdown input: edit mode selected.": "Markdown 输入框已切换为编辑模式。",
+                "Markdown Editor": "Markdown 编辑器",
                 "Create more sub-issues": "创建更多子议题",
 
                 // 警告
@@ -11132,6 +11205,7 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
             "Reference in a new issue": "在新议题中提及",
 
             // 评论框
+            "commented": "评论",
             "edited by": "编辑者",
             "Last edited by": "最后编辑：",
             "Hidden as": "隐藏因",
@@ -11155,6 +11229,10 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
         // 仓库 --> 标签页面 /<user-name>/<repo-name>/labels
             "Labels": "标签",
             "Search all labels": "搜索所有标签",
+            "Archive": "归档",
+            "Total issue count": "议题总数",
+            "There are no archived labels in this repository": "此仓库中没有已归档的标签",
+            "Labels you archive will appear here.": "您归档的标签会显示在这里。",
 
             "labels": "标签",
 
@@ -11319,6 +11397,9 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
         [/Filter contains (\d+) issues?\:/, "筛选包含 $1 个议题："],
 
         // 新版议题
+        [/^([\d,]+) cards?$/, "$1 张卡片"],
+        [/^([\d,]+) issues? (?:of|\/) ([\d,]+) selected$/, "已选中 $1 个议题，共 $2 个"],
+        [/^([\d,]+) selected$/, "已选中 $1 项"],
         [/(.+) will be between (.+) and (.+)./, "“$1” 将在 “$2” 和 “$3” 之间。"],
         [/(.+) will not be moved./, "“$1” 将不会被移动。"],
         [/(.+) will be first item in the list./, "“$1” 将移至最前。"],
