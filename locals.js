@@ -10088,9 +10088,10 @@ defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name
 
             // 超过 1000 个文件截断提示
             "Sorry, we had to truncate this directory to": "抱歉，我们已将该目录截断至",
-                "files.": "文件。",
+                "files.": "个文件。",
                 "entries were": "条目",
                 "omitted from the list. Latest commit info may be omitted.": "被省略。最新提交信息可能会省略。",
+                "Latest commit info may be omitted.": "最新提交信息也可能未显示。",
 
         // 文件管理器 - 议题模板 /<user-name>/<repo-name>/tree/<branch>/.github/ISSUE_TEMPLATE
             "Customize the issue creation experience with a": "自定义议题的创建模板使用一个",
@@ -10106,6 +10107,7 @@ defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name
         [/^(\d+) characters? remaining$/, "还可输入 $1 个字符"],
         [/^Subscribe to events for ([^\s/]+\/[^\s/]+)$/, "订阅 $1 的事件"],
         [/^Showing ([\d,]+) files?\.$/, "显示 $1 个文件。"],
+        [/^([\d,]+) (?:entry was|entries were) omitted from the list\.$/, "列表中省略了 $1 个条目。"],
         [/^Selected: (.+)$/, "已选择：$1"],
         [/More than (\d+) unreleased commits since ([^ ]+)/, "$2 以来有超过 $1 个未发布的提交"],
         [/(\d+) unreleased commits since ([^ ]+)/, "$2 以来有 $1 个未发布的提交"],
