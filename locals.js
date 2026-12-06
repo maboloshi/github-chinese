@@ -14226,6 +14226,9 @@ defineI18nPage(I18N["zh-CN"], "repository/actions", () => ({ // 仓库 - 操作�
             "Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the configured workflows and their expected usage before enabling Actions on this repository.": "因为这个仓库在被分支时含有工作流文件，我们已禁止在此分支上运行它们。在开启此仓库的 Actions 之前，请务必理解配置的工作流及其预期的使用方式。",
             "Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the configured workflows and their expected usage before enabling Actions on this repository. Some GitHub features that depend on Actions may still be able to run.": "因为这个仓库在被分支时含有工作流文件，我们已禁止在此分支上运行它们。在开启此仓库的 Actions 之前，请务必理解配置的工作流及其预期的使用方式。一些依赖于 Actions 的 GitHub 功能可能可以运行。",
             "I understand my workflows, go ahead and enable them": "我已理解我的工作流，可以放心启用它们。",
+            "Workflows on this fork have been disabled": "已禁用本复刻中的工作流",
+            "GitHub disabled workflows on this forked repository to reduce the amount of compute that is wasted. Workflows inherited from the upstream repository often run on schedules or events that aren’t needed on a fork. Make sure you understand the configured workflows and their expected usage before re-enabling Actions on this repository.": "GitHub 禁用了本复刻仓库中的工作流以减少对计算的浪费量。从上游仓库继承的工作流经常按复刻不需要的日程或事件运行。在重新启用本仓库的 Actions 前，确保您理解已配置的工作流及其预期的使用情况。",
+            "I understand my workflows, go ahead and re-enable them": "我已理解工作流，前去重新启用",
             "View the workflows directory": "查看工作流目录",
 
         //无工作流
