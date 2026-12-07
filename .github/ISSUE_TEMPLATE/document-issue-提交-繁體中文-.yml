@@ -19,6 +19,7 @@ body:
         - 通用的自述文件
         - VS Code 擴展的自述文件
         - 議題模板「Bug 提交」
+        - 議題模板「請求翻譯」
         - 議題模板「功能請求」
         - 議題模板「文檔問題」
         - 建議添加文檔
@@ -33,8 +34,6 @@ body:
       options:
         - label: 簡體中文
         - label: 繁體中文
-    validations:
-      required: true
   - type: dropdown
     id: category
     attributes:
