@@ -2208,7 +2208,7 @@ defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 -
 
             "Edit favorite repositories": "编辑置顶仓库",
 
-            "of": "\/",
+            "of": " / ",
                 "repositories selected.": "仓库选择",
 
         // 中间栏
