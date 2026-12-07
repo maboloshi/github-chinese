@@ -45,19 +45,20 @@ I18N.conf = {
      * 導入儲存庫 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 儲存庫路徑
-    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
+    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
 
     // 組織路徑
     rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules\/insights|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
 
     // 特定頁面，啟用`字符資料`監測
-    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users'],
+    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users', 'settings/issue-fields'],
 
     // 特定頁面，忽略突變元素規則
     ignoreMutationSelectorPage: {
+        'repository/settings/codespaces': ['#days'], // GitHub 用星期摘要中的英文名稱更新選擇
         'page-profile': [
             'article.markdown-body', // 用戶資料頁 README 正文是用戶內容（#759）
         ],
@@ -138,6 +139,7 @@ I18N.conf = {
 
     // 特定頁面，忽略元素規則
     ignoreSelectorPage: {
+        'repository/settings/codespaces': ['#days'],
         'page-profile': [
             'span.p-nickname', // 用戶暱稱
             'span.p-name', // 同上
@@ -3672,8 +3674,11 @@ defineI18nPage(I18N["zh-TW"], "settings-menu", () => ({ // 設置 - 公共部分
                 "Interaction limits": "互動限制",
                 "Code review limits": "程式碼審查限制",
 
-        "Code, planning, and automation": "程式碼、規劃和自動化",
+        "Code, planning, and automation": "程式碼、計劃和自動化",
             // "Repository": "儲存庫"
+            "Planning": "計劃",
+                "Issue types": "議題類型",
+                "Issue fields": "議題字段",
             // 程式碼空間
             "Models": "模型",
             "Packages": "軟件包",
@@ -3901,7 +3906,7 @@ defineI18nPage(I18N["zh-TW"], "settings/profile", () => ({ // 設置 - 個人資
                 "Developer site": "開發者站點",
 
             "Jobs profile": "就業狀態",
-            "Available for hire": "求 HR 帶走",
+            "Available for hire": "接受招聘邀約",
             "Save jobs profile": "保存狀態",
                 // 頂部提醒
                 "Profile updated successfully —": "個人資料更新成功 —",
@@ -3918,7 +3923,7 @@ defineI18nPage(I18N["zh-TW"], "settings/profile", () => ({ // 設置 - 個人資
             "page.": "頁面。",
             "Save Trending settings": "保存趨勢設置",
 
-            "ORCID provides a persistent identifier - an ORCID iD - that distinguishes you from other researchers. Learn more at": "ORCID 提供持久標識符 - ORCID iD - 將您與其他開發人員區分，瞭解更多訊息請訪問",
+            "ORCID provides a persistent identifier - an ORCID iD - that distinguishes you from other researchers. Learn more at": "ORCID iD 是一個持久標識符，可將您與其他研究人員區分開來。瞭解更多訊息，請訪問",
             "Connect your ORCID iD": "關聯您的 ORCID iD",
             "Successfully connected your GitHub account with ORCID.": "已成功將您的 GitHub 帳戶與 ORCID 關聯。",
             "You have a connected ORCID iD": "您的 ORCID iD",
@@ -4431,6 +4436,7 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                     "Included usage": "包含",
                         "Manage budgets": "管理預算",
                         "Actions minutes": "Actions 分鐘數",
+                        "Included compute usage": "包含的計算用量",
                         "Git LFS bandwidth": "Git LFS 帶寬",
                         "Git LFS storage": "Git LFS 存儲",
                         "Packages data transfer": "軟件包資料傳輸",
@@ -4463,6 +4469,7 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                     "Top four repositories this month": "上年排名前四的儲存庫",
 
                     "View all": "查看全部",
+                    "All other usage": "其他用量",
                     "usage": "用量",
                     "Gross amount": "總計",
                     "All other repositories": "其他",
@@ -4478,6 +4485,7 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                     "Copilot usage": "Copilot 用量",
                         "Total spend on Copilot for the selected timeframe, excluding applicable discounts.": "所選時間段內 Copilot 的總支出，不含適用折扣。",
                         "Total gross spend on Copilot for the selected timeframe including licenses and AI Credits.": "所選時間段內 Copilot 的總支出（含許可和 AI 額度）。",
+                        "Total gross spend on Copilot for the selected timeframe including licenses and AI credits.": "所選時間段內 Copilot 的總支出（含許可和 AI 額度）。",
 
                     "Billable licenses": "計費許可數",
                         "Billable licenses info": "計費許可訊息",
@@ -4562,11 +4570,15 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                 "None": "無",
                 // "SKU": "庫存單位",
             "Metered usage grouped by Product": "分組：產品",
+            "Group by: Products": "分組：產品",
+            "Metered usage grouped by products": "按產品分組的計費用量",
                 "actions": "Actions",
                 "codespaces": "程式碼空間",
 
                 "Products": "產品",
             "Metered usage grouped by SKU": "分組：庫存單位",
+            "Group by: SKUs": "分組：庫存單位",
+            "Metered usage grouped by skus": "按庫存單位分組的計費用量",
                 "Actions storage": "Actions 存儲",
                 "Codespaces storage": "程式碼空間存儲",
                 "Actions Windows": "Actions Windows",
@@ -4576,6 +4588,8 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                 "Codespaces compute 2-core": "程式碼空間 - 雙核",
                 "Copilot Premium Request": "Copilot 高級請求",
             "Metered usage grouped by Repository": "分組：儲存庫",
+            "Group by: Repositories": "分組：儲存庫",
+            "Metered usage grouped by repositories": "按儲存庫分組的計費用量",
                 "All other": "其他",
 
             "For license-based products, the price/unit is a prorated portion of the monthly price.": "對於基於許可證的產品，每單位價格為月度價格按比例分攤的部分。",
@@ -4640,9 +4654,15 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
 
         // AI 用量 https://github.com/settings/billing/ai_usage
             "AI usage": "AI 用量",
+            "Overage spend": "超額支出",
+            "Months": "月份",
+            "Accessing historical usage": "查看歷史用量",
+            "GitHub now uses": "GitHub 現已使用",
+            "to track Copilot usage. Your past usage in premium request units for the selected timeframe is available via the AI usage report.": "統計 Copilot 用量。您可以通過 AI 用量報告查看所選時間段內按高級請求單位計量的歷史用量。",
             "If enabled, you will be billed for additional AI credits usage after your included credits have been exhausted.": "啟用後，在包含的積分用盡後，將按額外 AI 積分用量計費。",
 
         // 預算和警報 https://github.com/settings/billing/budgets
+            "Budgets": "預算",
            "Account budgets": "帳戶預算",
                 "Filter by scope, repository, product or SKU": "按範圍、儲存庫、產品或 SKU 篩選",
                 "Scope:": "範圍：",
@@ -4672,8 +4692,11 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
 
             "Budgets and Alerts": "預算和警報",
             "New monthly budget": "新建月度預算",
+            "New Copilot AI Credits": "新建 Copilot AI 額度預算",
+            "New Actions": "新建 Actions 預算",
             "Edit monthly budget": "編輯每月預算", // edit
                 "Create a budget to track spending for a selected product and scope.": "創建預算以跟蹤選定產品和範圍的支出。",
+                "Create a budget to track spending for a selected product and scope": "為選定產品和範圍創建預算，以跟蹤支出",
             // 缺失支付方式
                 "Payment method is missing":"支付方式缺失",
                 "Please set up a valid payment method before creating or adjusting your budget.": "請在創建或調整預算前設置有效的付款方式。",
@@ -4681,6 +4704,9 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
 
             "Budget type": "預算類型",
                 "Set budget for either a product or individual SKU within a product.": "為產品或產品中的單個 SKU 設置預算。",
+                "Set budget for either a product or individual SKU within a product": "為產品或產品中的單個 SKU 設置預算",
+                "AI credits budget": "AI 額度預算",
+                "Set a budget for all SKUs that consume AI credits": "為所有消耗 AI 額度的 SKU 設置預算",
                 "Product-level budget": "產品級預算",
                     "Codespaces": "程式碼空間",
                     "Actions": "Actions",
@@ -4694,6 +4720,11 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                     "Select an item": "選擇專案",
 
             "Next: Configure budget": "下一步：配置預算",
+            "Set a budget amount to track your spending on a monthly basis": "設置預算金額以跟蹤每月支出",
+            "Budget usage information": "預算用量說明",
+            "Usage before budget creation isn't counted in the current billing cycle": "當前計費週期內，創建預算前產生的用量不會計入預算",
+            "BudgetAmountInput": "預算金額",
+            "Receive emails when usage reaches 75%, 90%, and 100% of the budget amount": "當用量對應的支出達到預算金額的 75%、90% 和 100% 時接收電子郵件",
 
             "All Premium Request SKUs":"所有高級請求 SKU",
             "All AI Credit SKUs": "所有 AI 額度 SKU",
@@ -4739,6 +4770,7 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
                 "Please add a payment method to use budgets.": "請新增付款方式，以便使用預算。",
 
         // 許可 https://github.com/settings/billing/licensing
+            "AI coding agent for tasks, projects, and automated work": "用於任務、專案和自動化工作的 AI 編程AI 代理",
             // Github Copllot
                 "Your AI pair programmer": "您的 AI 編程助理",
                     "Upgrade Individual Plan": "升級個人計劃",
@@ -4816,7 +4848,7 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
             "Last payment": "最後一次支付",
                 "You have not made any payments.": "您尚未支付任何款項。",
 
-            "Coupon": "優惠劵",
+            "Coupon": "優惠券",
                 "Redeem a coupon": "兌換優惠券",
                 "You don't have an active coupon.": "您沒有有效的優惠券。",
                 "* Discount only applies for GitHub Pro": "* 優惠僅限 GitHub Pro。",
@@ -5265,8 +5297,10 @@ defineI18nPage(I18N["zh-TW"], "settings/billing", () => ({ // 設置 - 帳單和
         "static": {
             "Billing Overview": "帳單概覽",
             "Billing Usage": "計費用量",
+            "AI usage": "AI 用量",
             "Premium request analytics": "高級請求分析",
             "Budgets": "預算",
+            "New monthly budget": "新建月度預算",
             "Billing": "帳單",
             "Payment Information": "支付訊息",
             "Payment history": "支付歷史",
@@ -5844,6 +5878,7 @@ defineI18nPage(I18N["zh-TW"], "settings/keys", () => ({ // 設置 - SSH 與 GPG 
     "regexp": [ // 正則翻譯
         [/You have successfully added the key \'([^ ]+)\'./, "成功新增金鑰 “$1”。"],
         [/Last used within the last (\d+) weeks?/, "$1 周內最後一次使用"],
+        [/^Last used within the last (\d+) months?$/, "最近 $1 個月內使用過"],
     ],
     "title": {
         "static": {
@@ -5868,6 +5903,11 @@ defineI18nPage(I18N["zh-TW"], "settings/ssh", () => ({ // 設置 - SSH 與 GPG �
     },
     "regexp": [ // 正則翻譯
     ],
+    "title": {
+        "static": {
+            "Add new SSH key": "新增新 SSH 金鑰",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-TW"], "settings/gpg", () => ({ // 設置 - SSH 與 GPG 公鑰 - 新增 GPG 公鑰
@@ -5883,6 +5923,11 @@ defineI18nPage(I18N["zh-TW"], "settings/gpg", () => ({ // 設置 - SSH 與 GPG �
     },
     "regexp": [ // 正則翻譯
     ],
+    "title": {
+        "static": {
+            "Add new GPG key": "新增新 GPG 金鑰",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-TW"], "settings/organizations", () => ({ // 設置 - 組織
@@ -5983,6 +6028,7 @@ defineI18nPage(I18N["zh-TW"], "settings/blocked_users", () => ({ // 設置 - 黑
             "On repositories you haven't contributed to yet, we'll warn you when a user you've blocked has previously made contributions.": "在您還沒有貢獻的儲存庫裡，當您拉黑的用戶之前有貢獻時，我們會警告您。",
             "All blocked users": "所有被拉黑的用戶",
             "Currently blocked": "當前已拉黑的用戶",
+                "Find blocked users": "查找已拉黑的用戶",
                 "Search by username, full name, or public email": "按用戶名、全名或公開電子信箱搜尋",
                 "User": "用戶",
                 "Date blocked": "拉黑日期",
@@ -6124,6 +6170,7 @@ defineI18nPage(I18N["zh-TW"], "settings/repositories", () => ({ // 設置 - 儲�
     "title": {
         "static": {
             "Repositorys": "儲存庫",
+            "Repositories": "儲存庫",
         },
     },
 }));
@@ -6157,6 +6204,104 @@ defineI18nPage(I18N["zh-TW"], "settings/deleted_repositories", () => ({ // 設�
         [/by/, "由"], // 刪除的儲存庫
         [/Are you sure you want to restore ([^ ]+)?/, "您確定要恢復 $1 嗎？"], // 刪除的儲存庫
     ],
+    "title": {
+        "static": {
+            "Deleted Repositories": "刪除的儲存庫",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-TW"], "settings/issue-types", () => ({ // 設置 - 議題類型
+    "static": {
+        ...I18N["zh-TW"]["settings-menu"]["static"],
+        "New type": "新建類型",
+        "Customize your issue types. Issue types can be used to classify and manage issues in your repositories.": "自定義議題類型，以便在儲存庫中對議題進行分類和管理。",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一項具體工作",
+        "An unexpected problem or behavior": "意外的問題或行為",
+        "A request, idea, or new functionality": "請求、想法或新功能",
+        "(max 25)": "（最多 25 種）",
+        "/ Create new": "/ 新建類型",
+        "Type name": "類型名稱",
+        "Unique name for your issue type": "為議題類型指定唯一名稱",
+        "Description": "描述",
+        "What is this type for?": "此類型用於什麼？",
+        "Color": "顏色",
+        "Pinned issue fields": "已固定的議題字段",
+        "The fields shown by default when this issue type is selected.": "選擇此議題類型時預設顯示的字段。",
+        "No pinned fields yet": "尚無固定字段",
+        "You haven't added any fields for this type. Selected fields will appear here.": "您尚未為此類型新增字段。選中的字段將顯示在這裡。",
+        "Revert changes": "撤銷更改",
+        "Danger zone": "危險區域",
+        "Disable issue type": "禁用議題類型",
+        "This will prevent the issue type from being used on new or existing issues.": "禁用後，新建議題和現有議題都無法使用此議題類型。",
+        "Delete issue type": "刪除議題類型",
+        "Deleting an issue type will remove it from all existing issues. This action cannot be undone.": "刪除議題類型會將其從所有現有議題中移除。此操作無法撤銷。",
+    },
+    "regexp": [
+        [/^(\d+) types?$/, "$1 種類型"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Types · ([^·]+) · Create$/, "設置 · 議題類型 · $1 · 新建"],
+            [/^Settings · Issue Types · ([^·]+) · Edit$/, "設置 · 議題類型 · $1 · 編輯"],
+            [/^Settings · Issue Types · ([^·]+)$/, "設置 · 議題類型 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-TW"], "settings/issue-fields", () => ({ // 設置 - 議題字段
+    "static": {
+        ...I18N["zh-TW"]["settings-menu"]["static"],
+        "New field": "新建字段",
+        "Issue fields let you define structured data to capture for each issue, helping you keep information consistent across all of your repositories.": "議題字段可定義每條議題需要記錄的結構化資料，讓所有儲存庫使用一致的訊息格式。",
+        "You don’t have any issue fields yet": "您還沒有議題字段",
+        "Create your own field, or add a starter set with Priority, Start date, Target date, and Effort. You can edit or delete them anytime.": "您可以創建自己的字段，或新增包含優先級、開始日期、目標日期和工作量的預設字段。您可以隨時編輯或刪除這些字段。",
+        "Add starter fields": "新增預設字段",
+        "/ New field": "/ 新建字段",
+        "Field name": "字段名稱",
+        "Unique name for your issue field": "為議題字段指定唯一名稱",
+        "Description": "描述",
+        "What is this field for?": "此字段用於什麼？",
+        "Field type": "字段類型",
+        "Text": "文本",
+        "Single Select": "單選",
+        "Multi Select": "多選",
+        "Date": "日期",
+        "Number": "數字",
+        "Add option": "新增選項",
+        "Add option…": "新增選項…",
+        "Label text": "標籤文本",
+        "Field Visibility": "字段可見性",
+        "Permissions": "權限",
+        "Choose who should be able to see this field and its value": "選擇可以查看此字段及其值的人員",
+        "Restricted": "受限",
+        "Field is visible to you and any repository collaborators": "您和所有儲存庫協作者均可查看此字段",
+        "Field is visible to anyone viewing the issue": "任何能查看議題的人均可查看此字段",
+        "Pin to issues": "固定到議題",
+        "Choose which": "選擇要固定此字段的",
+        "issue types": "議題類型",
+        "show this field when viewing and creating issues.": "。查看或新建議題時將顯示此字段。",
+        "Not pinned to any issue types yet": "尚未固定到任何議題類型",
+        "This field will stay hidden in the issue viewer and creator until it is pinned or has a value": "此字段在查看和新建議題時預設隱藏，固定後或具有值時才會顯示",
+        "Show this field on the selected issue types when viewing or creating issues.": "查看或新建所選類型的議題時顯示此字段。",
+        "Issues without a type": "沒有類型的議題",
+        "When the issue has no type": "議題未設置類型時",
+        "Types": "類型",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一項具體工作",
+        "An unexpected problem or behavior": "意外的問題或行為",
+        "A request, idea, or new functionality": "請求、想法或新功能",
+        "Pin to selected types": "固定到所選類型",
+    },
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Fields · ([^·]+) · Create$/, "設置 · 議題字段 · $1 · 新建"],
+            [/^Settings · Issue Fields · ([^·]+)$/, "設置 · 議題字段 · $1"],
+        ],
+    },
 }));
 
 defineI18nPage(I18N["zh-TW"], "settings/codespaces", () => ({ // 設置 - 程式碼空間
@@ -6166,6 +6311,8 @@ defineI18nPage(I18N["zh-TW"], "settings/codespaces", () => ({ // 設置 - 程式
         // 程式碼空間 https://github.com/settings/codespaces
             "Dotfiles": "點文件",
             "Automatically install dotfiles": "自動安裝點文件",
+            "This setting automatically installs your dotfiles in environments created by Codespaces and Copilot cloud agent.": "此設置會在程式碼空間和 Copilot 雲端AI 代理創建的環境中自動安裝您的點文件。",
+            "Learn how to set up your dotfiles.": "瞭解如何設置點文件。",
             "Codespaces can automatically install your dotfiles into every codespace you create.": "程式碼空間可以自動將您點文件安裝到您創建的每個程式碼空間。",
             "Learn how to set up your dotfiles for Codespaces.": "瞭解如何為程式碼空間設置點文件。",
             "Select repository": "選擇儲存庫",
@@ -6397,6 +6544,9 @@ defineI18nPage(I18N["zh-TW"], "settings/copilot", () => ({ // 設置 - GitHub Co
         ...I18N["zh-TW"]["settings-menu"]["static"],
 
         // GitHub Copilot https://github.com/settings/copilot/features
+            "Cloud Sandbox paid usage": "雲沙箱付費用量",
+            "When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage.": "啟用後，超出套餐包含用量的雲沙箱使用量將產生費用。",
+            "Set a budget to control your maximum spend.": "設置預算以控制最高支出。",
             "Trained on billions of lines of code,": "經過數十億行程式碼的訓練，",
             "turns natural language prompts into coding suggestions across dozens of languages.": "將自然語言提示轉換為多種語言的編碼建議。",
             "Start free trial": "開始免費試用",
@@ -6623,6 +6773,14 @@ defineI18nPage(I18N["zh-TW"], "settings/copilot", () => ({ // 設置 - GitHub Co
                 "Choose which repositories Copilot in the cloud should be enabled in. Cloud will only be an environment option where it is enabled for the repository and in the Copilot license policies.": "選擇要啟用雲端 Copilot 的儲存庫。只有在儲存庫和 Copilot 許可策略中均啟用後，雲端才會作為可選環境出現。",
                 "Choose which repositories Coding agent should be enabled in. Coding agent will only be available where it is enabled for the repository and in the Copilot license policies.": "選擇要啟用編程AI 代理的儲存庫。編程AI 代理僅在為該儲存庫啟用並符合 Copilot 許可證政策的情況下可用。",
                 "Choose which repositories Copilot cloud agent should be enabled in. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "選擇要啟用 Copilot 雲端AI 代理的儲存庫。Copilot 雲端AI 代理僅在為該儲存庫啟用並符合 Copilot 許可證政策的情況下可用。",
+                "Choose which repositories Copilot cloud agent should be enabled in. You can select up to 500 repositories or enable all repositories. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "選擇要啟用 Copilot 雲端AI 代理的儲存庫。您最多可選擇 500 個儲存庫，也可為所有儲存庫啟用。只有在儲存庫和 Copilot 許可策略中均已啟用時，才能使用 Copilot 雲端AI 代理。",
+            "With Agent Merge, Copilot can watch your pull requests, get them ready to merge and keep them ready to merge.": "藉助 Agent Merge，Copilot 可以監控您的合併請求，使其達到並保持可合併狀態。",
+            "Enable Agent Merge automatically for pull requests I create": "為我創建的合併請求自動啟用 Agent Merge",
+            "Turn on Agent Merge when I create a pull request in the ready state or mark a draft pull request as ready for review. Applies to pull requests I create in any repository": "當我創建可供審查的合併請求，或將草稿合併請求標記為可供審查時，啟用 Agent Merge。此設置適用於我在任何儲存庫中創建的合併請求",
+            "Dotfiles": "點文件",
+            "Automatically install dotfiles": "自動安裝點文件",
+            "This setting installs your dotfiles in environments created by Copilot in the cloud and Codespaces.": "此設置會在雲端 Copilot 和程式碼空間創建的環境中安裝您的點文件。",
+            "Learn how to set up your dotfiles.": "瞭解如何設置點文件。",
 
                 "No repositories": "無儲存庫",
                 // 所有
@@ -6670,6 +6828,7 @@ defineI18nPage(I18N["zh-TW"], "settings/copilot", () => ({ // 設置 - GitHub Co
         "static": {
             "Copilot coding agent": "Copilot 編程AI 代理",
             "Copilot cloud agent": "Copilot 雲端AI 代理",
+            "Copilot in the cloud": "雲端 Copilot",
         },
     },
 }));
@@ -6717,6 +6876,12 @@ defineI18nPage(I18N["zh-TW"], "settings/pages", () => ({ // 設置 - GitHub Page
         [/Successfully verified/, "已成功驗證"],
         ...I18N["zh-TW"]["orgs-public"]["regexp"],
     ],
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+            "Add a Pages verified domain": "新增 GitHub Pages 驗證網域",
+        },
+    },
 }));
 defineI18nAlias(I18N["zh-TW"], "orgs/settings/pages", "settings/pages");
 
@@ -7301,6 +7466,7 @@ defineI18nPage(I18N["zh-TW"], "settings/sponsors-log", () => ({ // 設置 - 贊�
     "title": {
         "static": {
             "Sponsorship Log": "贊助日誌",
+            "Sponsorship log": "贊助日誌",
         },
     },
 }));
@@ -18027,15 +18193,15 @@ defineI18nPage(I18N["zh-TW"], "repository/settings", () => ({ // 儲存庫設置
                 "Remove image": "刪除圖片",
 
             "Features": "功能",
-            // "Wikis": "",
-                "Wikis host documentation for your repository.": "Wikis 為您的儲存庫託管文件。",
+            "Wikis": "Wiki",
+                "Wikis host documentation for your repository.": "使用 Wiki 託管儲存庫文件。",
                 "Restrict editing to collaborators only": "僅限協作者進行編輯",
                 "Restrict editing to users in teams with push access only": "僅限具有推送訪問權限的團隊中的成員進行編輯", //組織儲存庫
-                    "Public wikis will still be readable by everyone.": "公共 Wikis 仍然可供所有人閱讀。",
+                    "Public wikis will still be readable by everyone.": "所有人仍可閱讀公開的 Wiki。",
 
             // 私人庫 啟用 Wiki 提醒
                 "Upgrade or make this repository public to enable Wikis": "升級或公開此儲存庫，以啟用 Wiki",
-                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wikis 是一種讓他人貢獻內容的簡單方法。任何 GitHub 用戶都可以創建和編輯頁面，用於文件、示例、支持或任何您想要的東西。",
+                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wiki 便於他人貢獻內容。任何 GitHub 用戶都可以創建和編輯頁面，用於文件、示例、支持或其他用途。",
                 // "Upgrade": "升級",
                     "Learn more about wikis": "瞭解更多關於 Wiki 的訊息",
 
@@ -18355,11 +18521,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/access", () => ({ // 儲存�
             "Manage access": "訪問管理",
             "You haven't invited any collaborators yet": "您尚未邀請任何協作者",
             // "invite a collaborator": "邀請協作者",
-            "Add people": "新增他人",
+            "Add people": "新增協作者",
                 // 邀請對話框
                     "Add people to": "新增成員到",
-                    "Search by username, full name, or email": "搜尋用戶名、全名、或電子信箱",
-                    "Find people": "查找",
+                    "Search by username, full name, or email": "按用戶名、全名或電子信箱搜尋",
+                    "Find people": "查找用戶",
                     "Invite collaborator": "邀請協作者",
                     "Add to repository": "新增到儲存庫",
                     // 頂部提醒
@@ -18424,7 +18590,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/access", () => ({ // 儲存�
         [/([^ ]+) • Invite collaborator/, "$1 • 邀請協作者"],
         [/(\d+) users?/, "$1 個用戶"],
         [/(\d+) teams?/, "$1 個團隊"],
-        [/Add people to ([^ ]+)/, "新增人員到 $1"],
+        [/^Add people to (.+)$/, "向 $1 新增協作者"],
         [/([^ ]+) has been added as a collaborator on the repository./, "已將 $1 新增為儲存庫協作者。"],
         [/Cancel ([^ ]+)'s invitation/, "取消邀請 $1"],
         [/([^ ]+) is no longer invited to this repository./, "$1 不再受邀訪問該儲存庫。"],
@@ -18450,6 +18616,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/interaction_limits", () => ({
             "Temporary interaction restrictions": "臨時互動限制",
             "Pull request limits": "合併請求限制",
                 "Restrict how many pull requests users without write access can have open at one time and add specific users to a bypass list. These settings stay in effect until you change them.": "限制無寫入權限的用戶同時打開的合併請求數量，並將指定用戶新增到繞過列表。這些設置將一直生效，直到您更改它們。",
+                "Restrict how many pull requests users without write access can have open at one time and add specific users to an exemption list. These settings stay in effect until you change them.": "限制無寫入權限的用戶同時打開的合併請求數量，並將指定用戶加入豁免列表。此設置在更改前持續生效。",
                 "Currently, users without write access can open an unlimited number of pull requests.": "目前，無寫入權限的用戶可以打開的合併請求數量不受限制。",
                 "Limit open pull requests from users without write access": "限制無寫入權限用戶打開的合併請求數量",
             "Temporarily restrict which external users can interact with your repository (comment, open issues, or create pull requests) for a configurable period of time.": "在配置的時間段內，可臨時限制哪些外部用戶與您的儲存庫互動（評論、打開議題或創建合併請求）。",
@@ -18499,6 +18666,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/interaction_limits", () => ({
     "title": {
         "static": {
             "Temporary interaction limits": "臨時互動限制",
+            "Interaction limits": "互動限制",
         },
     },
 }));
@@ -18634,6 +18802,8 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/branch_protection_rules", () 
                     "Require approval of the most recent reviewable push": "要求批准最新的可審查推送",
                         "Whether the most recent reviewable push must be approved by someone other than the person who pushed it.": "最新的可審核推送是否必須得到推送者以外的其他人批准。",
                 "Require status checks to pass before merging": "要求在合併前通過狀態檢查",
+                    "No required checks": "尚未設置必需的檢查",
+                    "No checks have been added": "未新增任何檢查",
                     "Choose which": "選擇那些",
                     "status checks": "狀態檢查",
                     "must pass before branches can be merged into a branch that matches this rule. When enabled, commits must first be pushed to another branch, then merged or pushed directly to a branch that matches this rule after status checks have passed.": "必須通過，才能將分支合併到符合此規則的分支。啟用後，提交的內容必須先推送到另一個分支，然後在狀態檢查通過後再合併或直接推送到符合此規則的分支。",
@@ -18869,6 +19039,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/rules", () => ({ // 儲存庫
                     "This ruleset will not be enforced": "規則將不被執行",
 
             "Bypass list": "旁路列表",
+                "Exempt roles, teams, agents, apps, and users from this ruleset by adding them to the bypass list.": "將角色、團隊、AI 代理、應用和用戶加入旁路列表，以免受此規則集約束。",
+                "Actors": "參與者",
+                "Roles": "角色",
+                "Apps": "應用",
+                "Others": "其他",
                 "Exempt roles, teams, and apps from this ruleset by adding them to the bypass list.": "通過將角色、團隊和應用程式新增到旁路列表，使其免受此規則集的約束。",
                 "Exempt roles, teams, or apps from this ruleset by adding them to the bypass list.": "通過將角色、團隊或應用程式新增到旁路列表，使其免受此規則集的約束。",
                 "Exempt roles or teams from this ruleset by adding them to the bypass list": "通過將角色或團隊新增到旁路列表，使其免受此規則集的約束", // 組織設置
@@ -18905,6 +19080,8 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/rules", () => ({ // 儲存庫
                 "Bypass list is empty": "旁路列表為空",
 
             "Target branches": "目標分支",
+            "Target tags": "目標標籤",
+                "Which tags should be matched?": "應匹配哪些標籤？",
                 "Which branches should be matched?": "哪些分支應匹配？",
                 "Which branches do you want to make a ruleset for?": "您想為哪些分支制定規則集？",
                 "Which tags do you want to make a ruleset for?": "您想為哪些標籤制定規則集？", // 標籤
@@ -19000,6 +19177,13 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/rules", () => ({ // 儲存庫
 
             // 規則
             "Branch rules": "分支規則",
+            "Tag rules": "標籤規則",
+                "Restrict code coverage": "限制程式碼覆蓋率",
+                    "Enforce minimum line coverage thresholds on pull requests. This rule evaluates uploaded coverage data but does not wait for coverage uploads. To ensure coverage is evaluated before merging, make each status check associated with a coverage upload a required status check.": "對合併請求強制執行最低行覆蓋率閾值。此規則會評估已上傳的覆蓋率資料，評估過程不會等待資料上傳。為確保在合併前完成評估，請將各項與覆蓋率上傳關聯的狀態檢查設為必需。",
+                    "Minimum line coverage percentage": "最低行覆蓋率",
+                    "The absolute minimum line coverage percentage required. Pull requests with line coverage below this threshold will be blocked.": "要求達到的最低行覆蓋率。行覆蓋率低於此閾值的合併請求將被阻止。",
+                    "Maximum line coverage drop": "行覆蓋率最大降幅",
+                    "The maximum percentage points that line coverage may drop relative to the default branch. Pull requests that reduce line coverage by more than this amount will be blocked.": "相較於預設分支，行覆蓋率最多可下降的百分點。降幅超過此值的合併請求將被阻止。",
             "rules": "規則",
                 "Which rules should be applied to the targets that you have selected?": "哪些規則應適用於您選擇的目標？",
                 "Which rules should be applied?": "應適用哪些規則？",
@@ -19088,7 +19272,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/rules", () => ({ // 儲存庫
                                     "Allow repositories and branches to be created if a check would otherwise prohibit it.": "允許創建儲存庫和分支，否則檢查將禁止創建。",
                                 // "Enter the name of a status check": "輸入狀態檢查的名稱",
                                     // [/Add '(.*)'/, "新增 $1"],
-                                "No required checks": "無需進行必要的檢查",
+                                "No required checks": "尚未設置必需的檢查",
                                     "Add checks": "新增檢查",
                                         "Add Checks": "新增檢查",
                                             "Search for checks": "搜尋檢查",
@@ -19126,6 +19310,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/rules", () => ({ // 儲存庫
 
                     "Automatically request Copilot code review": "自動請求 Copilot 程式碼審查",
                         "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and their premium requests quota has not reached the limit.": "如果作者有權訪問 Copilot 程式碼審查並且其高級請求配額尚未達到限制，則自動請求 Copilot 對新的合併請求進行程式碼審查。",
+                        "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and AI credits.": "如果作者有權使用 Copilot 程式碼審查且有可用的 AI 額度，則自動請求 Copilot 審查新建的合併請求。",
                         "Review new pushes": "審查新的推送",
                         "Copilot automatically reviews each new push to the pull request.": "Copilot 自動審查合併請求的每條新推送。",
                         "Review draft pull requests": "審查合併請求草案", // #195 (https://github.com/maboloshi/github-chinese/issues/195#issue-2375583925)
@@ -19587,10 +19772,87 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/actions", () => ({ // 儲存�
         ...I18N["zh-TW"]["repository-public"]["regexp"],
     ],
     "title": {
+        "static": {
+            "OIDC Configuration": "OIDC 配置",
+        },
         "regexp": [
             [/Actions settings/, "Actions 設置"],
             [/Runners/, "執行器"],
             [/Add new self-hosted runner/, "新增自託管執行器"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-TW"], "repository/settings/actions/rules", () => ({ // 儲存庫設置 - Actions 策略
+    "static": {
+        ...I18N["zh-TW"]["repository/settings/actions"]["static"],
+        "New actions policy": "新建 Actions 策略",
+        "Protect your most important actions workflows": "保護最重要的 Actions 工作流",
+        "define whether actions can run in specific contexts.": "定義 Actions 能否在特定情境下執行。",
+        "Policy": "策略",
+        "Enforcement status": "執行狀態",
+        "Target workflows": "目標工作流",
+        "Which workflows should be matched?": "應匹配哪些工作流？",
+        "Workflow targeting criteria": "工作流匹配條件",
+        "Add target": "新增目標",
+        "Include:": "包含：",
+        "All workflows": "所有工作流",
+        "Target by inclusion or exclusion pattern": "按包含或排除模式選擇目標",
+        "Include by pattern": "按模式包含",
+        "Exclude by pattern": "按模式排除",
+        "Workflows that match the matching pattern will be targeted by this policy.": "與此模式匹配的工作流將受到此策略約束。",
+        "Workflows that do not match the matching pattern will be targeted by this policy.": "與此模式不匹配的工作流將受到此策略約束。",
+        "Workflow path pattern": "工作流路徑模式",
+        "Example patterns: \"": "模式示例：\"",
+        "Learn more about fnmatch": "深入瞭解 fnmatch",
+        "Add Inclusion pattern": "新增包含模式",
+        "Add Exclusion pattern": "新增排除模式",
+        "Which policies should be applied?": "應應用哪些策略？",
+        "Workflow execution protections": "工作流執行防護",
+        "GitHub features such as Dependabot, code scanning, Codespaces prebuilds, and Pages are exempt from these protections.": "Dependabot、程式碼掃描、程式碼空間預構建和 GitHub Pages 等 GitHub 功能不受這些防護規則限制。",
+        "Restrict actors": "限制觸發者",
+        "Choose specific actors that are authorized to trigger Actions workflows.": "選擇允許觸發 Actions 工作流的觸發者。",
+        "Allowed actors": "允許的觸發者",
+        "All": "全部",
+        "Roles": "角色",
+        "Automations": "自動化",
+        "Add actors": "新增觸發者",
+        "Select actors": "選擇觸發者",
+        "No actors have been added.": "尚未新增觸發者。",
+        "Restrict events": "限制事件",
+        "Choose specific GitHub events that will trigger Actions workflows.": "選擇可觸發 Actions 工作流的 GitHub 事件。",
+        "Allowed events": "允許的事件",
+        "Deselect all": "取消全選",
+        "Add values": "新增值",
+        "Require lockfile": "要求使用鎖定文件",
+        "Require workflows to use a lockfile.": "要求工作流使用鎖定文件。",
+    },
+    "regexp": [
+        ...I18N["zh-TW"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · (?:Actions policies|Ruleset) · (.+)$/, "設置 · Actions 策略 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-TW"], "repository/settings/actions/rules/insights", () => ({ // 儲存庫設置 - Actions 策略分析
+    "static": {
+        ...I18N["zh-TW"]["repository/settings/actions"]["static"],
+        ...I18N["zh-TW"]["orgs-settings-insights"]["static"],
+        "Search or filter": "搜尋或篩選",
+        "Workflow run": "工作流執行",
+        "triggered a pull_request_target workflow run": "觸發了 pull_request_target 工作流執行",
+        "Evaluate": "評估",
+    },
+    "regexp": [
+        ...I18N["zh-TW"]["orgs-settings-insights"]["regexp"],
+        ...I18N["zh-TW"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Insights · (.+)$/, "設置 · Actions 策略分析 · $1"],
         ],
     },
 }));
@@ -19803,6 +20065,28 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/hooks", () => ({ // 儲存庫
 
         // 管理 鉤子 /<user-name>/<repo-name>/settings/hooks/<id>
             "Manage webhook": "管理 Web 鉤子",
+            "/ Manage webhook": "/ 管理 Web 鉤子",
+            "/ Add webhook": "/ 新增 Web 鉤子",
+            "Deliveries": "交付記錄",
+            "Related issues": "相關議題",
+                "Related issues - such as relates to - added or removed.": "新增或移除了議題關聯，例如「相關」關係。",
+            "Secret scanning push protection bypass request was created, cancelled, completed, received a response, or a response was dismissed.": "機密掃描推送保護旁路請求被創建、取消或完成，收到回覆，或回覆被駁回。",
+            "Code Scanning alert updated. This event is triggered when the assignees or state of the alert changes. The state can be created, fixed in branch, or closed.": "程式碼掃描警報已更新。警報的受理人或狀態更改時會觸發此事件。狀態可以是已創建、已在分支中修復或已關閉。",
+            "Dependabot alert assignees_changed, auto_dismissed, auto_reopened, created, dismissed, reopened, fixed, reintroduced, or withdrawn.": "Dependabot 警報的受理人變更，或警報被自動忽略、自動重新打開、創建、忽略、重新打開、修復、重新引入或撤回。",
+            "Dismissal requests for dependabot alerts": "Dependabot 警報忽略請求",
+                "Dependabot alert dismissal request was created, cancelled, or received a response (approved or rejected).": "Dependabot 警報忽略請求被創建、取消，或收到批准或拒絕的回覆。",
+            "Dismissal requests for code scanning alerts": "程式碼掃描警報忽略請求",
+                "Code scanning alert dismissal request was created, or received a response (approved or rejected).": "程式碼掃描警報忽略請求被創建，或收到批准或拒絕的回覆。",
+            "Dismissal requests for secret scanning alerts": "機密掃描警報忽略請求",
+                "Secret scanning alert dismissal request was created, cancelled, or received a response.": "機密掃描警報忽略請求被創建、取消或收到回覆。",
+            "Issue dependencies": "議題依賴關係",
+                "Issue dependencies - such as blocked by or blocking - added or removed.": "新增或移除了議題依賴關係，例如「受阻於」或「阻塞」關係。",
+            "Issue opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, assigned, unassigned, labeled, unlabeled, milestoned, demilestoned, locked, unlocked, typed, untyped, field_added, or field_removed.": "議題被打開、編輯、刪除、轉移、置頂、取消置頂、關閉、重新打開、鎖定或解鎖，或新增或移除了受理人、標籤、里程碑、類型或字段。",
+            "Label created, edited, deleted, archived, or unarchived.": "標籤被創建、編輯、刪除、歸檔或取消歸檔。",
+            "Pull request assigned, auto merge disabled, auto merge enabled, closed, converted to draft, demilestoned, dequeued, edited, enqueued, labeled, locked, milestoned, opened, ready for review, reopened, review request removed, review requested, stacked, synchronized, unassigned, unlabeled, or unlocked.": "合併請求被分配或取消分配，禁用或啟用自動合併，關閉、轉為草稿、編輯、打開、標記為可供審查、重新打開、加入合併請求棧或同步，或新增或移除里程碑、標籤和審查請求，加入或移出合併隊列，以及鎖定或解鎖。",
+            "Secret scanning alert created, resolved, reopened, validated, publicly leaked, assigned, or unassigned.": "機密掃描警報被創建、解決、重新打開、驗證、標記為公開洩露、分配或取消分配。",
+            "Sub issues": "子議題",
+                "Sub-issues added or removed, and parent issues added or removed.": "新增或移除了子議題或父議題。",
             "If you've lost or forgotten this secret, you can change it, but be aware that any integrations using this secret will need to be updated. —": "如果您丟失或忘記了此機密，則可以更改它，但請注意，使用此機密的任何集成都需要更新。 —",
             "Change Secret": "更改機密",
             "Update webhook": "更新 Web 鉤子",
@@ -19834,6 +20118,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/hooks", () => ({ // 儲存庫
             "Add webhook": "新增 Web 鉤子",
         },
         "regexp": [
+            [/^Webhook · (.+)$/, "Web 鉤子 · $1"],
             [/Webhooks · Settings/, "Web 鉤子 · 設置"],
         ],
     },
@@ -19858,6 +20143,18 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/copilot/code_review", () => (
                 "Go to repository rules": "前往儲存庫規則",
 
         "General settings": "常規設置",
+        "Maximum review effort": "最高審查力度",
+        "Limits the review effort Copilot can use in this repository. Organization and enterprise limits still apply.": "限制 Copilot 在此儲存庫可使用的審查力度。組織和企業的限制仍然適用。",
+        "No limit": "無限制",
+        "Copilot can use any available review effort": "Copilot 可以使用任意可用的審查力度",
+        "Adaptive": "自適應",
+        "Copilot picks the effort for each pull request": "Copilot 為每個合併請求選擇審查力度",
+        "Search public repositories": "搜尋公開儲存庫",
+        "Copilot can search public repositories that a pull request uses for context when it reviews pull requests in this repository.": "Copilot 審查此儲存庫的合併請求時，可以搜尋該合併請求引用的公開儲存庫以獲取上下文。",
+        "Secret Protection AI Scan": "機密保護 AI 掃描",
+        "Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests.": "Copilot 審查合併請求時，使用機器學習和已知模式檢測機密。",
+        "Scans use": "掃描會消耗",
+        "Secret Protection AI credits": "機密保護 AI 額度",
             "Allow Copilot to use MCP tools when reviewing pull requests": "允許 Copilot 在審查合併請求時使用 MCP 工具",
                 "Copilot code review uses the tools from your": "Copilot 程式碼審查會使用您的",
                 "during reviews.": "中的工具進行審查。",
@@ -19916,7 +20213,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/copilot/code_review", () => (
     ],
     "title": {
         "regexp": [
-            [/Settings · Code review/, "設置 · 程式碼審查"],
+            [/^Settings · (?:Copilot )?Code review\b/i, "設置 · Copilot 程式碼審查"],
         ],
     },
 }));
@@ -20028,6 +20325,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/copilot/coding_agent", () => 
                 "Check new dependencies against the GitHub Advisory Database for known vulnerabilities.": "根據 GitHub Advisory Database 檢查新依賴項是否存在已知漏洞。",
 
         "Model Context Protocol (MCP)": "模型上下文協議（MCP）",
+            "Custom allowlist for Copilot in the cloud": "雲端 Copilot 自定義白名單",
+            "Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.": "將條目加入白名單，以允許雲端 Copilot 訪問指定的網域、IP 地址或 URL。",
+            "Custom allowlist for Copilot code review": "Copilot 程式碼審查自定義白名單",
+            "Add items to the allowlist to enable Copilot code review to access specific domains, IP addresses, or URLs.": "將條目加入白名單，以允許 Copilot 程式碼審查訪問指定的網域、IP 地址或 URL。",
+            "Rule to add": "要新增的規則",
             "Supported agents": "支持的AI 代理",
             "With MCP, you can extend the capabilities of Copilot in the cloud and Copilot code review by connecting them to other tools and services. The": "藉助 MCP，您可以將雲端 Copilot 和 Copilot 程式碼審查連接到其他工具和服務，從而擴展它們的能力。",
                 "This MCP configuration applies to Copilot in the cloud and Copilot code review. IDEs and Copilot CLI use their own MCP configuration.": "此 MCP 配置適用於雲端 Copilot 和 Copilot 程式碼審查。IDE 和 Copilot CLI 使用各自的 MCP 配置。",
@@ -20070,6 +20372,9 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/copilot/coding_agent", () => 
         "static": {
             "Copilot coding agent": "Copilot 編程AI 代理",
             "Copilot cloud agent": "Copilot 雲端AI 代理",
+            "Copilot in the cloud": "雲端 Copilot",
+            "Settings · GitHub Copilot · Internet access": "設置 · GitHub Copilot · 訪問互聯網",
+            "MCP servers": "MCP 伺服器",
         },
     },
 }));
@@ -20083,6 +20388,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/copilot/dreaming", () => ({ /
         ...I18N["zh-TW"]["repository-settings-menu"]["static"],
 
         "Copilot Dreaming": "Copilot 夢境",
+        "General settings": "常規設置",
         "Manage Dreaming for this repository. Only repository administrators can change this setting.": "管理此儲存庫的夢境功能。只有儲存庫管理員可以更改此設置。",
         "Dreaming works in the background to improve the memories and guidance Copilot uses in future coding sessions and code reviews.": "夢境在後台執行，改進 Copilot 在後續編程會話和程式碼審查中使用的記憶與指引。",
         "Memories are fully managed.": "記憶由 Copilot 自動管理。",
@@ -20117,6 +20423,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/suggestions", () => ({
             "Full automation": "完全自動化",
                 "Every change is applied automatically. The agent only holds a change back if it's flagged as uncertain.": "自動應用所有更改。AI 代理僅在更改被標記為不確定時將其暫緩。",
     },
+    "title": {
+        "static": {
+            "Agent suggestions for issues": "議題AI 代理建議",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-TW"], "repository/settings/environments", () => ({ // 儲存庫設置 - 環境 /<user-name>/<repo-name>/settings/environment
@@ -20126,6 +20437,9 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/environments", () => ({ // �
 
         // 儲存庫 環境 /<user-name>/<repo-name>/settings/environments
             "New environment": "新建環境",
+            "Copilot agent secrets and variables are now managed from the": "Copilot AI 代理的機密和變量現由",
+            "agent secrets page": "AI 代理機密頁面管理",
+            ". Secrets and variables in this environment can continue to be used by Actions workflows, but any changes will not be reflected in the values available to agent workflows.": "。Actions 工作流仍可使用此環境的機密和變量。在此更改的值不會同步給AI 代理工作流。",
             "You can configure environments with protection rules, variables, and secrets.": "您可以使用保護規則，變量和機密配置環境。",
             "Learn more about configuring environments.": "瞭解更多關於配置環境的訊息。",
 
@@ -20335,6 +20649,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/codespaces", () => ({ // 儲�
                 "Your codespace will prebuild when a change is detected on the devcontainer.json and associated configuration files": "當檢測到 devcontainer.json 和相關的配置文件有變化時，您的程式碼空間將預構建。",
             "Scheduled": "計劃",
                 "Your codespace will prebuild on a schedule": "您的程式碼空間將按計劃進行預構建",
+            "Select days": "選擇星期",
+            "Selected days": "已選星期",
+            "Time and Time Zone": "時間與時區",
+            "Time zone": "時區",
+            "Select a time": "選擇時間",
             "Days": "天",
                 "Weekdays": "工作日",
                 "Every day": "每日",
@@ -20358,6 +20677,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/codespaces", () => ({ // 儲�
                     "Southeast Asia": "東南亞",
                     "Australia": "澳大利亞",
             "Template history": "範本歷史",
+            "Template versions": "範本版本",
+            "Choose when prebuilds run based on changes to your repository or a schedule to manage Actions usage.": "根據儲存庫變更或計劃選擇預構建執行時機，以管理 Actions 用量。",
+            "A prebuild will run on every push to this branch": "每次推送到此分支時執行預構建",
+            "A prebuild will run when a change is detected in the prebuild configuration": "檢測到預構建配置變更時執行預構建",
+            "Prebuilds will run on a schedule": "按計劃執行預構建",
                 "You can specify the number of prebuild template versions retained to speed up codespaces from an older commit to manage storage costs. The maximum value is 5 versions.": "您可以指定保留的預構建範本版本的數量，以加快舊提交的程式碼空間，以管理存儲成本。最大值為 5 個版本。",
                 "Learn about template history": "瞭解範本歷史",
             "versions": "個版本",
@@ -20381,11 +20705,14 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/codespaces", () => ({ // 儲�
 
     },
     "regexp": [ // 正則翻譯
+        [/^\d{1,2}:\d{2} (?:AM|PM)(?:, \d{1,2}:\d{2} (?:AM|PM))*$/, times =>
+            times.replace(/(\d{1,2}:\d{2}) (AM|PM)/g, (_, time, period) => (period === "AM" ? "上午 " : "下午 ") + time).replaceAll(", ", "、")],
         ...I18N["zh-TW"]["repository-public"]["regexp"],
     ],
     "title": {
         "static": {
             "Codespaces": "程式碼空間",
+            "Codespaces New Prebuild Configuration": "程式碼空間 · 新建預構建設置",
         },
     },
 }));
@@ -20520,6 +20847,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/pages", () => ({ // 儲存庫
         [/Your site's DNS settings are using a custom subdomain, ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?), that's not set up with a correct CNAME record. We recommend you set this CNAME record to point at [YOUR USERNAME].github.io. For more information, see/, "您網站的 DNS 設置使用的是自定義子域 $1，該子域未設置正確的 CNAME 記錄。我們建議您將此 CNAME 記錄設置為指向 [YOUR USERNAME].github.io。有關詳細訊息，請參閱"],
         [/Something went wrong issuing a certificate for ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?). Please contact the Pages team./, "為 $1 頒發證書時出現問題。請聯繫 Pages 團隊。"],
     ],
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-TW"], "repository/settings/security_analysis", () => ({ // 儲存庫設置 - 高級安全 /<user-name>/<repo-name>/settings/security_analysis
@@ -20537,6 +20869,12 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/security_analysis", () => ({ 
             "Agentic autofix": "AI 代理自動修復",
                 "Assign code scanning alerts to Copilot to create a fix and open a pull request. This feature consumes AI credits.": "將程式碼掃描警報分配給 Copilot，以創建修復並提交合併請求。此功能會消耗 AI 點數。",
             "AI Scan": "AI 掃描",
+            "Identify code security findings using AI. All features": "使用 AI 識別程式碼安全問題。所有功能均會",
+            "consume AI credits": "消耗 AI 額度",
+            "AI Scan for repositories": "儲存庫 AI 掃描",
+            "Scan this repository with AI for additional security findings. Only scans the default branch.": "使用 AI 掃描此儲存庫，查找更多安全問題。僅掃描預設分支。",
+            "Scan for AI applications": "掃描 AI 應用",
+            "Find risks such as indirect prompt injection in AI applications and agents, in any language. Only scans pull requests.": "查找各類語言編寫的 AI 應用和AI 代理中的間接提示注入等風險。僅掃描合併請求。",
             "AI Scan for pull requests": "合併請求 AI 掃描",
                 "Generate security findings for non-CodeQL languages using AI.": "使用 AI 檢測 CodeQL 不支持的語言中的安全問題。",
                 "Identify code security findings using AI.": "使用 AI 識別程式碼安全問題。",
@@ -20560,6 +20898,15 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/security_analysis", () => ({ 
             "Advanced Security features help keep your repository secure and updated. By enabling these features, you're granting us permission to perform read-only analysis on your repository.": "高級安全功能有助於保護您的儲存庫安全並保持更新。啟用這些功能，即表示您授權我們對您的儲存庫執行只讀分析。",
 
             "Private vulnerability reporting": "私下漏洞報告",
+                "Submission requirements": "提交要求",
+                "Require a CWE assignment": "要求指定 CWE",
+                "Require at least one CWE before submission.": "提交前必須指定至少一項 CWE。",
+                "Daily advisory limit": "每日漏洞報告上限",
+                "Limit how many private vulnerability reports this repository can receive per day.": "限制此儲存庫每天可接收的私下漏洞報告數量。",
+                "Trusted reporters": "受信任的報告者",
+                "Find a trusted reporter": "查找受信任的報告者",
+                "Find a trusted reporter...": "查找受信任的報告者…",
+                "Add trusted reporter": "新增受信任的報告者",
                 "Allow your community to privately report potential security vulnerabilities to maintainers and repository owners.": "允許您的社區向維護者和儲存庫所有者私下報告潛在的安全漏洞。",
                 "Learn more about private vulnerability reporting": "瞭解更多關於私下漏洞報告的訊息",
 
@@ -20773,6 +21120,7 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/security_analysis", () => ({ 
     "title": {
         "regexp": [
             [/Settings · Advanced Security/, "設置 · 高級安全"],
+            [/^Private vulnerability reporting · Advanced Security · (.+)$/, "私下漏洞報告 · 高級安全 · $1"],
         ],
     },
 }));
@@ -20843,6 +21191,8 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/secrets", () => ({ // 儲存�
         // 操作機密 /<user-name>/<repo-name>/settings/secrets/actions
             "Actions secrets and variables": "Actions 機密和變量",
             "Agents secrets and variables": "AI 代理機密和變量",
+            "Agents secrets": "AI 代理機密",
+            "New secret": "新建機密",
                 "Anyone with collaborator access to this repository can use these secrets and variables for the Copilot cloud agent.": "任何擁有此儲存庫協作者權限的人都可以將這些機密和變量用於 Copilot 雲端AI 代理。",
             "New repository secret": "新建儲存庫機密",
             "Secrets and variables allow you to manage reusable configuration data. Secrets are": "機密和變量允許您管理可重複使用的配置資料。機密是",
@@ -20978,6 +21328,11 @@ defineI18nPage(I18N["zh-TW"], "repository/settings/secrets", () => ({ // 儲存�
             [/Add Actions variable/, "新建 Actions 變量"],
             [/Codespaces secrets/, "程式碼空間機密"],
             [/Add Codespaces secret/, "新建程式碼空間機密"],
+            [/^Agents secrets\b/, "AI 代理機密"],
+            [/^Add Agents secret\b/, "新建AI 代理機密"],
+            [/^Agents variables\b/, "AI 代理變量"],
+            [/^Dependabot secrets\b/, "Dependabot 機密"],
+            [/^Add Dependabot secret\b/, "新建 Dependabot 機密"],
         ],
     },
 }));
@@ -24637,6 +24992,37 @@ defineI18nPage(I18N["zh-TW"], "account/organizations/new", () => ({ // 創建組
     },
 }));
 
+defineI18nPage(I18N["zh-TW"], "account/enterprises/new", () => ({ // 選擇企業套餐
+    "static": {
+        "30-day free trial": "免費試用 30 天",
+        "Unlock GitHub's premium features": "解鎖 GitHub 高級功能",
+        "What you get in your premium free trial:": "免費試用包含以下高級功能：",
+        "Enterprise:": "企業版：",
+        "Seamlessly plan, build, and ship great software with an extensible DevOps platform": "使用可擴展的 DevOps 平臺，輕鬆規劃、構建和交付優質軟體",
+        "For Copilot access, please": "如需使用 Copilot，請",
+        "contact sales": "聯繫銷售團隊",
+        "Advanced Security:": "高級安全：",
+        "Spend less time fixing security vulnerabilities with AI-powered AppSec tools": "使用 AI 驅動的應用安全工具，縮短修復安全漏洞所需的時間",
+        "Start by choosing an enterprise type": "選擇企業類型",
+        "Your enterprise type determines whether members can contribute to public repositories and if they can use their personal GitHub accounts.": "企業類型決定成員能否向公開儲存庫貢獻內容，以及能否使用個人 GitHub 帳戶。",
+        "Learn more about enterprise types": "深入瞭解企業類型",
+        "Recommended for public and private work": "推薦用於公開和私有專案",
+        "Enterprise with personal accounts": "使用個人帳戶的企業",
+        "For public, open source and private work, that allows members to access your repositories with their personal GitHub accounts.": "適用於公開、開源和私有專案。成員可以使用個人 GitHub 帳戶訪問您企業的儲存庫。",
+        "Get started with personal accounts": "開始使用個人帳戶",
+        "Recommended for internal work": "推薦用於內部專案",
+        "Enterprise with managed users": "使用託管用戶的企業",
+        "For private and internal work only, with member accounts provisioned from your identity provider.": "僅適用於私有和內部專案。成員帳戶由您的身份提供商創建。",
+        "Choose which geographical location to store your data": "可選擇存儲資料的地區",
+        "Get started with managed users": "開始使用託管用戶",
+    },
+    "title": {
+        "static": {
+            "Choose an Enterprise plan": "選擇企業套餐",
+        },
+    },
+}));
+
 defineI18nPage(I18N["zh-TW"], "account/choose", () => ({ // 帳戶升級選擇
     "static": { // 靜態翻譯
         // https://github.com/account/choose?action=upgrade
@@ -27653,6 +28039,11 @@ defineI18nPage(I18N["zh-TW"], "orgs/settings/dependabot_rules", () => ({ // 組�
                 "Edit curated rule": "編輯策劃規則",
                 "Edit rule": "編輯規則",  // 儲存庫規則
                 "Dismiss low-impact alerts for development-scoped dependencies": "解除開發範圍下依賴項的低影響警報",
+                "Dismiss package malware alerts": "忽略軟件包惡意軟體警報",
+                    "Matches malware:": "匹配條件 malware:",
+                    "This rule auto-dismisses alerts for": "此規則會自動忽略",
+                    "false positives from private packages": "私有軟件包的誤報",
+                    "as well as public packages where all versions are flagged as malicious.": "，以及所有版本均被標記為惡意的公開軟件包所產生的警報。",
                     "In a developer (non-production or runtime) environment, these alerts are unlikely to be exploitable or have limited effect like slow builds or long-running tests.": "在開發人員（非生產或執行時）環境中，這些警報不太可能被利用，或者影響有限，例如緩慢的構建或長時間執行的測試。",
                     "Learn more about this methodology.": "瞭解更多關於此方式的訊息。",
             "Repository rules": "儲存庫規則", // 儲存庫規則
@@ -27729,6 +28120,11 @@ defineI18nPage(I18N["zh-TW"], "orgs/settings/dependabot_rules", () => ({ // 組�
         [/This will permanently delete the rule \"(.*)\" and potentially reopen associated alerts./, "這將永久刪除規則 “$1” 並可能重新打開相關警報。"],
         ...I18N["zh-TW"]["orgs-public"]["regexp"],
     ],
+    "title": {
+        "static": {
+            "Dependabot rules": "Dependabot 規則",
+        },
+    },
 }));
 defineI18nAlias(I18N["zh-TW"], "repository/settings/dependabot_rules", "orgs/settings/dependabot_rules");
 
