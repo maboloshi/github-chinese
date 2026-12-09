@@ -210,6 +210,7 @@
         function doInitTrans() {
             updatePageConfig('首次载入');
             if (State.pageConfig) {
+                transTitle(); // 非 Turbo 站点（如 cli.github.com）不会触发 turbo:load
                 safe(traverseNode, '首次遍历')(document.body);
             }
             setupMutationObserver(); // 设置DOM变化观察器
@@ -1159,19 +1160,45 @@
     }
 
     /**
-     * 仅规范化 CLI 页面译文中的句末标点，避免修改 URL、命令和代码。
+     * 把原文标点回填到 CLI 译文：译文以空格分词，标点落在词元边界上。
+     * 标点数与词元数一致时按顺序一一对应，否则按原文字符位置前推对齐，
+     * 避免命中命令、URL、类名和版本号里的符号。
      */
     function applyCliPunctuation(source, text) {
         if (State.pageConfig?.currentPageType !== 'cli') return text;
-        const punctuation = [...source.matchAll(/[.!?,:;→]/g)]
-            .filter(match => !source[match.index + 1] || /\s/.test(source[match.index + 1]));
-        let result = text;
-        for (const match of punctuation) {
-            let index = Math.round(result.length * match.index / Math.max(source.length, 1));
-            while (index < result.length && !/\s/.test(result[index])) index++;
-            result = `${result.slice(0, index).trimEnd()}${match[0] === '→' && match.index > 0 && /\s/.test(source[match.index - 1]) ? ' ' : ''}${{ '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' }[match[0]]}${result.slice(index).trimStart()}`;
+        const punctuation = { '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' };
+        const marks = [...source.matchAll(/[.!?,:;→]/g)]
+            .filter(match => match[0] !== ',' || !/^\s*\d/.test(source.slice(match.index + 1)))
+            .filter(match => match[0] === '→' || !source[match.index + 1] || /\s/.test(source[match.index + 1]));
+        // 句首标点属于上一段文本（如 ". Find ..."），只补空格保持分段，不前置到译文
+        const prefix = marks.some(match => match.index === 0) && /\s/.test(source[1] || '') ? ' ' : '';
+        const body = marks.filter(match => match.index > 0);
+        if (!body.length) return prefix + text.trimStart();
+
+        const tokens = text.trim().split(/\s+/);
+        if (body.length === tokens.length) {
+            return prefix + tokens.map((token, index) => token + punctuation[body[index][0]]).join('');
         }
-        return result;
+
+        const insertions = new Map();
+        for (const mark of body) {
+            let at = Math.round(text.length * mark.index / Math.max(source.length, 1));
+            while (at > 0 && at < text.length && !/\s/.test(text[at])) at++;
+            const isArrow = mark[0] === '→';
+            const insert = isArrow
+                ? `${/\s/.test(source[mark.index - 1]) ? ' ' : ''}→`
+                : punctuation[mark[0]];
+            if (!isArrow && text[at - 1] === insert) continue; // 已有同标点时不重复
+            insertions.set(at, insert); // 同一落点后出现的标点优先（末尾的逗号让位于句号）
+        }
+
+        let result = '';
+        let cursor = 0;
+        for (const [at, insert] of [...insertions].sort((a, b) => a[0] - b[0])) {
+            result += text.slice(cursor, at).trim() + insert;
+            cursor = at;
+        }
+        return prefix + result + text.slice(cursor).trimStart();
     }
 
     function normalizeCliLookupText(text) {

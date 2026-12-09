@@ -30023,7 +30023,7 @@ I18N["zh-TW"]["repository/agents"] = {
 I18N["zh-TW"]["cli"] = { // GitHub CLI 頁面
     "static": {
         "PGP signing key rotation for GitHub CLI Linux packages is effective": "GitHub CLI Linux 軟件包的 PGP 簽名金鑰輪換將於",
-        "Find workarounds and fixes for installation and update problems": "查找安裝和更新問題的解決方法及修復方案",
+        "Find workarounds and fixes for installation and update problems": "生效。查找安裝和更新問題的解決方法及修復方案",
         "Skip to content": "跳轉到內容",
         "Copilot CLI": "Copilot CLI",
         "Manual": "手冊",
@@ -30049,6 +30049,18 @@ I18N["zh-TW"]["cli"] = { // GitHub CLI 頁面
         "Contribute to CLI": "為 CLI 做貢獻",
         "Try GitHub on the command line": "在命令列中試用 GitHub",
         "View installation instructions": "檢視安裝說明",
+        "Product": "產品",
+        "Features": "功能",
+        "Company": "公司",
+        "Support": "支援",
+        "Help": "說明",
+        "Community Forum": "社群論壇",
+        "Expert Services": "專家服務",
+        "Developer API": "開發者 API",
+        "Careers": "職缺",
+        "Press": "新聞",
+        "Shop": "商店",
+        "Telemetry": "遙測",
     },
     "regexp": [
         [/PGP signing key rotation for GitHub CLI Linux packages is effective (.+?)(?:\.|\s+)Find workarounds and fixes for installation and update problems/, "GitHub CLI Linux 軟件包的 PGP 簽名金鑰輪換將於$1生效 查找安裝和更新問題的解決方法及修復方案"],
