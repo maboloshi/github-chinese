@@ -1,8 +1,14 @@
 import * as vscode from 'vscode';
+import { resolveSourceUrls, SourceUrls } from './sourceUrls';
 
-// 镜像源：词库 + 主脚本（在扩展宿主侧拉取，无 CORS 限制）
-const LOCALS_URL = 'https://mirror.nju.edu.cn/github-chinese/locals.js';
-const MAIN_URL = 'https://mirror.nju.edu.cn/github-chinese/main.user.js';
+/**
+ * 取当前生效的词库/主脚本地址，优先级：环境变量 > 用户设置 > 默认镜像。
+ * 本地联调时用 GITHUB_CHINESE_LOCALS_URL / GITHUB_CHINESE_MAIN_URL 指向回环服务，
+ * 无需改动源码（见 test/local-preview.cjs）。
+ */
+function currentSourceUrls(): SourceUrls {
+    return resolveSourceUrls(setting => (vscode.workspace.getConfiguration('github-chinese')).get<string>(setting), (((globalThis as any).process?.env ?? {}) as Record<string, string | undefined>));
+}
 
 /**
  * VS Code proposed `browser` API 的 BrowserCDPSession。
@@ -81,6 +87,7 @@ class CdpClient {
 let _statusBar: vscode.StatusBarItem;
 const _tabs = new Map<BrowserTabLike, TabEntry>();
 let _source: string | null = null;
+let _sourceUrls: { locals: string; main: string } | null = null;
 
 // ─── browser API 检测 ────────────────────────────────────────
 
@@ -106,7 +113,9 @@ async function fetchText(url: string): Promise<string> {
  */
 async function refreshSource(): Promise<string | null> {
     try {
-        const [locals, main] = await Promise.all([fetchText(LOCALS_URL), fetchText(MAIN_URL)]);
+        const urls = currentSourceUrls();
+        _sourceUrls = urls;
+        const [locals, main] = await Promise.all([fetchText(urls.locals), fetchText(urls.main)]);
         _source = `(function () {
 'use strict';
 /* ---- GM_* 兼容层（无 IBE 时补齐页面端 GM API）---- */
@@ -279,7 +288,7 @@ export async function activate(context: vscode.ExtensionContext) {
                 [
                     `browser API：${isBrowserApiAvailable() ? '✅ 可用' : '❌ 不可用'}`,
                     `注入标签数：${_tabs.size}`,
-                    `词库：${_source ? '✅ 已加载（镜像）' : '❌ 加载失败'}`,
+                    `词库：${_source ? `✅ 已加载（${_sourceUrls?.locals ?? '未知来源'}）` : '❌ 加载失败'}`,
                 ].join('\n')
             );
         }),
@@ -303,7 +312,7 @@ export async function activate(context: vscode.ExtensionContext) {
     }
 
     if (!(await refreshSource())) {
-        void vscode.window.showWarningMessage('GitHub 中文化：无法从镜像拉取词库/脚本，注入未启用。');
+        void vscode.window.showWarningMessage(`GitHub 中文化：无法从 ${currentSourceUrls().locals} 拉取词库/脚本，注入未启用。`);
     }
 
     const w = vscode.window as any;
