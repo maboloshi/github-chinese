@@ -1,5 +1,8 @@
 !.gitignore
 
+# Node.js dependencies
+node_modules/
+
 # windows thumbnail cache
 Thumbs.db
 Desktop.ini
