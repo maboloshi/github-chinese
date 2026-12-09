@@ -113,6 +113,9 @@ I18N.conf = {
         'spark':[
             '.cm-line',
         ],
+        'cli': [
+            '.cli-window', // 终端动画：动态命令回显与交互式提示（如 gh release create 的问答）
+        ],
         '*': [
             'header.GlobalNav', // React 版全局导航
             'header.GlobalNav [class*="Search-module__"]', // React 版顶部搜索按钮
@@ -256,6 +259,9 @@ I18N.conf = {
         'spark': [
             '.Table',
             '.monaco-editor',
+        ],
+        'cli': [
+            '.cli-window', // 终端动画：动态命令回显与交互式提示（如 gh release create 的问答）
         ],
         '*': [
             'header.GlobalNav', // React 版全局导航
