@@ -2194,7 +2194,7 @@ I18N["zh-TW"]["page-dashboard"] = { // 已登入的首頁 - 儀表板（含組�
             "No pull requests found, try a different filter.": "未找到合併請求，請嘗試其他篩選條件。",
 
             "No issues found, try a different filter.": "未找到議題，請嘗試其他篩選條件。",
-        
+
         "Auto": "自動",
         "Optimized for:": "優化方向：",
         "Prioritizes speed and efficiency": "優先考慮速度和效率",
@@ -9197,9 +9197,9 @@ I18N["zh-TW"]["repository"] = { // 儲存庫頁面 /<user-name>/<repo-name>/
                         // GitHub CLI
                         "Work fast with our official CLI.": "使用我們的官方 CLI 快速工作。",
                         "Learn more about the CLI": "瞭解更多關於 CLI 的訊息",
-                    
+
                     "Open in GitHub Copilot app": "在 GitHub Copilot 應用中打開",
-                    
+
                     "Open with GitHub Desktop": "在 GitHub Desktop 中打開",
                         "Launching GitHub Desktop": "GitHub Desktop 啟動中",
                             "If nothing happens,": "如果沒有響應",
@@ -21361,7 +21361,7 @@ I18N["zh-TW"]["notifications"] = { // 通知頁面
         "these repositories may be causing unnecessary notifications.": "這些儲存庫可能導致不必要的通知。",
         "unwatch all": "取消所有追蹤",
         "customize": "自定義",
-        
+
         // 不帶表情為電腦UA，帶表情為手機UA
         "Assigned": "已分配",
         "🎯 Assigned": "🎯 已分配",
@@ -21373,7 +21373,7 @@ I18N["zh-TW"]["notifications"] = { // 通知頁面
         "🙌 Team mentioned": "🙌 團隊被提及",
         "Review requested": "請求審查",
         "👀 Review requested": "👀 請求審查",
-        
+
         "Add new filter": "新增新篩選器",
         "Name": "名稱",
         "Filter by…": "篩選…", // Android UA 下才有
@@ -30040,6 +30040,15 @@ I18N["zh-TW"]["cli"] = { // GitHub CLI 頁面
         "Copy install command to clipboard": "複製安裝指令到剪貼簿",
         "Copy": "複製",
         "Create a shortcut for a gh command": "為 gh 指令建立捷徑",
+        // 指令動畫與輸出動畫之間的說明文字
+        "Run GitHub Copilot CLI": "執行 GitHub Copilot CLI",
+        "View and filter a repository's open issues": "檢視並篩選儲存庫的未關閉議題",
+        "Check on the status of your pull requests": "檢查合併請求的狀態",
+        "Check out pull requests locally": "在本機檢出合併請求",
+        "Create a new pull request": "建立新的合併請求",
+        "View your pull requests' checks": "檢視合併請求的檢查",
+        "Create a new release": "建立發行版本",
+        "View repository READMEs": "檢視儲存庫的讀我檔案",
         "View all GitHub CLI commands": "檢視所有 GitHub CLI 指令",
         "Goodbye context switching Hello terminal": "告別內容切換 擁抱終端機",
         "Your entire GitHub workflow": "完整的 GitHub 工作流程",

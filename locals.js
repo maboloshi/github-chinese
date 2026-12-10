@@ -2275,7 +2275,7 @@ I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组�
             "No pull requests found, try a different filter.": "未找到拉取请求，请尝试其他筛选条件。",
 
             "No issues found, try a different filter.": "未找到议题，请尝试其他筛选条件。",
-        
+
         "Auto": "自动",
         "Optimized for:": "优化方向：",
         "Prioritizes speed and efficiency": "优先考虑速度和效率",
@@ -9441,9 +9441,9 @@ I18N["zh-CN"]["repository"] = { // 仓库页面 /<user-name>/<repo-name>/
                         // GitHub CLI
                         "Work fast with our official CLI.": "使用我们的官方 CLI 快速工作。",
                         "Learn more about the CLI": "了解更多关于 CLI 的信息",
-                    
+
                     "Open in GitHub Copilot app": "在 GitHub Copilot 应用中打开",
-                    
+
                     "Open with GitHub Desktop": "在 GitHub Desktop 中打开",
                         "Launching GitHub Desktop": "GitHub Desktop 启动中",
                             "If nothing happens,": "如果没有响应",
@@ -21868,7 +21868,7 @@ I18N["zh-CN"]["notifications"] = { // 通知页面
         "these repositories may be causing unnecessary notifications.": "这些仓库可能导致不必要的通知。",
         "unwatch all": "取消所有关注",
         "customize": "自定义",
-        
+
         // 不带表情为电脑UA，带表情为手机UA
         "Assigned": "已分配",
         "🎯 Assigned": "🎯 已分配",
@@ -21880,7 +21880,7 @@ I18N["zh-CN"]["notifications"] = { // 通知页面
         "🙌 Team mentioned": "🙌 团队被提及",
         "Review requested": "请求审查",
         "👀 Review requested": "👀 请求审查",
-        
+
         "Add new filter": "添加新筛选器",
         "Name": "名称",
         "Filter by…": "筛选…", // Android UA 下才有
@@ -30641,6 +30641,15 @@ I18N["zh-CN"]["cli"] = { // GitHub CLI 页面
         "Copy install command to clipboard": "将安装命令复制到剪贴板",
         "Copy": "复制",
         "Create a shortcut for a gh command": "为 gh 命令创建快捷方式",
+        // 命令动画与输出动画之间的说明文字
+        "Run GitHub Copilot CLI": "运行 GitHub Copilot CLI",
+        "View and filter a repository's open issues": "查看并筛选仓库的未关闭议题",
+        "Check on the status of your pull requests": "检查拉取请求的状态",
+        "Check out pull requests locally": "在本地查看拉取请求",
+        "Create a new pull request": "创建新拉取请求",
+        "View your pull requests' checks": "查看拉取请求的检查",
+        "Create a new release": "新建发行版",
+        "View repository READMEs": "查看仓库的自述文件",
         "View all GitHub CLI commands": "查看所有 GitHub CLI 命令",
         "Goodbye context switching Hello terminal": "再见 上下文切换 你好 终端",
         "Your entire GitHub workflow": "完整的 GitHub 工作流",
