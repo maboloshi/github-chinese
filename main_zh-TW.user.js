@@ -995,6 +995,16 @@
         if (State.pageConfig?.currentPageType !== 'cli') return text;
         const punctuation = { '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' };
         const marks = [...source.matchAll(/[.!?,:;→]/g)]
+            // 括号内的标点（如 "Linux — apt (Debian, Ubuntu)" 的逗号）属于并列项，不是句读
+            .filter(match => !(index => {
+                let depth = 0;
+                for (let i = 0; i < index; i++) {
+                    const ch = source[i];
+                    if (ch === '(' || ch === '（') depth++;
+                    else if (ch === ')' || ch === '）') depth--;
+                }
+                return depth > 0;
+            })(match.index))
             .filter(match => match[0] !== ',' || !/^\s*\d/.test(source.slice(match.index + 1)))
             .filter(match => match[0] === '→' || !source[match.index + 1] || /\s/.test(source[match.index + 1]));
         // 句首標點屬於上一段文字（如 ". Find ..."），只補空格保持分段，不前置到譯文

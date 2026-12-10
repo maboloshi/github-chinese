@@ -30638,6 +30638,16 @@ I18N["zh-CN"]["cli"] = { // GitHub CLI 页面
         "Take GitHub to the command line": "将 GitHub 带到命令行",
         "GitHub CLI brings GitHub to your terminal Free and open source": "GitHub CLI 将 GitHub 带到您的终端 免费且开源",
         "Install with WinGet": "使用 WinGet 安装",
+        // 选定安装方式后，安装栏标题会替换成该选项的 data-label
+        "Install with Homebrew": "使用 Homebrew 安装",
+        "Install on Debian/Ubuntu": "在 Debian/Ubuntu 上安装",
+        "Install on Fedora/RHEL": "在 Fedora/RHEL 上安装",
+        "Install on openSUSE/SUSE": "在 openSUSE/SUSE 上安装",
+        "Download for macOS": "下载 macOS 版",
+        "Download for Windows": "下载 Windows 版",
+        "Download .deb": "下载 .deb",
+        "Download .rpm": "下载 .rpm",
+        "Download .tar.gz": "下载 .tar.gz",
         "Copy install command to clipboard": "将安装命令复制到剪贴板",
         "Copy": "复制",
         "Create a shortcut for a gh command": "为 gh 命令创建快捷方式",
@@ -30686,6 +30696,15 @@ I18N["zh-CN"]["cli"] = { // GitHub CLI 页面
     },
     "regexp": [
         [/PGP signing key rotation for GitHub CLI Linux packages is effective (.+?)(?:\.|\s+)Find workarounds and fixes for installation and update problems/, "GitHub CLI Linux 软件包的 PGP 签名密钥轮换将于$1生效 查找安装和更新问题的解决方法及修复方案"],
+        // 安装方式下拉选项（a.install-option）：<系统> — <详情> → <系统>——<详情>，
+        // 统一破折号、括号与并列逗号，只翻译详情里的动作词（Download）与 binary
+        [
+            /^(Linux|macOS|Windows) — (.+)$/,
+            (match, os, detail) => `${os}——${detail
+                .replace(/^Download /, '下载 ')
+                .replace(/ binary$/, '二进制')
+                .replace(/ ?\(([^)]+)\)/g, (all, group) => `（${group.replace(/,\s*/g, '、')}）`)}`,
+        ],
     ],
     "title": {
         "static": {
