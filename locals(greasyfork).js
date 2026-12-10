@@ -30049,6 +30049,12 @@ I18N["zh-CN"]["cli"] = {
         "View your pull requests' checks": "查看拉取请求的检查",
         "Create a new release": "新建发行版",
         "View repository READMEs": "查看仓库的自述文件",
+        // 页脚社交媒体图标链接（标题在 title 属性上）
+        "GitHub on Twitter": "GitHub 的 Twitter",
+        "GitHub on Facebook": "GitHub 的 Facebook",
+        "GitHub on YouTube": "GitHub 的 YouTube",
+        "GitHub on Linkedin": "GitHub 的领英",
+        "GitHub's organization": "GitHub 的 GitHub 组织",
         "View all GitHub CLI commands": "查看所有 GitHub CLI 命令",
         "Goodbye context switching Hello terminal": "再见 上下文切换 你好 终端",
         "Your entire GitHub workflow": "完整的 GitHub 工作流",
