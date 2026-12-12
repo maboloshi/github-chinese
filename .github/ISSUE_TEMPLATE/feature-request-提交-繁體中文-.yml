@@ -1,12 +1,15 @@
 name: 功能請求（繁體中文）
 description: 提出新功能或改進建議
-labels: enhancement
+labels: ["enhancement"]
 
 body:
   - type: markdown
     attributes:
       value: |
         ### 歡迎！
+  - type: markdown
+    attributes:
+      value: |
         感謝您提出功能建議，請盡量說明希望解決的問題和預期結果。
   - type: textarea
     id: problem

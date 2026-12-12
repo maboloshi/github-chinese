@@ -20,3 +20,8 @@ trim_trailing_whitespace = false
 
 [.github/workflows/*.{yaml,yml}]
 indent_size = 2
+
+[.github/ISSUE_TEMPLATE/*.yml]
+indent_style = space
+indent_size = 2
+tab_width = 2
