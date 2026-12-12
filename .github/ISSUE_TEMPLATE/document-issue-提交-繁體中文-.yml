@@ -7,6 +7,9 @@ body:
     attributes:
       value: |
         ### 歡迎！
+  - type: markdown
+    attributes:
+      value: |
         感謝您提出文檔問題。
 
         提交議題前確保您已閱讀[常見問題（FAQ）](https://github.com/maboloshi/github-chinese/issues/493)。
