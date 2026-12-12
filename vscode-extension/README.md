@@ -92,6 +92,34 @@ npx @vscode/vsce package # 打包插件
 - `GitHub 中文化: 检查注入状态` — 查看 browser API 可用性、注入标签数与词库加载状态
 - `GitHub 中文化: 刷新集成浏览器注入` — 重新拉取词库/主脚本并重新注入所有已打开的集成浏览器标签
 
+## 词库来源
+
+默认从[南大镜像](https://mirror.nju.edu.cn/github-chinese/)加载，可用以下方式覆盖（优先级由高到低）：
+
+1. 环境变量 `GITHUB_CHINESE_LOCALS_URL` / `GITHUB_CHINESE_MAIN_URL`
+2. 设置 `github-chinese.localsUrl` / `github-chinese.mainUrl`
+3. 内置默认镜像地址
+
+## 本地联调
+
+改动词库或脚本后，无需修改源码即可用工作区的文件验证：
+
+```shell
+cd vscode-extension
+npm install                # 首次运行需安装依赖
+npm test                   # 单元测试（会自动先编译）
+npm run preview            # 起回环服务并启动隔离的 VS Code 窗口
+npm run preview -- --no-launch   # 只起服务，自行启动 VS Code
+```
+
+脚本会把仓库根目录的 `locals.js`、`main.user.js` 通过 `http://127.0.0.1:18765/` 提供给扩展，并以环境变量方式启动带 `--enable-proposed-api` 的 VS Code。在新窗口的集成浏览器打开 `https://cli.github.com/`（或其他 GitHub 页面）即可看到工作区里的最新译文。
+
+> 需先安装包含本机改动的新版扩展（`npm run package` 后安装生成的 VSIX），`preview` 复用的是已安装的扩展。
+
+- 端口可用 `--port` 指定
+- 未自动找到 VS Code 时，用环境变量 `VSCODE_BIN` 指定可执行文件路径
+- 执行 `GitHub 中文化: 刷新集成浏览器注入` 可让改动立即生效，无需重启
+
 ## 常见问题
 
 ### 为什么打开 GitHub 页面没有汉化？
