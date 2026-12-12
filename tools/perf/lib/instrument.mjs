@@ -224,12 +224,16 @@ window.GM_xmlhttpRequest = () => {};
  * 而非修补脚本缺陷。
  */
 export function buildBootstrap(mainSource) {
-    return '(function(){' +
+    return (
+        '(function(){' +
         'if(window.__gnavHarnessBooted){window.__gnavHarnessDuplicate=true;return;}' +
         'window.__gnavHarnessBooted=true;' +
-        'var src=function(){' + mainSource + '};' +
+        'var src=function(){' +
+        mainSource +
+        '};' +
         'if(document.documentElement){src();return;}' +
-        'var n=0,t=setInterval(function(){if(document.documentElement||++n>200){clearInterval(t);src();}},1);})();';
+        'var n=0,t=setInterval(function(){if(document.documentElement||++n>200){clearInterval(t);src();}},1);})();'
+    );
 }
 
 /**

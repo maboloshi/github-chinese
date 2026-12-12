@@ -4,11 +4,9 @@ const path = require('node:path');
 const test = require('node:test');
 
 const extensionRoot = path.join(__dirname, '..');
-const {
-    resolveSourceUrls,
-    DEFAULT_LOCALS_URL,
-    DEFAULT_MAIN_URL,
-} = require(path.join(extensionRoot, 'out', 'sourceUrls.js'));
+const { resolveSourceUrls, DEFAULT_LOCALS_URL, DEFAULT_MAIN_URL } = require(
+    path.join(extensionRoot, 'out', 'sourceUrls.js'),
+);
 
 const noSettings = () => undefined;
 const settingsFrom = table => setting => table[setting];
@@ -23,10 +21,13 @@ test('没有任何覆盖时使用默认镜像', () => {
 });
 
 test('用户设置覆盖默认镜像', () => {
-    const urls = resolveSourceUrls(settingsFrom({
-        localsUrl: 'http://127.0.0.1:18765/locals.js',
-        mainUrl: 'http://127.0.0.1:18765/main.user.js',
-    }), {});
+    const urls = resolveSourceUrls(
+        settingsFrom({
+            localsUrl: 'http://127.0.0.1:18765/locals.js',
+            mainUrl: 'http://127.0.0.1:18765/main.user.js',
+        }),
+        {},
+    );
 
     assert.deepEqual(urls, {
         locals: 'http://127.0.0.1:18765/locals.js',
@@ -35,25 +36,31 @@ test('用户设置覆盖默认镜像', () => {
 });
 
 test('环境变量优先于用户设置', () => {
-    const urls = resolveSourceUrls(settingsFrom({
-        localsUrl: 'https://example.test/settings-locals.js',
-        mainUrl: 'https://example.test/settings-main.js',
-    }), {
-        GITHUB_CHINESE_LOCALS_URL: 'http://127.0.0.1:19001/locals.js',
-        GITHUB_CHINESE_MAIN_URL: 'http://127.0.0.1:19001/main.user.js',
-    });
+    const urls = resolveSourceUrls(
+        settingsFrom({
+            localsUrl: 'https://example.test/settings-locals.js',
+            mainUrl: 'https://example.test/settings-main.js',
+        }),
+        {
+            GITHUB_CHINESE_LOCALS_URL: 'http://127.0.0.1:19001/locals.js',
+            GITHUB_CHINESE_MAIN_URL: 'http://127.0.0.1:19001/main.user.js',
+        },
+    );
 
     assert.equal(urls.locals, 'http://127.0.0.1:19001/locals.js');
     assert.equal(urls.main, 'http://127.0.0.1:19001/main.user.js');
 });
 
 test('空白值回退到下一优先级', () => {
-    const urls = resolveSourceUrls(settingsFrom({
-        localsUrl: '   ',
-        mainUrl: '',
-    }), {
-        GITHUB_CHINESE_LOCALS_URL: '  ',
-    });
+    const urls = resolveSourceUrls(
+        settingsFrom({
+            localsUrl: '   ',
+            mainUrl: '',
+        }),
+        {
+            GITHUB_CHINESE_LOCALS_URL: '  ',
+        },
+    );
 
     assert.equal(urls.locals, DEFAULT_LOCALS_URL);
     assert.equal(urls.main, DEFAULT_MAIN_URL);

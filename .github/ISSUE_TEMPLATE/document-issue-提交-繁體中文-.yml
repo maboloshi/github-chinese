@@ -1,6 +1,6 @@
 name: 文檔問題（繁體中文）
 description: 提出文檔問題
-labels: ["documentation"]
+labels: ['documentation']
 
 body:
   - type: markdown

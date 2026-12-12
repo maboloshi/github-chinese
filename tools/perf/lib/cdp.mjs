@@ -44,22 +44,24 @@ export function connect(url) {
         const ws = new WebSocket(url);
         const pending = new Map();
         let id = 0;
-        ws.addEventListener('open', () => resolve({
-            send(method, params = {}) {
-                const mid = ++id;
-                ws.send(JSON.stringify({ id: mid, method, params }));
-                return new Promise((res, rej) => {
-                    pending.set(mid, { res, rej });
-                    setTimeout(() => {
-                        if (pending.has(mid)) {
-                            pending.delete(mid);
-                            rej(new Error(`${method} timeout`));
-                        }
-                    }, 30000);
-                });
-            },
-            close: () => ws.close(),
-        }));
+        ws.addEventListener('open', () =>
+            resolve({
+                send(method, params = {}) {
+                    const mid = ++id;
+                    ws.send(JSON.stringify({ id: mid, method, params }));
+                    return new Promise((res, rej) => {
+                        pending.set(mid, { res, rej });
+                        setTimeout(() => {
+                            if (pending.has(mid)) {
+                                pending.delete(mid);
+                                rej(new Error(`${method} timeout`));
+                            }
+                        }, 30000);
+                    });
+                },
+                close: () => ws.close(),
+            }),
+        );
         ws.addEventListener('message', event => {
             const message = JSON.parse(event.data);
             if (message.id && pending.has(message.id)) {
@@ -105,9 +107,7 @@ export async function openPage(session, url, { timeoutMs = 30000 } = {}) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
         await sleep(300);
-        const state = await session
-            .evaluate('document.readyState + "|" + location.pathname')
-            .catch(() => null);
+        const state = await session.evaluate('document.readyState + "|" + location.pathname').catch(() => null);
         if (state === wanted) return;
     }
     throw new Error(`导航到 ${url} 后 ${timeoutMs}ms 内未就绪（最后状态：${wanted}）`);
@@ -135,7 +135,7 @@ export async function attach(port = debugPort(), { preferHarness = false } = {})
         if (!found.length) {
             throw new Error(
                 `端口 ${port} 的 ${pages.length} 个标签页里都没有插桩。` +
-                '插桩只存在于 bench.mjs 刚重载过的那个文档里——先跑 bench.mjs，且中间不要刷新页面。',
+                    '插桩只存在于 bench.mjs 刚重载过的那个文档里——先跑 bench.mjs，且中间不要刷新页面。',
             );
         }
         if (found.length > 1) {
@@ -167,8 +167,10 @@ export function delta(before, after) {
 
 /** 单行指标摘要，bench 与两个 stress 脚本共用，保证口径一致。 */
 export function formatMetrics(label, m) {
-    return `${label.padEnd(16)} MO回调=${m.moCallbacks} 记录=${m.moRecords} 回调耗时=${m.moTimeMs}ms ` +
+    return (
+        `${label.padEnd(16)} MO回调=${m.moCallbacks} 记录=${m.moRecords} 回调耗时=${m.moTimeMs}ms ` +
         `遍历节点=${m.treeNodes} 中文写入=${m.cjkTextWrites} 回写=${m.revertWrites} ` +
         `销毁式写入=${m.destructiveTextWrites} 长任务=${m.longTasks} ` +
-        `removeChild错误=${m.removeChildErrors} insertBefore错误=${m.insertErrors}`;
+        `removeChild错误=${m.removeChildErrors} insertBefore错误=${m.insertErrors}`
+    );
 }

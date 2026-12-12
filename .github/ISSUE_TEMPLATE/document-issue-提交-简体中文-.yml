@@ -1,6 +1,6 @@
 name: 文档问题（简体中文）
 description: 提出文档问题
-labels: ["documentation"]
+labels: ['documentation']
 
 body:
   - type: markdown

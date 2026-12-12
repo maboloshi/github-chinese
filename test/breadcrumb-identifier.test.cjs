@@ -51,13 +51,17 @@ function load({ pathname, nwo = null }) {
         },
         window: { location: { pathname } },
     });
-    vm.runInContext(`
+    vm.runInContext(
+        `
 ${extractConst('RESERVED_ROOTS')}
 ${extractFunction('readRepositoryNwo')}
 ${extractFunction('getOwnerFromPath')}
 ${extractFunction('isBreadcrumbIdentifierLink')}
 globalThis.__isIdentifier = isBreadcrumbIdentifierLink;
-`, context, { filename: 'main.user.js' });
+`,
+        context,
+        { filename: 'main.user.js' },
+    );
 
     return {
         link(href, { inBreadcrumbs = true } = {}) {

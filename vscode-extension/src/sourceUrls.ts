@@ -16,11 +16,13 @@ export interface SourceUrls {
  */
 export function resolveSourceUrls(
     readSetting: (setting: string) => string | undefined,
-    env: Record<string, string | undefined>
+    env: Record<string, string | undefined>,
 ): SourceUrls {
     const pick = (setting: string, envName: string, fallback: string): string => {
         const fromEnv = env[envName]?.trim();
-        if (fromEnv) { return fromEnv; }
+        if (fromEnv) {
+            return fromEnv;
+        }
         return readSetting(setting)?.trim() || fallback;
     };
     return {

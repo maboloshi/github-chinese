@@ -83,10 +83,23 @@ const click = async (x, y) => {
 };
 const hover = (x, y) => session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' });
 const escape = async () => {
-    await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-    await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await session.send('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Escape',
+        code: 'Escape',
+        windowsVirtualKeyCode: 27,
+    });
+    await session.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Escape',
+        code: 'Escape',
+        windowsVirtualKeyCode: 27,
+    });
 };
-const rect = sel => session.json(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+const rect = sel =>
+    session.json(
+        `(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; })()`,
+    );
 
 console.log('（每行是相对上一阶段的增量，第一行是加载完成后的累计值）');
 await step('after-load');
@@ -100,12 +113,15 @@ await step('hover-issues', async () => {
 });
 
 console.log('场景 2: 用户菜单（Portal）');
-const avatar = (await rect('header.GlobalNav img[alt^="@"]')) || (await rect('header.GlobalNav button[aria-haspopup="true"]'));
+const avatar =
+    (await rect('header.GlobalNav img[alt^="@"]')) || (await rect('header.GlobalNav button[aria-haspopup="true"]'));
 await step('menu-open', async () => {
     if (avatar) await click(avatar.x, avatar.y);
     await sleep(2200);
 });
-const portalSample = await session.json(`[...document.querySelectorAll('#__primerPortalRoot__ [role="menu"] *, #__primerPortalRoot__ [role="dialog"] *')].filter(e => e.children.length === 0).map(e => e.textContent.trim()).filter(Boolean).slice(0, 20)`);
+const portalSample = await session.json(
+    `[...document.querySelectorAll('#__primerPortalRoot__ [role="menu"] *, #__primerPortalRoot__ [role="dialog"] *')].filter(e => e.children.length === 0).map(e => e.textContent.trim()).filter(Boolean).slice(0, 20)`,
+);
 await step('menu-close', async () => {
     await escape();
     await sleep(1200);
@@ -117,7 +133,9 @@ await step('search-open', async () => {
     if (searchButton) await click(searchButton.x, searchButton.y);
     await sleep(1800);
 });
-const searchDialogOpen = await session.json(`({ dialog: !!document.querySelector('#search-suggestions-dialog'), input: document.querySelector('header.GlobalNav input, #__primerPortalRoot__ input')?.value ?? null })`);
+const searchDialogOpen = await session.json(
+    `({ dialog: !!document.querySelector('#search-suggestions-dialog'), input: document.querySelector('header.GlobalNav input, #__primerPortalRoot__ input')?.value ?? null })`,
+);
 await step('search-type-5', async () => {
     await session.send('Input.insertText', { text: 'react' });
     await sleep(1200);
@@ -126,7 +144,9 @@ await step('search-type-more', async () => {
     await session.send('Input.insertText', { text: ' hooks useEffect' });
     await sleep(2000);
 });
-const searchState = await session.json(`({ dialog: !!document.querySelector('#search-suggestions-dialog'), input: document.querySelector('header.GlobalNav input, #__primerPortalRoot__ input')?.value ?? null, placeholder: document.querySelector('header.GlobalNav [class*="Search-module__placeholder__"]')?.textContent ?? null })`);
+const searchState = await session.json(
+    `({ dialog: !!document.querySelector('#search-suggestions-dialog'), input: document.querySelector('header.GlobalNav input, #__primerPortalRoot__ input')?.value ?? null, placeholder: document.querySelector('header.GlobalNav [class*="Search-module__placeholder__"]')?.textContent ?? null })`,
+);
 await step('search-close', async () => {
     await escape();
     await sleep(1200);
@@ -152,7 +172,18 @@ const coverage1 = await session.json('window.__gnavCoverage()');
 const finalMetrics = await snap();
 const url = await session.evaluate('location.href');
 
-const report = { generatedAt: new Date().toISOString(), repo: repoRoot, url, phases, coverage0, coverage1, portalSample, searchDialogOpen, searchState, finalMetrics };
+const report = {
+    generatedAt: new Date().toISOString(),
+    repo: repoRoot,
+    url,
+    phases,
+    coverage0,
+    coverage1,
+    portalSample,
+    searchDialogOpen,
+    searchState,
+    finalMetrics,
+};
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(report, null, 2));
 
@@ -164,7 +195,16 @@ console.log('搜索弹层:', JSON.stringify(searchDialogOpen), '| 输入后:', J
 if (BASELINE) {
     const baseline = JSON.parse(readFileSync(resolve(BASELINE), 'utf8'));
     console.log(`\n与基线对照（${BASELINE}）—— 只列「应下降」的遍历与「必须为 0」的安全性指标：`);
-    const keys = ['treeNodes', 'moCallbacks', 'moRecords', 'moTimeMs', 'revertWrites', 'destructiveTextWrites', 'removeChildErrors', 'insertErrors'];
+    const keys = [
+        'treeNodes',
+        'moCallbacks',
+        'moRecords',
+        'moTimeMs',
+        'revertWrites',
+        'destructiveTextWrites',
+        'removeChildErrors',
+        'insertErrors',
+    ];
     console.log('  阶段'.padEnd(18) + keys.map(k => k.padStart(20)).join(''));
     for (const phase of phases) {
         const b = baseline.phases.find(p => p.name === phase.name);

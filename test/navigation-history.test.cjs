@@ -22,7 +22,10 @@ function eventTarget() {
         dispatch(type, properties = {}) {
             for (const entry of [...(listeners.get(type) || [])]) {
                 if (entry.once) {
-                    listeners.set(type, listeners.get(type).filter(item => item !== entry));
+                    listeners.set(
+                        type,
+                        listeners.get(type).filter(item => item !== entry),
+                    );
                 }
                 entry.callback({ type, ...properties });
             }
@@ -83,16 +86,31 @@ function loadRuntime(fileName, { urlchange = false, supported = true, loading = 
                 this.disconnects = 0;
                 observers.push(this);
             }
-            disconnect() { this.target = null; this.disconnects++; }
-            observe(target) { assert.ok(target, 'cannot observe a missing body'); this.target = target; }
-            takeRecords() { return []; }
+            disconnect() {
+                this.target = null;
+                this.disconnects++;
+            }
+            observe(target) {
+                assert.ok(target, 'cannot observe a missing body');
+                this.target = target;
+            }
+            takeRecords() {
+                return [];
+            }
         },
-        setTimeout(callback) { timers.set(++timerId, callback); return timerId; },
-        clearTimeout(id) { timers.delete(id); },
+        setTimeout(callback) {
+            timers.set(++timerId, callback);
+            return timerId;
+        },
+        clearTimeout(id) {
+            timers.delete(id);
+        },
         checkI18NLoaded() {},
         initLangEnv() {},
         injectStyles() {},
-        setupMenuCommands() { work.menus++; },
+        setupMenuCommands() {
+            work.menus++;
+        },
         detectPageType() {
             if (window.location.pathname === '/unsupported') return null;
             return window.location.pathname.includes('/issues') ? 'repository/issues' : 'repository';
@@ -101,24 +119,49 @@ function loadRuntime(fileName, { urlchange = false, supported = true, loading = 
             work.builds += 1;
             return { currentPageType, currentPath: window.location.pathname, ignoreSelectors: '.protected' };
         },
-        handleTextNode(node) { node.data = `translated:${context.State.pageConfig.currentPageType}`; },
+        handleTextNode(node) {
+            node.data = `translated:${context.State.pageConfig.currentPageType}`;
+        },
         handleElementNode() {},
-        transTitle() { work.title++; },
-        transBySelector() { work.selector++; },
-        transDesc() { work.description++; },
+        transTitle() {
+            work.title++;
+        },
+        transBySelector() {
+            work.selector++;
+        },
+        transDesc() {
+            work.description++;
+        },
     });
     // 执行生产代码里的声明：注册、遍历、变更处理都必须是真的那一份
     const state = source.match(/^    const State = \{[\s\S]*?^    \};/m);
     assert.ok(state);
     const names = [
-        'safe', 'init', 'setupInitTrans', 'setupUrlChangeListener', 'handleUrlChange',
-        'setupTurboEvents', 'handleTurboLoad', 'updatePageConfig',
-        'applyPage', 'traversePage', 'hasFreshTraversal', 'markPageTraversed',
-        'createMutationObserver', 'attachMutationObserver', 'scheduleIdleTraversal', 'setupMutationObserver',
-        'flushMutationBatch', 'scheduleMutationFlush', 'resetMutationBatch',
+        'safe',
+        'init',
+        'setupInitTrans',
+        'setupUrlChangeListener',
+        'handleUrlChange',
+        'setupTurboEvents',
+        'handleTurboLoad',
+        'updatePageConfig',
+        'applyPage',
+        'traversePage',
+        'hasFreshTraversal',
+        'markPageTraversed',
+        'createMutationObserver',
+        'attachMutationObserver',
+        'scheduleIdleTraversal',
+        'setupMutationObserver',
+        'flushMutationBatch',
+        'scheduleMutationFlush',
+        'resetMutationBatch',
         'mountDescButton',
         'watchReactCommits',
-        'shouldIgnoreMutationNode', 'processMutations', 'traverseNode', 'isBreadcrumbIdentifierLink',
+        'shouldIgnoreMutationNode',
+        'processMutations',
+        'traverseNode',
+        'isBreadcrumbIdentifierLink',
     ];
     const functions = names.map(name => {
         const declaration = source.match(new RegExp(`^    function ${name}\\([^]*?^    }`, 'm'));
@@ -129,17 +172,27 @@ function loadRuntime(fileName, { urlchange = false, supported = true, loading = 
     context.State.featureSet.enable_onurlchange = urlchange;
     context.init();
     return {
-        context, window, document, walks, errors, work, timers, observers,
-        navigate(url, nextBody = document.body) { window.location = new URL(url); document.body = nextBody; },
+        context,
+        window,
+        document,
+        walks,
+        errors,
+        work,
+        timers,
+        observers,
+        navigate(url, nextBody = document.body) {
+            window.location = new URL(url);
+            document.body = nextBody;
+        },
         flush() {
             const pending = [...timers.values()];
             timers.clear();
             pending.forEach(callback => callback());
         },
         mutate(target = document.body) {
-            observers.filter(observer => observer.target === target).forEach(observer => observer.callback([
-                { type: 'childList', target, addedNodes: [target.text] },
-            ]));
+            observers
+                .filter(observer => observer.target === target)
+                .forEach(observer => observer.callback([{ type: 'childList', target, addedNodes: [target.text] }]));
         },
     };
 }
@@ -149,8 +202,14 @@ function assertObserved(runtime, expectedBody, pageType = 'repository/issues') {
     assert.equal(runtime.context.State.pageConfig.currentPageType, pageType);
     assert.equal(runtime.context.State.pageConfig.currentPath, runtime.window.location.pathname);
     assert.equal(expectedBody.text.data, `translated:${pageType}`);
-    assert.deepEqual(runtime.observers.filter(observer => observer.target).map(observer => observer.target), [expectedBody]);
-    assert.ok(runtime.walks.some(walk => walk.root === expectedBody), 'uses production body traversal');
+    assert.deepEqual(
+        runtime.observers.filter(observer => observer.target).map(observer => observer.target),
+        [expectedBody],
+    );
+    assert.ok(
+        runtime.walks.some(walk => walk.root === expectedBody),
+        'uses production body traversal',
+    );
     expectedBody.text.data = 'new dynamic content';
     runtime.mutate(expectedBody);
     assert.equal(expectedBody.text.data, `translated:${pageType}`);
@@ -199,7 +258,10 @@ test(`${fileName}: 同一页面类型的站内翻页复用词典与规则配置`
 for (const lateBody of [false, true]) {
     test(`${fileName}: 前进/后退（${lateBody ? 'body 延迟替换' : 'body 立即替换'}）`, () => {
         const runtime = loadRuntime(fileName);
-        for (const [url, pageType] of [[issues, 'repository/issues'], [repository, 'repository']]) {
+        for (const [url, pageType] of [
+            [issues, 'repository/issues'],
+            [repository, 'repository'],
+        ]) {
             const replacement = body();
             runtime.navigate(url, lateBody ? runtime.document.body : replacement);
             runtime.window.dispatch('popstate');
@@ -368,7 +430,10 @@ test(`${fileName}: 刷新保留忽略规则、功能开关与错误边界`, () =
     const runtime = loadRuntime(fileName);
     const protectedText = { nodeType: 3, data: 'user content' };
     runtime.document.body.children.push({
-        nodeType: 1, children: [protectedText], matches: selector => selector === '.protected', closest: () => null,
+        nodeType: 1,
+        children: [protectedText],
+        matches: selector => selector === '.protected',
+        closest: () => null,
     });
     runtime.document.dispatch('turbo:render');
     assert.equal(protectedText.data, 'user content');
@@ -384,11 +449,15 @@ test(`${fileName}: 刷新保留忽略规则、功能开关与错误边界`, () =
     assert.equal(runtime.work.title, 4);
     assert.equal(runtime.work.selector, 4);
     assert.equal(runtime.context.State.mutationObserver.target, runtime.document.body);
-    runtime.context.handleTextNode = () => { throw new Error('mutation failure'); };
+    runtime.context.handleTextNode = () => {
+        throw new Error('mutation failure');
+    };
     assert.doesNotThrow(() => runtime.mutate());
     assert.equal(runtime.errors.length, 2);
     runtime.document.body.fail = false;
-    runtime.context.transTitle = () => { throw new Error('title failure'); };
+    runtime.context.transTitle = () => {
+        throw new Error('title failure');
+    };
     assert.doesNotThrow(() => runtime.document.dispatch('turbo:load'));
     assert.equal(runtime.work.selector, 5, '标题翻译失败不应挡住选择器翻译');
     assert.equal(runtime.context.State.mutationObserver.target, runtime.document.body);

@@ -7,7 +7,10 @@ import { resolveSourceUrls, SourceUrls } from './sourceUrls';
  * 无需改动源码（见 test/local-preview.cjs）。
  */
 function currentSourceUrls(): SourceUrls {
-    return resolveSourceUrls(setting => (vscode.workspace.getConfiguration('github-chinese')).get<string>(setting), (((globalThis as any).process?.env ?? {}) as Record<string, string | undefined>));
+    return resolveSourceUrls(
+        setting => vscode.workspace.getConfiguration('github-chinese').get<string>(setting),
+        ((globalThis as any).process?.env ?? {}) as Record<string, string | undefined>,
+    );
 }
 
 /**
@@ -54,13 +57,20 @@ class CdpClient {
             if (msg && typeof msg.id === 'number' && this._pending.has(msg.id)) {
                 const p = this._pending.get(msg.id)!;
                 this._pending.delete(msg.id);
-                if (msg.error) { p.reject(new Error(msg.error.message || 'CDP 错误')); }
-                else { p.resolve(msg.result); }
+                if (msg.error) {
+                    p.reject(new Error(msg.error.message || 'CDP 错误'));
+                } else {
+                    p.resolve(msg.result);
+                }
                 return;
             }
             // 事件：分发给监听器
             for (const l of this._listeners) {
-                try { l(msg); } catch (e) { console.error('[github-chinese] CDP 事件处理出错:', e); }
+                try {
+                    l(msg);
+                } catch (e) {
+                    console.error('[github-chinese] CDP 事件处理出错:', e);
+                }
             }
         });
     }
@@ -71,16 +81,20 @@ class CdpClient {
         return new Promise<any>((resolve, reject) => {
             this._pending.set(id, { resolve, reject });
             Promise.resolve(this._raw.sendMessage({ id, method, params, sessionId })).catch((e: Error) => {
-                if (this._pending.delete(id)) { reject(e); }
+                if (this._pending.delete(id)) {
+                    reject(e);
+                }
             });
         });
     }
 
-    onEvent(listener: (msg: any) => void): void { this._listeners.push(listener); }
+    onEvent(listener: (msg: any) => void): void {
+        this._listeners.push(listener);
+    }
 
     close(): void {
         this._onMessage.dispose();
-        Promise.resolve(this._raw.close()).catch(() => { });
+        Promise.resolve(this._raw.close()).catch(() => {});
     }
 }
 
@@ -93,16 +107,20 @@ let _sourceUrls: { locals: string; main: string } | null = null;
 
 function isBrowserApiAvailable(): boolean {
     const w = vscode.window as any;
-    return typeof w.browserTabs !== 'undefined'
-        && typeof w.onDidOpenBrowserTab === 'function'
-        && typeof w.onDidCloseBrowserTab === 'function';
+    return (
+        typeof w.browserTabs !== 'undefined' &&
+        typeof w.onDidOpenBrowserTab === 'function' &&
+        typeof w.onDidCloseBrowserTab === 'function'
+    );
 }
 
 // ─── 注入源码构建 ─────────────────────────────────────────────
 
 async function fetchText(url: string): Promise<string> {
     const res = await (globalThis as any).fetch(url);
-    if (!res.ok) { throw new Error(`HTTP ${res.status} ${url}`); }
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ${url}`);
+    }
     return res.text();
 }
 
@@ -170,7 +188,7 @@ start();
 // ─── CDP 注入 ────────────────────────────────────────────────
 
 async function removeScript(client: CdpClient, identifier: string, sessionId?: string): Promise<void> {
-    await client.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }, sessionId).catch(() => { });
+    await client.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }, sessionId).catch(() => {});
 }
 
 async function injectInto(entry: TabEntry, source: string, sessionId?: string): Promise<void> {
@@ -182,34 +200,49 @@ async function injectInto(entry: TabEntry, source: string, sessionId?: string): 
     // 注册到"新文档"：之后每次导航/刷新都会执行（不 eval，绕过 CSP）
     for (const params of [{ source, runImmediately: true }, { source }]) {
         try {
-            const { identifier } = await entry.client.send('Page.addScriptToEvaluateOnNewDocument', params, sessionId) as { identifier?: string };
-            if (identifier) { entry.scriptIds.set(key, identifier); }
+            const { identifier } = (await entry.client.send(
+                'Page.addScriptToEvaluateOnNewDocument',
+                params,
+                sessionId,
+            )) as { identifier?: string };
+            if (identifier) {
+                entry.scriptIds.set(key, identifier);
+            }
             break;
         } catch (e) {
             console.error('[github-chinese] 注册注入脚本失败:', e);
         }
     }
     // 双保险：对当前已加载文档用 Runtime.evaluate 立即执行一次（无需刷新即可翻译当前页面）
-    await entry.client.send('Runtime.evaluate', { expression: source, awaitPromise: true }, sessionId).catch(() => { });
+    await entry.client.send('Runtime.evaluate', { expression: source, awaitPromise: true }, sessionId).catch(() => {});
 }
 
 /**
  * 附加一个页面会话并注入。
  * @param sid 页面会话 id（attachToTarget 或 attachedToTarget 返回）
  */
-async function attachAndInject(entry: TabEntry, sid: string, waitingForDebugger: boolean, source: string): Promise<void> {
-    await entry.client.send('Page.enable', {}, sid).catch(() => { });
-    await entry.client.send('Runtime.enable', {}, sid).catch(() => { });
+async function attachAndInject(
+    entry: TabEntry,
+    sid: string,
+    waitingForDebugger: boolean,
+    source: string,
+): Promise<void> {
+    await entry.client.send('Page.enable', {}, sid).catch(() => {});
+    await entry.client.send('Runtime.enable', {}, sid).catch(() => {});
     // 让该页面会话也自动附加其子 target（iframe/worker）
-    await entry.client.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sid).catch(() => { });
+    await entry.client
+        .send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sid)
+        .catch(() => {});
     await injectInto(entry, source, sid);
     if (waitingForDebugger) {
-        await entry.client.send('Runtime.runIfWaitingForDebugger', {}, sid).catch(() => { });
+        await entry.client.send('Runtime.runIfWaitingForDebugger', {}, sid).catch(() => {});
     }
 }
 
 async function adopt(tab: BrowserTabLike): Promise<void> {
-    if (_tabs.has(tab) || !_source) { return; }
+    if (_tabs.has(tab) || !_source) {
+        return;
+    }
     const source = _source; // 守卫后 _source 已窄化为 string，捕获给闭包使用
     let raw: RawCdpSession;
     try {
@@ -223,7 +256,7 @@ async function adopt(tab: BrowserTabLike): Promise<void> {
     const client = entry.client;
 
     // 监听自动附加的新 target（后续打开的新页面/子 frame）
-    client.onEvent((msg) => {
+    client.onEvent(msg => {
         if (msg?.method === 'Target.attachedToTarget') {
             const params = msg.params || {};
             const sid: string | undefined = params.sessionId;
@@ -232,25 +265,35 @@ async function adopt(tab: BrowserTabLike): Promise<void> {
                 void attachAndInject(entry, sid, !!params.waitingForDebugger, source);
             } else if (sid && params.waitingForDebugger) {
                 // 非 page target（worker 等）暂停，恢复其执行
-                void client.send('Runtime.runIfWaitingForDebugger', {}, sid).catch(() => { });
+                void client.send('Runtime.runIfWaitingForDebugger', {}, sid).catch(() => {});
             }
         } else if (msg?.method === 'Target.detachedFromTarget') {
             const sid: string | undefined = msg.params?.sessionId;
             if (sid) {
                 const id = entry.scriptIds.get(sid);
-                if (id) { void removeScript(client, id, sid); }
+                if (id) {
+                    void removeScript(client, id, sid);
+                }
                 entry.scriptIds.delete(sid);
             }
         }
     });
 
     // 先开启自动附加，再显式发现并附加现有页面 target
-    await client.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }).catch(() => { });
+    await client
+        .send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
+        .catch(() => {});
     try {
-        const { targetInfos } = await client.send('Target.getTargets') as { targetInfos?: Array<{ type: string; targetId: string }> };
-        for (const info of (targetInfos || [])) {
-            if (info.type !== 'page') { continue; }
-            const res = await client.send('Target.attachToTarget', { targetId: info.targetId, flatten: true }).catch(() => null) as { sessionId?: string } | null;
+        const { targetInfos } = (await client.send('Target.getTargets')) as {
+            targetInfos?: Array<{ type: string; targetId: string }>;
+        };
+        for (const info of targetInfos || []) {
+            if (info.type !== 'page') {
+                continue;
+            }
+            const res = (await client
+                .send('Target.attachToTarget', { targetId: info.targetId, flatten: true })
+                .catch(() => null)) as { sessionId?: string } | null;
             const sid = res?.sessionId;
             if (sid) {
                 // 已 attach 的页面：注册脚本到新文档 + 对当前文档立即执行（见 injectInto）
@@ -266,10 +309,14 @@ async function adopt(tab: BrowserTabLike): Promise<void> {
 // ─── 状态栏 / 命令 ───────────────────────────────────────────
 
 function updateStatusBar(): void {
-    if (!_statusBar) { return; }
+    if (!_statusBar) {
+        return;
+    }
     const ok = isBrowserApiAvailable();
     _statusBar.text = ok ? `$(check) GitHub 中文化 (${_tabs.size})` : '$(circle-slash) GitHub 中文化';
-    _statusBar.tooltip = ok ? `已注入 ${_tabs.size} 个集成浏览器标签` : 'browser API 不可用，请以 --enable-proposed-api 启动';
+    _statusBar.tooltip = ok
+        ? `已注入 ${_tabs.size} 个集成浏览器标签`
+        : 'browser API 不可用，请以 --enable-proposed-api 启动';
     _statusBar.show();
 }
 
@@ -289,12 +336,14 @@ export async function activate(context: vscode.ExtensionContext) {
                     `browser API：${isBrowserApiAvailable() ? '✅ 可用' : '❌ 不可用'}`,
                     `注入标签数：${_tabs.size}`,
                     `词库：${_source ? `✅ 已加载（${_sourceUrls?.locals ?? '未知来源'}）` : '❌ 加载失败'}`,
-                ].join('\n')
+                ].join('\n'),
             );
         }),
         vscode.commands.registerCommand('github-chinese.refresh', async () => {
             const src = await refreshSource();
-            if (!src) { return; }
+            if (!src) {
+                return;
+            }
             for (const entry of _tabs.values()) {
                 for (const id of [...entry.scriptIds.keys()]) {
                     await injectInto(entry, src, id === 'top' ? undefined : id);
@@ -302,34 +351,44 @@ export async function activate(context: vscode.ExtensionContext) {
             }
             void vscode.window.showInformationMessage(`GitHub 中文化：已刷新注入（${_tabs.size} 个标签）`);
             updateStatusBar();
-        })
+        }),
     );
 
     if (!isBrowserApiAvailable()) {
-        void vscode.window.showWarningMessage('GitHub 中文化：当前 VS Code 未启用 browser API，请以 --enable-proposed-api 启动。');
+        void vscode.window.showWarningMessage(
+            'GitHub 中文化：当前 VS Code 未启用 browser API，请以 --enable-proposed-api 启动。',
+        );
         updateStatusBar();
         return;
     }
 
     if (!(await refreshSource())) {
-        void vscode.window.showWarningMessage(`GitHub 中文化：无法从 ${currentSourceUrls().locals} 拉取词库/脚本，注入未启用。`);
+        void vscode.window.showWarningMessage(
+            `GitHub 中文化：无法从 ${currentSourceUrls().locals} 拉取词库/脚本，注入未启用。`,
+        );
     }
 
     const w = vscode.window as any;
-    for (const tab of (w.browserTabs || [])) { void adopt(tab); }
+    for (const tab of w.browserTabs || []) {
+        void adopt(tab);
+    }
     context.subscriptions.push(
         w.onDidOpenBrowserTab((tab: BrowserTabLike) => void adopt(tab)),
         w.onDidCloseBrowserTab((tab: BrowserTabLike) => {
             const entry = _tabs.get(tab);
-            if (entry) { entry.client.close(); }
+            if (entry) {
+                entry.client.close();
+            }
             _tabs.delete(tab);
             updateStatusBar();
-        })
+        }),
     );
     updateStatusBar();
 }
 
 export function deactivate(): void {
-    for (const entry of _tabs.values()) { entry.client.close(); }
+    for (const entry of _tabs.values()) {
+        entry.client.close();
+    }
     _tabs.clear();
 }
