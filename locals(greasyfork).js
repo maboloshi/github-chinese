@@ -31190,6 +31190,11 @@ I18N["zh-CN"]["cli"] = {
         "Check out the release notes": "查看发行说明",
         "Professional Services": "专业服务",
         "Learning Lab": "学习实验室",
+        // 2023 代存档页（2020-09 改版后）文案；页面的 Enterprise ready 不带连字符，
+        // 与词库里的 Enterprise-ready 是两条不同词条
+        "GitHub CLI is out of beta!": "GitHub CLI 已结束测试！",
+        "Install for Linux": "安装 Linux 版",
+        "Enterprise ready": "适用于企业",
         // 页脚社交媒体图标链接（标题在 title 属性上）
         "GitHub on Twitter": "GitHub 的 Twitter",
         "GitHub on Facebook": "GitHub 的 Facebook",

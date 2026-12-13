@@ -31745,6 +31745,11 @@ defineI18nPage(I18N["zh-TW"], "cli", () => ({ // GitHub CLI 頁面
         "Check out the release notes": "查看發行說明",
         "Professional Services": "專業服務",
         "Learning Lab": "學習實驗室",
+        // 2023 代存檔頁（2020-09 改版後）文案；頁面的 Enterprise ready 不帶連字號，
+        // 與詞庫裡的 Enterprise-ready 是兩條不同詞條
+        "GitHub CLI is out of beta!": "GitHub CLI 已結束測試！",
+        "Install for Linux": "安裝 Linux 版",
+        "Enterprise ready": "適用於企業",
         // 頁尾社交媒體圖示連結（標題在 title 屬性上）
         "GitHub on Twitter": "GitHub 的 Twitter",
         "GitHub on Facebook": "GitHub 的 Facebook",
