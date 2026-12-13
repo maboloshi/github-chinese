@@ -212,9 +212,10 @@ for (const [fileName, localeFile] of [
         }
     });
 
-    archiveTest(`${fileName} 存档预览开关默认关闭`, () => {
+    test(`${fileName} 存档预览开关默认关闭`, () => {
         // 存档页的译文覆盖还不完整，默认不接管；开发者把它改成 true 才能看到
         // 存档页的翻译效果。主脚本在 CONFIG.PREVIEW_ARCHIVE，greasyfork 变体是脚本级常量。
+        // 这条只读源码、不碰存档列表，必须始终运行——否则断网时误改的开关会一路放行。
         const source = loadSource(fileName);
         let previewArchive;
         if (source.includes('const siteMapping = {')) {
@@ -225,7 +226,9 @@ for (const [fileName, localeFile] of [
             previewArchive = vm.runInNewContext(`(${objectLiteralAt(source, 'const CONFIG = {')})`).PREVIEW_ARCHIVE;
         }
         assert.equal(previewArchive, false, 'PREVIEW_ARCHIVE 应默认关闭，不面向最终用户');
+    });
 
+    archiveTest(`${fileName} 开关关闭时不接管存档页`, () => {
         const [record] = archiveFixture.cli;
         const href = playbackUrl(record);
 
