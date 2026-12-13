@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const { loadConfig } = require('./helpers/load-config.cjs');
+const { loadCliGlossary, lookupStatic } = require('./helpers/cli.cjs');
 
 // cli.github.com 首屏那块黑色终端是纯前端动画：脚本会逐字敲出命令、
 // 回显 gh 的交互式提问（? Title / ? Release notes 等）。这些属于动态命令输出，
@@ -34,3 +35,32 @@ test('CLI 忽略规则按页面类型注入，不影响其他页面', () => {
     assert.equal(config.ignoreSelectorPage.repository?.includes('.cli-window'), false);
     assert.equal(config.ignoreMutationSelectorPage.repository?.includes('.cli-window'), false);
 });
+
+for (const [fileName, lang] of [
+    ['locals.js', 'zh-CN'],
+    ['locals_zh-TW.js', 'zh-TW'],
+    ['locals(greasyfork).js', 'zh-CN'],
+]) {
+    const { dict } = loadCliGlossary(fileName, lang);
+
+    test(`${fileName} translates the CLI command captions`, () => {
+        // 命令动画（$ gh xxx）与输出动画之间的 p.command 说明文字属于自然语言，必须翻译；
+        // 终端容器内的动态输出则必须跳过，两者是不同区域。
+        // 页面上的句子以英文句点结尾，这里统一补一次，避免每行重复书写句点。
+        for (const caption of [
+            'Run GitHub Copilot CLI',
+            "View and filter a repository's open issues",
+            'Check on the status of your pull requests',
+            'Check out pull requests locally',
+            'Create a new pull request',
+            "View your pull requests' checks",
+            'Create a new release',
+            'View repository READMEs',
+            'Create a shortcut for a gh command',
+        ].map(sentence => `${sentence}.`)) {
+            const translated = lookupStatic(dict, caption);
+            assert.equal(typeof translated, 'string', `${fileName} 缺少说明文字译文：${caption}`);
+            assert.match(translated, /[\u4e00-\u9fa5]/, `${caption} 的译文应为中文`);
+        }
+    });
+}
