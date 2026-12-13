@@ -3,6 +3,9 @@
 # Node.js dependencies
 node_modules/
 
+# 测试时经 CDX 接口生成的 Web Archive 存档列表（script/update-cli-archive-urls.cjs）
+test/fixtures/cli-archive-urls.json
+
 # windows thumbnail cache
 Thumbs.db
 Desktop.ini
