@@ -654,6 +654,16 @@
     function applyCliPunctuation(source, text) {
         if (page !== 'cli') return text;
         const punctuation = { '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' };
+        const markOf = match => (match[0] === ',' && (index => {
+            const breaks = [...source.slice(0, index).matchAll(/[.!?]\s+/g)];
+            const last = breaks[breaks.length - 1];
+            const rest = source.slice(last ? last.index + last[0].length : 0);
+            const stop = rest.search(/[.!?]/);
+            const segments = (stop === -1 ? rest : rest.slice(0, stop)).split(',');
+            const tail = segments[segments.length - 1].trim();
+
+            return segments.length > 1 && /\band\b/.test(tail) && !/^and\b/.test(tail);
+        })(match.index) ? '、' : punctuation[match[0]]);
         const marks = [...source.matchAll(/[.!?,:;→]/g)]
             // 括号内的标点（如 "Linux — apt (Debian, Ubuntu)" 的逗号）属于并列项，不是句读
             .filter(match => !(index => {
@@ -674,7 +684,7 @@
 
         const tokens = text.trim().split(/\s+/);
         if (body.length === tokens.length) {
-            return prefix + tokens.map((token, index) => token + punctuation[body[index][0]]).join('');
+            return prefix + tokens.map((token, index) => token + markOf(body[index])).join('');
         }
 
         const insertions = new Map();
@@ -684,7 +694,7 @@
             const isArrow = mark[0] === '→';
             const insert = isArrow
                 ? `${/\s/.test(source[mark.index - 1]) ? ' ' : ''}→`
-                : punctuation[mark[0]];
+                : markOf(mark);
             if (!isArrow && text[at - 1] === insert) continue; // 已有同标点时不重复
             insertions.set(at, insert); // 同一落点后出现的标点优先（末尾的逗号让位于句号）
         }
