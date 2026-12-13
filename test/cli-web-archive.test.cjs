@@ -64,22 +64,44 @@ function loadSiteMap(fileName) {
  * 取出站点解析函数。resolveSite 用 WHATWG URL 取主机名，裸上下文里没有这个全局。
  *
  * @param {string} fileName 仓库根目录下的脚本文件名
- * @returns {(href: string, siteMap: Record<string, string>) => string} 解析函数
+ * @returns {(href: string, siteMap: Record<string, string>, previewArchive: boolean) => string} 解析函数
  */
 function loadResolveSite(fileName) {
     return loadFunction(fileName, 'function resolveSite(', { URL });
 }
 
 /**
+ * 取出存档预览开关的发货默认值：主脚本在 CONFIG.PREVIEW_ARCHIVE，greasyfork
+ * 变体是脚本级常量。
+ *
+ * @param {string} fileName 仓库根目录下的脚本文件名
+ * @returns {boolean} 默认是否接管存档页
+ */
+function loadPreviewDefault(fileName) {
+    const source = loadSource(fileName);
+
+    if (source.includes('const siteMapping = {')) {
+        const match = source.match(/const PREVIEW_ARCHIVE = (true|false)/);
+
+        assert.notEqual(match, null, '脚本应提供 PREVIEW_ARCHIVE 开关');
+
+        return match[1] === 'true';
+    }
+
+    return vm.runInNewContext(`(${objectLiteralAt(source, 'const CONFIG = {')})`).PREVIEW_ARCHIVE;
+}
+
+/**
  * 逐条比对「地址 → 站点类型」表。
  *
- * @param {(href: string, siteMap: Record<string, string>) => string} resolveSite 脚本里的站点解析函数
+ * @param {(href: string, siteMap: Record<string, string>, previewArchive: boolean) => string} resolveSite 脚本里的站点解析函数
  * @param {Record<string, string>} siteMap 站点域名 → 类型
  * @param {Record<string, string>} expected 地址 → 期望的站点类型
+ * @param {boolean} previewArchive 是否打开存档预览开关
  */
-function assertSiteTypes(resolveSite, siteMap, expected) {
+function assertSiteTypes(resolveSite, siteMap, expected, previewArchive) {
     for (const [href, site] of Object.entries(expected)) {
-        assert.equal(resolveSite(href, siteMap), site, `${href} 应识别为 ${site} 站点`);
+        assert.equal(resolveSite(href, siteMap, previewArchive), site, `${href} 应识别为 ${site} 站点`);
     }
 }
 
@@ -90,9 +112,10 @@ function assertSiteTypes(resolveSite, siteMap, expected) {
  *
  * @param {string} fileName 仓库根目录下的脚本文件名
  * @param {string} localeFile 该脚本对应的词库文件名
+ * @param {{previewArchive?: boolean}} [options] previewArchive 覆盖存档预览开关
  * @returns {(href: string) => string|false} 页面类型，false 表示脚本不会翻译该页
  */
-function createPageTypeDetector(fileName, localeFile) {
+function createPageTypeDetector(fileName, localeFile, { previewArchive = true } = {}) {
     const source = loadSource(fileName);
     const locationStub = { href: '', hostname: '', pathname: '', search: '' };
     const context = vm.createContext({
@@ -109,8 +132,11 @@ function createPageTypeDetector(fileName, localeFile) {
         URL, // vm 上下文没有 WHATWG 全局，必须显式注入
     });
 
-    if (!source.includes('function getPage(')) {
+    if (source.includes('function getPage(')) {
+        vm.runInContext(`const PREVIEW_ARCHIVE = ${previewArchive};`, context);
+    } else {
         vm.runInContext(`const CONFIG = ${objectLiteralAt(source, 'const CONFIG = {')};`, context);
+        vm.runInContext(`CONFIG.PREVIEW_ARCHIVE = ${previewArchive};`, context);
     }
 
     // 页面类型判断改用 resolveSite 后，要把它一并载入；脚本还没实现时就不注入，
@@ -152,13 +178,13 @@ for (const [fileName, localeFile] of [
             'https://www.githubstatus.com/': 'status',
             'https://github.com/cli/cli': 'github',
             'https://example.com/': 'github',
-        });
+        }, true);
     });
 
     archiveTest(`${fileName} Web Archive 的每条 CLI 存档都解析出原始站点`, () => {
         assert.ok(archivedCliUrls.length > 0, '存档列表应至少包含一条 CLI 快照');
         for (const href of archivedCliUrls) {
-            assert.equal(loadResolveSite(fileName)(href, loadSiteMap(fileName)), 'cli', `${href} 应识别为 cli 站点`);
+            assert.equal(loadResolveSite(fileName)(href, loadSiteMap(fileName), true), 'cli', `${href} 应识别为 cli 站点`);
         }
     });
 
@@ -174,7 +200,7 @@ for (const [fileName, localeFile] of [
             [`https://web.archive.org/web/${timestamp}cs_/${original}`]: 'cli',
             [`https://web.archive.org/web/${timestamp.slice(0, 4)}/${original}`]: 'cli',
             [`http://web.archive.org/web/${timestamp}/${original}`]: 'cli',
-        });
+        }, true);
     });
 
     archiveTest(`${fileName} 非 CLI 站点的存档按原始站点还原`, () => {
@@ -182,13 +208,13 @@ for (const [fileName, localeFile] of [
         const siteMap = loadSiteMap(fileName);
 
         for (const record of archiveFixture.otherSites) {
-            assert.equal(resolveSite(playbackUrl(record), siteMap), record.site, `${record.original} 不应被判成 cli`);
+            assert.equal(resolveSite(playbackUrl(record), siteMap, true), record.site, `${record.original} 不应被判成 cli`);
         }
 
         // 把真实快照的原始主机换掉后，同样不应落到 cli
         const { timestamp, original } = archiveFixture.cli[0];
         assert.equal(
-            resolveSite(`https://web.archive.org/web/${timestamp}/${original.replace('cli.github.com', 'example.com')}`, siteMap),
+            resolveSite(`https://web.archive.org/web/${timestamp}/${original.replace('cli.github.com', 'example.com')}`, siteMap, true),
             'github',
         );
     });
@@ -203,8 +229,24 @@ for (const [fileName, localeFile] of [
             // 通配搜索页不是快照
             'https://web.archive.org/web/20240101000000*/cli.github.com/*',
         ]) {
-            assert.equal(loadResolveSite(fileName)(href, loadSiteMap(fileName)), 'github', `${href} 不应被当成快照`);
+            assert.equal(loadResolveSite(fileName)(href, loadSiteMap(fileName), true), 'github', `${href} 不应被当成快照`);
         }
+    });
+
+    archiveTest(`${fileName} 存档预览开关默认关闭`, () => {
+        // 存档页的译文覆盖还不完整，默认不接管；开发者把它改成 true 才能看到
+        // 存档页的翻译效果。
+        assert.equal(loadPreviewDefault(fileName), false, 'PREVIEW_ARCHIVE 应默认关闭，不面向最终用户');
+
+        const [record] = archiveFixture.cli;
+        const href = playbackUrl(record);
+
+        assert.equal(loadResolveSite(fileName)(href, loadSiteMap(fileName), false), 'github', '开关关闭时不应接管存档页');
+        assert.notEqual(
+            createPageTypeDetector(fileName, localeFile, { previewArchive: false })(href),
+            'cli',
+            '开关关闭时存档页不应套用 cli 词库',
+        );
     });
 
     test(`${fileName} 页面类型判断改走站点解析`, () => {
