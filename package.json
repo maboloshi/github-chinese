@@ -8,6 +8,7 @@
     "test": "node --test \"test/*.test.cjs\""
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
     "js-yaml": "^4.3.0",
