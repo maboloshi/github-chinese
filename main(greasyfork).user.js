@@ -545,6 +545,20 @@
     }
 
     /**
+     * 解析页面的站点类型，Web Archive 的播放地址按其记录的原始地址解析。
+     * @param {string} href 页面地址
+     * @param {Object<string, string>} siteMap 站点域名 → 站点类型
+     * @returns {string} 站点类型，未收录的域名归为 github
+     */
+    function resolveSite(href, siteMap) {
+        // 播放地址形如 /web/<时间戳>[修饰符]/<原始地址>，时间戳可为 4～14 位
+        const snapshot = href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
+        const { hostname } = new URL(snapshot ? snapshot[1] : href);
+
+        return siteMap[hostname] || 'github';
+    }
+
+    /**
      * getPage 函数：获取当前页面的类型。
      * @returns {string|boolean} 当前页面的类型，如果无法确定类型，那么返回 false。
      */
@@ -557,7 +571,7 @@
             'skills.github.com': 'skills',
             'cli.github.com': 'cli'
         };
-        const site = siteMapping[location.hostname] || 'github'; // 站点
+        const site = resolveSite(location.href, siteMapping); // 站点（存档页按原始地址解析）
         const pathname = location.pathname; // 当前路径
 
         // 是否登录
