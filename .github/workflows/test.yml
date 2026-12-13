@@ -1,0 +1,67 @@
+name: 测试
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 单元测试
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v7
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 运行测试
+        run: npm test
+
+  preview-archive:
+    name: 存档预览开关
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v7
+        with:
+          # 要比对基线提交，浅克隆不够
+          fetch-depth: 0
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 本地可以用 git commit --no-verify 绕过任何钩子，真正的保障在这里。
+      # PR 比对目标分支，推送比对上一位提交，手动触发则审计整个工作区。
+      - name: 检查 PREVIEW_ARCHIVE 未被改开
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "没有可比对的基线，审计全部用户脚本"
+            node script/check-preview-archive.cjs --all
+          else
+            node script/check-preview-archive.cjs --base "$BASE_SHA"
+          fi
