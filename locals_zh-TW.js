@@ -120,6 +120,9 @@ I18N.conf = {
         'spark':[
             '.cm-line',
         ],
+        'cli': [
+            '.cli-window', // 終端動畫：動態指令回顯與互動式提示（如 gh release create 的問答）
+        ],
         '*': [
             '.highlight',
             '.notranslate',
@@ -264,6 +267,9 @@ I18N.conf = {
         'spark': [
             '.Table',
             '.monaco-editor',
+        ],
+        'cli': [
+            '.cli-window', // 終端動畫：動態指令回顯與互動式提示（如 gh release create 的問答）
         ],
         '*': [
             '.comment-body', '.js-preview-body',
