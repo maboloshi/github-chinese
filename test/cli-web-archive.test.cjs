@@ -124,6 +124,17 @@ function createPageTypeDetector(fileName, localeFile, { previewArchive = true } 
         vm.runInContext(sliceBlock(source, 'function resolveSite('), context);
     }
 
+    // 仓库路径回退依赖页面元数据与路由表；这里只验站点解析，用空实现占位
+    if (source.includes('function readRepositoryNwo(')) {
+        vm.runInContext(`function readRepositoryNwo() { return ''; }`, context);
+    }
+    if (source.includes('function isFallbackRepositoryPath(')) {
+        vm.runInContext(`function isFallbackRepositoryPath() { return false; }`, context);
+    }
+    if (source.includes('function getOwnerFromPath(')) {
+        vm.runInContext(`function getOwnerFromPath() { return null; }`, context);
+    }
+
     return href => {
         const url = new URL(href);
         Object.assign(locationStub, {

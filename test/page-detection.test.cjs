@@ -111,6 +111,7 @@ ${extractConfig()}
 ${extractConst('RESERVED_ROOTS')}
 ${extractFunction('readRepositoryNwo')}
 ${extractFunction('isFallbackRepositoryPath')}
+${extractFunction('resolveSite')}
 ${extractFunction('detectPageType')}
 globalThis.__detect = detectPageType;
 `, context, { filename: 'main.user.js' });

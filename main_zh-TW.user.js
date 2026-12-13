@@ -918,13 +918,8 @@
             transElementAttrs(node.dataset, 'visibleText'); // 可見文本
         }
 
-<<<<<<< HEAD
-        // 帶有 tooltipped 樣式的元素
-        if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
-=======
         // tooltipped 元素與詞庫按頁面配置的選擇器
         if (shouldTranslateAriaLabel(node)) {
->>>>>>> 8da7e2f (feat(cli): 按页面配置翻译 aria-label)
             transElementAttrs(node, 'ariaLabel');
         }
     }

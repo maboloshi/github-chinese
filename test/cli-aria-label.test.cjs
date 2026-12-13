@@ -20,6 +20,7 @@ for (const [fileName, lang, localeFile] of [
             I18N: i18n,
             CONFIG: { LANG: lang },
             window: { location: { pathname: '/' } },
+            getRequiredLiteral: () => null,
         });
 
         assert.deepEqual([...buildPageConfig('cli').ariaLabelSelectors], [SELECTOR]);
