@@ -496,6 +496,7 @@
             regexpPrefilters: regexpRules.map(([pattern]) => getRequiredLiteral(pattern)),
             ignoreMutationSelectors: pickSelectors('ignoreMutationSelectorPage').join(', '), // 忽略的突变选择器
             ignoreSelectors: pickSelectors('ignoreSelectorPage').join(', '), // 忽略的选择器
+            ariaLabelSelectors: pickSelectors('ariaLabelSelectorPage'), // 按页面类型翻译 aria-label 的选择器
             characterData: (conf.characterDataPage || []).includes(pageType), // 是否监视文本节点变化
             transSelectors: [ // 翻译选择器规则
                 ...(dict.public.selector || []),
@@ -923,6 +924,16 @@
     }
 
     /**
+     * 判断元素是否需要翻译 aria-label：tooltipped 元素，或命中当前页面配置的选择器。
+     * @param {Element} node - 元素节点
+     * @returns {boolean} 是否需要翻译
+     */
+    function shouldTranslateAriaLabel(node) {
+        return /tooltipped/.test(node.className)
+            || (State.pageConfig?.ariaLabelSelectors || []).some(selector => node.matches?.(selector));
+    }
+
+    /**
      * 处理元素节点
      * @param {Element} node - 元素节点
      */
@@ -979,8 +990,8 @@
                 break;
         }
 
-        // 带有 tooltipped 样式的元素
-        if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
+        // tooltipped 元素与词库按页面配置的选择器
+        if (shouldTranslateAriaLabel(node)) {
             transElementAttrs(node, 'ariaLabel');
         }
     }

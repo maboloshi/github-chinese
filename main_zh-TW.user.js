@@ -444,6 +444,10 @@
                 ...(I18N.conf.ignoreSelectorPage['*'] || []),
                 ...(I18N.conf.ignoreSelectorPage[pageType] || [])
             ].join(', '),
+            ariaLabelSelectors: [ // 按頁面類型翻譯 aria-label 的選擇器
+                ...(I18N.conf.ariaLabelSelectorPage?.['*'] || []),
+                ...(I18N.conf.ariaLabelSelectorPage?.[pageType] || [])
+            ],
             characterData: (I18N.conf.characterDataPage || []).includes(pageType), // 是否監視文本節點變化
             transSelectors: [ // 翻譯選擇器規則
                 ...(I18N[CONFIG.LANG].public.selector || []),
@@ -847,6 +851,16 @@
     }
 
     /**
+     * 判斷元素是否需要翻譯 aria-label：tooltipped 元素，或命中當前頁面配置的選擇器。
+     * @param {Element} node - 元素節點
+     * @returns {boolean} 是否需要翻譯
+     */
+    function shouldTranslateAriaLabel(node) {
+        return /tooltipped/.test(node.className)
+            || (State.pageConfig?.ariaLabelSelectors || []).some(selector => node.matches?.(selector));
+    }
+
+    /**
      * 處理元素節點
      * @param {Element} node - 元素節點
      */
@@ -904,8 +918,13 @@
             transElementAttrs(node.dataset, 'visibleText'); // 可見文本
         }
 
+<<<<<<< HEAD
         // 帶有 tooltipped 樣式的元素
         if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
+=======
+        // tooltipped 元素與詞庫按頁面配置的選擇器
+        if (shouldTranslateAriaLabel(node)) {
+>>>>>>> 8da7e2f (feat(cli): 按页面配置翻译 aria-label)
             transElementAttrs(node, 'ariaLabel');
         }
     }

@@ -290,6 +290,13 @@ I18N.conf = {
         ],
     },
 
+    // 特定页面，需要翻译 aria-label 的选择器
+    ariaLabelSelectorPage: {
+        cli: [
+            'a.announcement-banner[aria-label]', // 2026 过渡版 CLI 首页顶部 Copilot CLI 横幅
+        ],
+    },
+
     // 以下兼容 1.9.2 版本，且冻结 等待 1.9.3 明显 Bug 修复
     /**
      * 要翻译的页面正则(不含仓库页)

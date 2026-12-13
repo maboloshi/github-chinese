@@ -467,6 +467,21 @@
     }
 
     /**
+     * 判断元素是否需要翻译 aria-label：tooltipped 元素，或命中当前页面配置的选择器。
+     * @param {Element} node - 元素节点
+     * @returns {boolean} 是否需要翻译
+     */
+    function shouldTranslateAriaLabel(node) {
+        if (/tooltipped/.test(node.className)) return true;
+
+        const selectors = [
+            ...(I18N.conf.ariaLabelSelectorPage?.['*'] || []),
+            ...(I18N.conf.ariaLabelSelectorPage?.[page] || []),
+        ];
+        return selectors.some(selector => node.matches?.(selector));
+    }
+
+    /**
      * traverseNode 函数：遍历指定的节点，并对节点进行翻译。
      * @param {Node} node - 需要遍历的节点。
      */
@@ -501,7 +516,7 @@
                     transElement(node, 'placeholder');
                 }
             } else if (node.tagName === 'BUTTON') {
-                if (node.hasAttribute('aria-label') && /tooltipped/.test(node.className)) {
+                if (node.hasAttribute('aria-label') && shouldTranslateAriaLabel(node)) {
                     transElement(node, 'aria-label', true); // 翻译 浏览器 提示对话框
                 }
                 if (node.hasAttribute('title')) {
@@ -524,7 +539,7 @@
                 }
             } else if (node.tagName === 'OPTGROUP') { // 翻译 <optgroup> 的 label 属性
                 transElement(node, 'label');
-            } else if (/tooltipped/.test(node.className)) { // 仅当 元素存在'tooltipped'样式 aria-label 才起效果
+            } else if (shouldTranslateAriaLabel(node)) { // tooltipped 元素或词库按页面配置的选择器
                 transElement(node, 'aria-label', true); // 带提示的元素，类似 tooltip 效果的
             } else if (node.tagName === 'A') {
                 if (node.hasAttribute('title')) {
