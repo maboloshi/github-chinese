@@ -2202,6 +2202,15 @@ defineI18nPage(I18N["zh-TW"], "page-dashboard", () => ({ // 已登入的首頁 -
 
         "Forked from": "復刻自", // 復刻儲存庫
 
+        // 儲存庫
+        "Add the repositories you use most.": "新增您最常使用的儲存庫。",
+            "Add repositories": "新增儲存庫",
+
+            "Edit favorite repositories": "編輯置頂儲存庫",
+
+            "of": " / ",
+                "repositories selected.": "儲存庫選擇",
+
         // 中間欄
         "Feed": "動態",
         "The home for all developers — including you.": "所有開發者的家園——包括您。",
@@ -2455,6 +2464,7 @@ defineI18nPage(I18N["zh-TW"], "page-dashboard", () => ({ // 已登入的首頁 -
             "Assigned to Copilot": "分配給 Copilot",
     },
     "regexp": [ // 正則翻譯
+        [/(\d+) repositor(y|ies) found./, "找到 $1 個儲存庫。"],
         [/(\d+) pull requests/, "$1 個合併請求"],
         [/^([\d,]+) repositor(?:y|ies) found$/, "找到 $1 個儲存庫"],
         [/added (\d+) repositor(y|ies) to/, "新增 $1 個儲存庫到"],
@@ -8703,6 +8713,10 @@ defineI18nPage(I18N["zh-TW"], "repository-public", () => ({ // 儲存庫 - 公�
             "Insights": "分析",
             "Settings": "設置",
 
+            // 標籤欄下方小字
+                "Only collaborators can create issues": "僅協作者可以創建議題",
+                "Only collaborators can create PRs": "僅協作者可以創建合併請求",
+
             "Additional navigation options": "更多導航選項", // 小屏
             "View all files": "查看所有文件", //Android UA 下出現
 
@@ -10396,6 +10410,8 @@ defineI18nPage(I18N["zh-TW"], "repository/pull_issue_public", () => ({ // 儲存
                     "and limited to collaborators.": "，並限制與協作者對話。",
                 "You can't perform this action at this time.": "您此時不能操作。",
 
+                "An owner of this repository has limited the ability to comment to users that are collaborators on this repository.": "儲存庫所有者限制評論。",
+
             // 底部贊助
                 "Show your support for": "通過贊助來表達您對",
                 "by sponsoring them.": "的支持。",
@@ -10450,6 +10466,7 @@ defineI18nPage(I18N["zh-TW"], "repository/issues", () => ({ // 儲存庫 - 議�
             "Issues are used to track todos, bugs, feature requests, and more. As issues are created, they’ll appear here in a searchable and filterable list. To get started, you should": "議題用於跟蹤待辦事項、錯誤、功能請求等。創建議題後，它們將出現在可搜尋和可篩選的列表中。要開始，您應該",
             "create an issue": "創建議題",
                 "Open issue creation in fullscreen": "全屏", // 有議題範本時
+                "Issue creation is restricted in this repository": "此儲存庫議題創建受限", // 所有者設置
 
             "Label issues and pull requests for new contributors": "標記新貢獻者的議題和合併請求",
             "Now, GitHub will help potential first-time contributors": "現在，GitHub 將幫助潛在的首次貢獻者",
@@ -11545,6 +11562,12 @@ defineI18nPage(I18N["zh-TW"], "repository/pull", () => ({ // 儲存庫 - 某個�
                 "Some commits from the old base branch may be removed from the timeline, and old review comments may become outdated.": "舊的基礎分支的一些提交可能會從時間線上移除，而舊的審查意見可能會變得過時。",
                 "Change base": "更改基礎分支",
 
+            "Try the Overview page": "試用概覽頁",
+            "Try the new pull requests Overview page!": "試用新合併請求概覽頁！",
+                "Focus on what matters most and take action with confidence.": "專注於最重要的事情並充滿信心地採取行動。",
+                "Try Overview": "現在嘗試",
+                "Not now": "以後再說",
+
             "View status": "查看狀態",
             "Not ready": "未準備好",
             "Able to merge": "可以合併",
@@ -11739,6 +11762,9 @@ defineI18nPage(I18N["zh-TW"], "repository/pull", () => ({ // 儲存庫 - 某個�
                     "Copilot has failed": "Copilot 已失敗",
                     "completed after": "總耗時", // 示例：總耗時 11分45秒
                     "failed after": "失敗於",
+
+                // 鎖定對話詞條下方
+                "Archive pull request": "存檔合併請求",
 
             // 討論標籤卡 主頁
             "Refresh": "刷新",
@@ -11970,6 +11996,28 @@ defineI18nPage(I18N["zh-TW"], "repository/pull", () => ({ // 儲存庫 - 某個�
                 "authorized": "權限",
                 "to merge this pull request.": "合併此合併請求。",
 
+            "Copilot can watch this pull request": "Copilot 可以查看此合併請求",
+                "Copilot can monitor this pull request for failed Actions workflows and merge conflicts and fix them automatically.": "Copilot 可以監控此合併請求，檢測 Actions 失敗工作流以及合併衝突，並自動進行修復",
+
+            "Copilot is watching this pull request": "Copilot 正在觀察此合併請求",
+                "Copilot will resolve merge conflicts. Fixing failed Actions workflows is off.": "Copilot 將解決合併衝突",
+                "Copilot is resolving merge conflicts.": "Copilot 解決合併衝突中。",
+                "Copilot finished resolving merge conflicts.": "Copilot 已解決合併衝突",
+
+                "Unassign Copilot": "取消",
+                    "Choose which actions Copilot can take": "選擇 Copilot 可用操作",
+
+                    "Automatic actions": "自動操作",
+                        "Fix failed Actions workflows": "修復失敗 Actions 工作流",
+                            "Identify the root cause of failed Actions workflows, apply a fix and validate the result.": "識別 Actions 工作流失敗根因，應用修復並驗證結果。",
+                        "Resolve merge conflicts": "解決合併衝突",
+                            "Merge the pull request's base branch into this branch and resolve conflicts.": "合併此合併請求的基礎分支到此分支並解決衝突。",
+                            "Turning this off unassigns Copilot.": "關掉此 Copilot。",
+
+            "Copilot cannot watch this pull request": "Copilot 無法查看此合併請求",
+                "Agent Merge is not supported for pull requests from forks.": "AI 代理合併不支持來自復刻的合併請求。",
+                "Watch and fix": "查看並修復",
+
             "Merge pull request": "合併合併請求",
                 "Merging is blocked due to failing merge requirements": "由於未滿足合併要求，合併已被阻止。",
             // 合併合併請求 按鈕下拉
@@ -12080,6 +12128,8 @@ defineI18nPage(I18N["zh-TW"], "repository/pull", () => ({ // 儲存庫 - 某個�
 
                 "Edit on the web": "在線編輯",
                 "Fix with Copilot": "使用 Copilot 修復",
+                "Watch with Copilot": "使用 Copilot 觀察",
+                    "Automatically resolve merge conflicts in this pull request.": "自動解決合併衝突",
             "Conflicting files": "衝突的文件:",
 
             "Require approval from specific reviewers before merging": "合併前需要特定審查者批准",
