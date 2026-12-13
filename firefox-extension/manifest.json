@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub 中文化插件",
+  "version": "1.9.4.9",
+  "description": "为您的GitHub界面添加中文支持。词库已内置，无依赖任何外部资源。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*",
+        "https://skills.github.com/*",
+        "https://gist.github.com/*",
+        "https://education.github.com/*",
+        "https://www.githubstatus.com/*"
+      ],
+      "js": [
+        "locals.js",
+        "patch.js",
+        "main.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "github-chinese-firefox@local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

@@ -1,0 +1,982 @@
+/* GitHub 中文化插件 — Firefox 扩展版内容脚本
+ * 原脚本：https://github.com/maboloshi/github-chinese（GPL-3.0）
+ * 扩展版只保留页面汉化：词库本地打包，无网络请求、无后台脚本、无设置页。
+ */
+
+(function (window, document, undefined) {
+    'use strict';
+
+    /* =========================== 全局配置常量 =========================== */
+    const CONFIG = {
+        LANG: 'zh-CN', // 默认语言
+        DEV: false, // 默认不开启开发者模式
+        PAGE_MAP: { // 站点域名 -> 类型映射
+            'gist.github.com': 'gist',
+            'www.githubstatus.com': 'status',
+            'skills.github.com': 'skills',
+            'education.github.com': 'education'
+        },
+        OBSERVER_CONFIG: { // MutationObserver配置
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributeFilter: ['value', 'placeholder', 'aria-label', 'data-confirm']
+        },
+    };
+
+    /* =========================== 状态管理器 =========================== */
+    const State = {
+        // 当前运行时状态
+        pageConfig: null,        // 当前页面配置（null 表示无有效页面）
+        currentURL: window.location.href, // 当前页面URL
+        mutationObserver: null,  // DOM变化观察器
+        observedBody: null,      // 当前观察的页面主体
+        visitAction: null,       // 当前 Turbo 访问动作：advance / replace / restore
+        idleSweep: null,         // 恢复访问时的空闲补扫句柄
+        pendingMutations: [],    // 一帧内攒下的 mutation 记录
+        mutationFlush: null,     // 已排期的批次处理句柄
+        lastTraversal: null,     // 最近一次全量遍历的 {url, body}，避免同一次载入遍历两遍
+    };
+
+    /* =========================== 安全检查 =========================== */
+
+    /**
+     * 检查词库文件是否加载 — 未加载则抛出错误阻止继续执行
+     */
+    function checkI18NLoaded() {
+        if (typeof I18N === 'undefined') {
+            alert('GitHub 汉化插件：词库文件 locals.js 未加载，脚本无法运行！');
+            throw new Error('[GitHub 中文化插件] 词库文件 locals.js 未加载');
+        }
+    }
+
+    /**
+     * 错误边界 — 包装函数，捕获异常避免阻断页面正常使用
+     * @param {Function} fn - 要执行的函数
+     * @param {string} label - 错误标签
+     * @returns {Function} 包装后的函数
+     */
+    function safe(fn, label) {
+        return function (...args) {
+            try {
+                return fn.apply(this, args);
+            } catch (e) {
+                console.error(`[GitHub 中文化插件] ${label} 出错:`, e);
+            }
+        };
+    }
+
+    /* =========================== 初始化入口 =========================== */
+    function init() {
+        checkI18NLoaded();
+        initLangEnv();
+        setupInitTrans();
+        setupUrlChangeListener();
+        setupTurboEvents();
+    }
+
+    /**
+     * 初始化并保护中文语言环境
+     */
+    function initLangEnv() {
+        // 设置初始语言
+        document.documentElement.lang = CONFIG.LANG;
+
+        // 监视语言属性变化，防止被改回英文
+        const langObserver = new MutationObserver(() => {
+            // 如果检测到语言被改回英文，重新设置
+            if (document.documentElement.lang === "en") {
+                document.documentElement.lang = CONFIG.LANG;
+            }
+        });
+        langObserver.observe(document.documentElement, { attributeFilter: ['lang'] });
+    }
+
+    /**
+     * 设置初始翻译
+     *
+     * 即使 @run-at document-start，Tampermonkey 注入脚本也可能晚于 DOMContentLoaded
+     *（扩展冷启动、bfcache 恢复等场景）。因此不能假设注册监听器时事件尚未触发：
+     * readyState 已是 interactive/complete 则直接执行，否则才注册一次性监听器。
+     */
+    function setupInitTrans() {
+        function doInitTrans() {
+            applyPage('首次载入');
+        }
+
+        if (document.readyState === 'interactive' || document.readyState === 'complete') {
+            // 文档已就绪，直接执行
+            doInitTrans();
+        } else {
+            // 等待 DOMContentLoaded
+            window.addEventListener('DOMContentLoaded', doInitTrans, { once: true });
+        }
+    }
+
+    /* =========================== URL 变化监听 =========================== */
+    /**
+     * 设置URL变化监听器：历史回退，其余 URL 变化由 MutationObserver 检测
+     */
+    function setupUrlChangeListener() {
+        // 合并同一轮历史事件，在当前事件结束后读取最终的 URL 与 body
+        let historyTimer = null;
+        function scheduleHistoryRefresh() {
+            if (historyTimer !== null) clearTimeout(historyTimer);
+            historyTimer = setTimeout(() => {
+                historyTimer = null;
+                handleUrlChange();
+            }, 0);
+        }
+
+        // 只处理同文档历史（Turbo/SPA 的 pushState 回退）。
+        // bfcache 的跨文档恢复不触发 popstate，而且 DOM 与观察器都原样还原，
+        // 缓存里的文字已经是译文——不需要也不应该再全量重翻，故不监听 pageshow。
+        window.addEventListener('popstate', scheduleHistoryRefresh);
+    }
+
+    /**
+     * 处理URL变化
+     */
+    function handleUrlChange() {
+        const currentURL = window.location.href;
+        const sameRoute = currentURL.split('#')[0] === State.currentURL.split('#')[0];
+
+        // 同一路由且 body 未更换（含 bfcache 原样恢复）：译文与观察器都还在，直接返回。
+        // 判断依据不是「有没有缓存」，而是 body 是否还是我们观察的那一个：
+        // Turbo 的快照恢复会替换 body（cloneNode 丢弃监听器），那种才需要重新遍历与挂载。
+        if (sameRoute && document.body === State.observedBody) {
+            State.currentURL = currentURL;
+            return;
+        }
+
+        handleTurboLoad();
+    }
+
+    /* =========================== Turbo 事件 =========================== */
+    /**
+     * 设置Turbo框架事件监听
+     * 处理GitHub的Turbolinks页面切换
+     */
+    function setupTurboEvents() {
+        // Turbo 的访问动作：advance（点链接）/ replace / restore（前进后退）
+        document.addEventListener('turbo:visit', event => {
+            State.visitAction = event.detail?.action || null;
+        });
+
+        // 新 body 还没插入文档时就把观察器挂上去：
+        // React 水合把译文写回英文的那批变更，从第一帧就被接住
+        document.addEventListener('turbo:before-render', event => {
+            const newBody = event.detail?.newBody;
+            if (newBody) attachMutationObserver(newBody);
+        });
+
+        document.addEventListener('turbo:render', () => handleTurboLoad());
+        document.addEventListener('turbo:load', () => {
+            handleTurboLoad();
+            State.visitAction = null;
+        });
+    }
+
+    /**
+     * 恢复访问不必同步全量遍历：缓存快照里已经是译文，
+     * 水合回写的英文由预挂的观察器接住；再安排一次空闲补扫，
+     * 兜住「离开时还没翻完」的快照，同时不阻塞渲染。
+     */
+    function scheduleIdleTraversal() {
+        if (State.idleSweep !== null) return;
+        const run = () => {
+            State.idleSweep = null;
+            // 等空闲期间又换页了：新导航已经负责过，别再扫一遍
+            if (State.observedBody !== document.body) return;
+            traversePage('恢复补扫');
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+            State.idleSweep = window.requestIdleCallback(run, { timeout: 1500 });
+        } else {
+            State.idleSweep = setTimeout(run, 200);
+        }
+    }
+
+    /**
+     * 处理Turbo页面加载事件
+     * 在新页面加载后执行必要的翻译
+     */
+    function handleTurboLoad() {
+        applyPage('页面导航');
+    }
+
+    /* =========================== 页面应用入口 =========================== */
+
+    /**
+     * 应用当前页面 —— 首次载入与 Turbo 换页共用这一条路径。
+     *
+     * 两条路径曾经各写一份：首次载入不翻标题 / 选择器（晚注入时一直缺译文），
+     * Turbo 载入又会在同一次载入里把整棵树走两遍（DOMContentLoaded + turbo:load）。
+     * 现在统一到这里，由 hasFreshTraversal() 决定还要不要重走 DOM。
+     * @param {string} reason - 触发原因（用于调试日志）
+     */
+    function applyPage(reason) {
+        if (!document.body) return;
+
+        State.currentURL = window.location.href;
+        updatePageConfig(reason);
+
+        // before-render 已经挂好的观察器直接沿用；没有页面配置时也要挂上
+        const preAttached = State.observedBody === document.body && !!State.mutationObserver;
+        if (!preAttached) setupMutationObserver();
+
+        const pageConfig = State.pageConfig;
+        if (!pageConfig) return;
+
+        // 恢复访问时快照里已是译文：交给预挂的观察器和空闲补扫，不做同步全量遍历
+        if (State.visitAction === 'restore' && preAttached) {
+            scheduleIdleTraversal();
+        } else if (!hasFreshTraversal()) {
+            traversePage('页面遍历');
+        }
+
+        safe(transTitle, '标题翻译')(); // 翻译页面标题
+        safe(transBySelector, '选择器翻译')(); // 通过选择器翻译特定元素
+    }
+
+    /**
+     * 全量遍历当前 body，成功后才记为「已遍历」；失败留给下一次导航重试
+     * @param {string} label - 错误标签
+     */
+    function traversePage(label) {
+        try {
+            traverseNode(document.body);
+            markPageTraversed();
+        } catch (e) {
+            console.error(`[GitHub 中文化插件] ${label} 出错:`, e);
+        }
+    }
+
+    /**
+     * 当前 body 是否已按当前 URL 完整遍历过。
+     * DOMContentLoaded 与 turbo:load 会先后触发同一次页面载入，第二次不必再走一遍树；
+     * 两次之间的增量变化由 MutationObserver 负责，不依赖这里重扫。
+     */
+    function hasFreshTraversal() {
+        return State.lastTraversal !== null
+            && State.lastTraversal.body === document.body
+            && State.lastTraversal.url === window.location.href;
+    }
+
+    /**
+     * 记录「当前 URL + body 已完整遍历」，供 hasFreshTraversal() 判定
+     */
+    function markPageTraversed() {
+        State.lastTraversal = { url: window.location.href, body: document.body };
+    }
+
+    /* =========================== 页面配置管理 =========================== */
+
+    /**
+     * 更新页面配置 — 页面类型变化时重建 State.pageConfig
+     * 同一页面类型内只更新路径：词库、正则规则和翻译缓存都与具体路径无关，
+     * 站内翻页（议题列表、仓库之间）不必重新展开词库和重算前置过滤。
+     * @param {string} trigger - 触发更新的原因（用于调试）
+     */
+    function updatePageConfig(trigger) {
+        const newType = detectPageType();
+        if (!newType) {
+            State.pageConfig = null;
+        } else if (newType !== State.pageConfig?.currentPageType) {
+            State.pageConfig = buildPageConfig(newType);
+        } else {
+            State.pageConfig.currentPath = window.location.pathname;
+        }
+        console.log(`【Debug】${trigger}触发, 页面类型为 ${State.pageConfig?.currentPageType}`);
+    }
+
+    /**
+     * 构建页面配置对象
+     * @param {string} pageType - 页面类型
+     * @returns {Object} 页面配置对象
+     */
+    function buildPageConfig(pageType) {
+        const conf = I18N.conf;
+        const dict = I18N[CONFIG.LANG];
+        const pageDict = dict[pageType] || {};
+
+        // 合并公共（'*'）与页面特定的选择器列表
+        const pickSelectors = key => [...(conf[key]['*'] || []), ...(conf[key][pageType] || [])];
+
+        const regexpRules = [ // 合并公共和页面特定的正则规则
+            ...(pageDict.regexp || []),
+            ...(dict.public.regexp || [])
+        ];
+        return {
+            currentPageType: pageType, // 当前页面类型
+            currentPath: window.location.pathname, // 当前路径
+            titleStaticDict: pageDict.title?.static || {},
+            titleRegexpRules: pageDict.title?.regexp || [],
+            staticDict: { // 合并公共和页面特定的静态词典
+                ...dict.public.static,
+                ...(pageDict.static || {})
+            },
+            regexpRules,
+            // 与 regexpRules 一一对应的「匹配时必然出现的字面量」，用于跳过不可能命中的规则
+            regexpPrefilters: regexpRules.map(([pattern]) => getRequiredLiteral(pattern)),
+            ignoreMutationSelectors: pickSelectors('ignoreMutationSelectorPage').join(', '), // 忽略的突变选择器
+            ignoreSelectors: pickSelectors('ignoreSelectorPage').join(', '), // 忽略的选择器
+            characterData: (conf.characterDataPage || []).includes(pageType), // 是否监视文本节点变化
+            transSelectors: [ // 翻译选择器规则
+                ...(dict.public.selector || []),
+                ...(pageDict.selector || [])
+            ],
+            transCache: new Map(), // 当前页面类型的翻译结果缓存（文本 -> 译文/false）
+        };
+    }
+
+    /* =========================== 页面类型检测 =========================== */
+
+    /**
+     * 全局路由保留首段（与 rePagePath 的全局首段一致，并包含组织页别名 organizations）。
+     * 这些首段是站点固定路径，不可能是账号名 / 组织名。
+     */
+    const RESERVED_ROOTS = new Set([
+        'home', 'dashboard', 'feed', 'copilot', 'spark', 'signup', 'account_verifications',
+        'login', 'logout', 'session', 'sessions', 'password_reset', 'orgs', 'organizations',
+        'explore', 'topics', 'notifications', 'watching', 'stars', 'issues', 'pulls', 'repos',
+        'search', 'trending', 'showcases', 'new', 'import', 'settings', 'installations',
+        'marketplace', 'apps', 'account', 'projects', 'redeem', 'discussions', 'collections',
+        'sponsors', 'sponsoring', 'github-copilot', 'codespaces', 'developer', 'features',
+        'security', 'sitemap', 'education', 'mcp', 'users',
+    ]);
+
+    /**
+     * 当前页面对应的仓库（owner/repo），取自 GitHub 的 octolytics 元数据。
+     * Turbo 导航期间元数据会短暂缺失，调用方自行处理空串。
+     * @returns {string} 形如 "owner/repo" 的小写串；缺失时为空串
+     */
+    function readRepositoryNwo() {
+        const content = document.head
+            .querySelector('meta[name="octolytics-dimension-repository_nwo"]')
+            ?.content;
+        return (content || '').trim().toLowerCase();
+    }
+
+    /**
+     * 从 pathname 推断当前页面归属的账号 / 组织名。
+     * 保留首段（settings / notifications 等）是站点固定路径，返回 null。
+     * @returns {string|null} 小写的账号 / 组织名
+     */
+    function getOwnerFromPath() {
+        const segments = window.location.pathname.toLowerCase().split('/').filter(Boolean);
+        if (!segments.length) return null;
+
+        if (segments[0] === 'orgs' || segments[0] === 'organizations') {
+            return segments[1] || null;
+        }
+        // notifications / settings / marketplace 这类保留路径的首段不是账号名
+        if (RESERVED_ROOTS.has(segments[0])) return null;
+        return segments[0];
+    }
+
+    /**
+     * Turbo 导航会暂时拿掉 analytics-location。
+     * 仅在元数据缺失或无法识别时按路径回退，已有元数据仍优先。
+     * 全局路由按完整首段排除，避免没有结尾锚点的 rePagePath 把 settings-tools 当成 settings。
+     */
+    function isFallbackRepositoryPath(pathname) {
+        const segments = pathname.split('/');
+        if (segments.length < 3) return false;
+
+        const owner = segments[1];
+        const repo = segments[2];
+        function isSegment(segment) {
+            return /^[A-Za-z0-9._-]+$/.test(segment) && !/^\.+$/.test(segment);
+        }
+        if (!isSegment(owner) || !isSegment(repo)) return false;
+        if (RESERVED_ROOTS.has(owner.toLowerCase())) return false;
+
+        const extra = segments.slice(3);
+        const isRoot = extra.length === 0 || (extra.length === 1 && extra[0] === '');
+        if (isRoot) {
+            // /<org>/enterprise_plan 与 /<org>/sponsoring 属于组织路径，不是仓库根路径
+            const repoName = repo.toLowerCase();
+            return repoName !== 'enterprise_plan' && repoName !== 'sponsoring';
+        }
+        if (extra.some(segment => segment === '' || segment === '.' || segment === '..')) return false;
+        return I18N.conf.rePagePathRepo.test(pathname);
+    }
+
+    /**
+     * 检测当前页面类型
+     * @returns {string|boolean} 页面类型或false（如果未识别）
+     */
+    function detectPageType() {
+        const { PAGE_MAP } = CONFIG;
+        const { hostname, pathname, search } = window.location;
+
+        // 基础配置
+        const site = PAGE_MAP[hostname] || 'github'; // 通过站点映射获取基础类型
+        const isLogin = document.body.classList.contains("logged-in");
+        const metaLocation = (document.head.querySelector('meta[name="analytics-location"]')?.content || '').trim();
+        const metaUsable = /\/<(?:user-name|org-login)>/.test(metaLocation);
+
+        // 页面特征检测
+        const isSession = document.body.classList.contains("session-authentication");
+        const isHomepage = pathname === '/' && site === 'github';
+        const isProfile = document.body.classList.contains("page-profile") || metaLocation === '/<user-name>';
+        // 元数据优先；Turbo 暂时拿掉 analytics-location 时再按仓库路径回退
+        const isRepository = /\/<user-name>\/<repo-name>/.test(metaLocation)
+            || !!readRepositoryNwo()
+            || (!metaUsable && isFallbackRepositoryPath(pathname));
+        const isOrganization = /\/<org-login>/.test(metaLocation) || /^\/(?:orgs|organizations)/.test(pathname);
+
+        let pageType;
+        // 根据页面特征确定页面类型
+        switch (true) { // 使用 switch(true) 模式处理多条件分支
+            case isSession: // 登录/认证页面
+                pageType = 'session-authentication';
+                break;
+            case site !== 'github': // 特殊站点（gist / status / skills / education）
+                pageType = site;
+                break;
+            case isProfile: { // 用户资料页面
+                const tabParam = new URLSearchParams(search).get('tab');
+                pageType = pathname.includes('/stars') ? 'page-profile/stars'
+                         : tabParam ? `page-profile/${tabParam}`
+                         : 'page-profile';
+                break;
+            }
+            case isHomepage: // 首页/仪表盘
+                pageType = isLogin ? 'dashboard' : 'homepage';
+                break;
+            case isRepository: { // 代码仓库页面
+                const repoMatch = pathname.match(I18N.conf.rePagePathRepo);
+                pageType = repoMatch ? `repository/${repoMatch[1]}` : 'repository';
+                break;
+            }
+            case isOrganization: { // 组织页面
+                const orgMatch = pathname.match(I18N.conf.rePagePathOrg);
+                pageType = orgMatch ? `orgs/${orgMatch[1] || orgMatch.slice(-1)[0]}` : 'orgs';
+                break;
+            }
+            default: { // 默认页面类型
+                const pathMatch = pathname.match(I18N.conf.rePagePath);
+                pageType = pathMatch ? (pathMatch[1] || pathMatch.slice(-1)[0]) : false;
+            }
+        }
+
+        // 验证页面类型是否有效
+        if (pageType === false || !I18N[CONFIG.LANG]?.[pageType]) {
+            const reason = pageType === false
+                ? '路径未匹配任何页面规则'
+                : `词库中缺少 "${pageType}" 的翻译`;
+            console.warn('[i18n] %s', reason, {
+                url: window.location.href,
+                hostname,
+                pathname,
+                site,
+                pageType,
+                isLogin,
+                metaLocation
+            });
+            return false;
+        }
+
+        return pageType;
+    }
+
+    /* =========================== MutationObserver =========================== */
+
+    /**
+     * 处理攒下的突变批次（一帧一次）
+     */
+    function flushMutationBatch() {
+        State.mutationFlush = null;
+        if (!State.pendingMutations.length) return;
+
+        const batch = State.pendingMutations;
+        State.pendingMutations = [];
+        if (!State.pageConfig) return;
+
+        try {
+            processMutations(batch);
+        } finally {
+            // 本次遍历产生的写入会再次进入观察器队列，若不丢弃，下一帧会重复遍历自己的译文。
+            // 这里的记录都来自同步执行的本次批次；页面自己的异步渲染在回调之后才会发生。
+            State.mutationObserver?.takeRecords();
+        }
+    }
+
+    /**
+     * 安排一次批次处理；没有 requestAnimationFrame 的环境（测试/极老浏览器）
+     * 保持同步处理，避免行为变化。
+     */
+    function scheduleMutationFlush() {
+        if (State.mutationFlush) return;
+        if (typeof window.requestAnimationFrame === 'function') {
+            const id = window.requestAnimationFrame(flushMutationBatch);
+            State.mutationFlush = {
+                cancel() {
+                    window.cancelAnimationFrame?.(id);
+                },
+            };
+        } else {
+            flushMutationBatch();
+        }
+    }
+
+    /**
+     * 换 body 时丢弃上一份文档攒下的突变，避免继续处理已断开的节点。
+     */
+    function resetMutationBatch() {
+        State.pendingMutations = [];
+        if (State.mutationFlush) {
+            State.mutationFlush.cancel();
+            State.mutationFlush = null;
+        }
+    }
+
+    /**
+     * 创建DOM变化观察器
+     * 监听页面变化并触发翻译
+     */
+    function createMutationObserver() {
+        return new MutationObserver(
+            safe((mutations) => {
+                const currentURL = window.location.href;
+                // 通过 Observer 检测同一文档内的 URL 变化
+                if (currentURL !== State.currentURL) {
+                    State.currentURL = currentURL;
+                    updatePageConfig("URL变化 (MutationObserver)");
+                }
+
+                State.pendingMutations.push(...mutations);
+                scheduleMutationFlush();
+            }, 'MutationObserver')
+        );
+    }
+
+    /**
+     * 把观察器挂到指定 body 上 — 允许传入尚未插入文档的新 body，
+     * 这样 Turbo 换 body 时，React 水合产生的那批变更从第一帧就被接住。
+     * @param {Element} body
+     */
+    function attachMutationObserver(body) {
+        resetMutationBatch();
+        State.mutationObserver?.disconnect();
+        State.mutationObserver = createMutationObserver();
+        State.mutationObserver.observe(body, CONFIG.OBSERVER_CONFIG);
+        State.observedBody = body;
+    }
+
+    /**
+     * 设置DOM变化观察器（当前文档 body）
+     */
+    function setupMutationObserver() {
+        State.observedBody = null;
+        if (!document.body) return;
+        attachMutationObserver(document.body);
+    }
+
+    /**
+     * 处理MutationObserver检测到的变化
+     * 收集突变节点、过滤忽略选择器、对祖先-后代关系去重，仅遍历顶层节点
+     * @param {Array} mutations - 变化记录数组
+     */
+    function shouldIgnoreMutationNode(node) {
+        const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+        if (!element) return true;
+
+        const ignoredSelectors = State.pageConfig?.ignoreMutationSelectors;
+        return !!(ignoredSelectors && element.closest?.(ignoredSelectors));
+    }
+
+    function processMutations(mutations) {
+        const { characterData } = State.pageConfig;
+        const nodesToProcess = new Set();
+        const collect = node => {
+            if (!shouldIgnoreMutationNode(node)) nodesToProcess.add(node);
+        };
+
+        // 收集需要处理的节点：新增节点、变化的属性、文本变化（页面开启时）
+        for (const { target, addedNodes, type } of mutations) {
+            if (type === 'childList') {
+                for (const node of addedNodes) collect(node);
+            } else if (type === 'attributes' || (type === 'characterData' && characterData)) {
+                collect(target);
+            }
+        }
+
+        // 祖先也在集合里时只遍历祖先：后代已在它的子树内，不必重复走
+        const topNodes = new Set();
+        for (const node of nodesToProcess) {
+            let ancestor = node.parentElement;
+            while (ancestor && !nodesToProcess.has(ancestor)) ancestor = ancestor.parentElement;
+            if (!ancestor) topNodes.add(node);
+        }
+
+        if (CONFIG.DEV) console.log("DOM变化(已过滤)", topNodes);
+
+        // 仅遍历顶层节点
+        topNodes.forEach(node => {
+            traverseNode(node);
+        });
+    }
+
+    /* =========================== DOM 遍历与节点处理 =========================== */
+
+    /**
+     * 面包屑里的账号名 / 仓库名是标识符，不是界面文案（#824）
+     * 例：github.com/community/community 不应显示成「社区 / 社区」
+     * @param {Element} element
+     * @returns {boolean} 是否应跳过该链接
+     */
+    function isBreadcrumbIdentifierLink(element) {
+        if (element.tagName !== 'A') return false;
+        if (!element.closest?.('nav[data-component="Breadcrumbs"]')) return false;
+
+        const linkPath = element.pathname?.toLowerCase().replace(/\/+$/, '');
+        if (!linkPath) return false;
+
+        const repository = readRepositoryNwo();
+        if (repository) {
+            const [owner] = repository.split('/');
+            return linkPath === `/${owner}` || linkPath === `/${repository}`;
+        }
+
+        // 元数据缺失时按 pathname 推断：只有「/首段」是账号名时首项才是标识符；
+        // notifications / settings / marketplace 这类保留路径的首项是界面文案，不能拒翻。
+        const owner = getOwnerFromPath();
+        return !!owner && linkPath === `/${owner}`;
+    }
+
+    /**
+     * 遍历节点树并进行翻译
+     * @param {Node} rootNode - 要遍历的根节点
+     */
+    function traverseNode(rootNode) {
+        const start = performance.now();
+
+        // 文本节点直接处理
+        if (rootNode.nodeType === Node.TEXT_NODE) {
+            handleTextNode(rootNode);
+            return;
+        }
+
+        // 忽略选择器在遍历期间不变，提到过滤器外，避免每个节点都读一遍配置
+        const ignoreSelectors = State.pageConfig.ignoreSelectors;
+
+        // 创建TreeWalker遍历节点树
+        const treeWalker = document.createTreeWalker(
+            rootNode,
+            NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+            node => {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    if (ignoreSelectors && node.matches(ignoreSelectors)) {
+                        return NodeFilter.FILTER_REJECT; // 跳过忽略的选择器
+                    }
+                    if (isBreadcrumbIdentifierLink(node)) {
+                        return NodeFilter.FILTER_REJECT; // 跳过账号名 / 仓库名
+                    }
+                }
+                return NodeFilter.FILTER_ACCEPT; // 接受其他节点
+            }
+        );
+
+        let currentNode;
+        // 遍历所有节点
+        while ((currentNode = treeWalker.nextNode())) {
+            if (currentNode.nodeType === Node.ELEMENT_NODE) {
+                handleElementNode(currentNode);
+            } else if (currentNode.nodeType === Node.TEXT_NODE) {
+                handleTextNode(currentNode);
+            }
+        }
+
+        // 性能监控
+        const duration = performance.now() - start;
+        if (duration > 10) {
+            console.log(`节点遍历耗时: ${duration.toFixed(2)}ms`);
+        }
+    }
+
+    /**
+     * 处理文本节点
+     * @param {Node} node - 文本节点
+     */
+    function handleTextNode(node) {
+        if (node.length > 500) return; // 跳过长文本节点
+        // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
+        if (node.parentElement?.tagName === 'TEXTAREA') return;
+        transElementAttrs(node, 'data'); // 翻译文本内容
+    }
+
+    /**
+     * 处理元素节点
+     * @param {Element} node - 元素节点
+     */
+    function handleElementNode(node) {
+        // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
+        switch (node.tagName) {
+            case "RELATIVE-TIME": { // 相对时间元素
+                if (node.shadowRoot) transTimeElement(node.shadowRoot);
+                return;
+            }
+
+            case "INPUT":
+            case "TEXTAREA": { // 输入框和文本域
+                // 标签本身已由通用遍历到达（不在忽略表里），这里只碰界面文案属性：
+                // 文本域的子文本是默认值，由 handleTextNode 拦截，不在这里处理。
+                //
+                // 注意：这段在 #774（2026-08 把 input/textarea 加进忽略表）之前一直是生效的，
+                // 后来被忽略表挡成死代码、改由旁路补翻；单管线重构后又回到这里。
+                // 它翻译 value 是长期行为，不是误留的死代码——不要因为“看起来走不到”就删。
+                transElementAttrs(node, 'ariaLabel'); // 可访问名称（占位符之外的屏幕阅读器文案）
+                if (/^(?:button|submit|reset)$/.test(node.type)) {
+                    // value 是按钮文案；只有 submit 带 name 时它同时是原生表单的提交值，
+                    // GitHub 现在基本不用原生表单提交，暂不特判——若遇到提交异常先查这里
+                    transElementAttrs(node.dataset, 'confirm'); // 确认对话框文本
+                    transElementAttrs(node, 'value'); // 值属性
+                } else {
+                    transElementAttrs(node, 'placeholder'); // 占位符
+                }
+                return;
+            }
+
+            case "OPTGROUP": // 选项组
+                transElementAttrs(node, 'label'); // 标签文本
+                return;
+
+            case "BUTTON": // 按钮
+                transElementAttrs(node, [
+                    'title',
+                    'cancelConfirmText',
+                    'ariaLabel' // 现代 GitHub 图标按钮的悬浮提示常写在 aria-label
+                ]);
+                transElementAttrs(node.dataset, [
+                    'confirm', // 确认文本
+                    'confirmText', // 确认按钮文本
+                    'confirmCancelText', // 取消按钮文本
+                    'disableWith', // 禁用提示
+                    'visibleText'
+                ]);
+                break;
+
+            case "A":
+            case "SPAN":
+                transElementAttrs(node, ['title', 'ariaLabel']); // 标题与悬浮提示
+                transElementAttrs(node.dataset, 'visibleText'); // 可见文本
+                break;
+        }
+
+        // 带有 tooltipped 样式的元素
+        if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
+            transElementAttrs(node, 'ariaLabel');
+        }
+    }
+
+    /* =========================== 翻译功能 =========================== */
+
+    /**
+     * 翻译页面标题
+     */
+    function transTitle() {
+        const { titleStaticDict, titleRegexpRules } = State.pageConfig;
+        const text = document.title;
+        let result = titleStaticDict[text];
+
+        // 静态词条未命中才跑正则
+        if (!result) {
+            for (const [pattern, replacement] of titleRegexpRules) {
+                const translated = text.replace(pattern, replacement);
+                if (translated !== text) {
+                    result = translated;
+                    break;
+                }
+            }
+        }
+
+        // 应用翻译结果
+        if (result) {
+            document.title = result;
+        }
+    }
+
+    /**
+     * 翻译时间元素
+     * @param {Element} element - 时间元素
+     */
+    function transTimeElement(element) {
+        // 获取时间文本
+        const text = element.textContent;
+        if (!text) return;
+        // 移除时间文本中的"on"
+        const result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        if (result !== text) {
+            element.textContent = result; // 应用翻译
+        }
+    }
+
+    /**
+     * 翻译元素的单个属性
+     * @param {Object} target - 元素对象或元素数据集
+     * @param {string} attrName - 要翻译的属性名
+     */
+    function transElementAttr(target, attrName) {
+        const text = target[attrName];
+        if (!text) return;
+
+        const result = transText(text);
+        if (result) {
+            target[attrName] = result;
+        }
+    }
+
+    /**
+     * 批量翻译元素的多个属性
+     * @param {Object} target - 元素对象或元素数据集
+     * @param {string|string[]} attrs - 要翻译的属性名或属性名数组
+     */
+    function transElementAttrs(target, attrs) {
+        if (Array.isArray(attrs)) {
+            for (const attrName of attrs) transElementAttr(target, attrName);
+        } else {
+            transElementAttr(target, attrs);
+        }
+    }
+
+    /**
+     * 通过选择器翻译特定元素
+     */
+    function transBySelector() {
+        State.pageConfig.transSelectors?.forEach(([selector, result]) => {
+            const element = document.querySelector(selector);
+            if (element) {
+                element.textContent = result; // 应用翻译
+            }
+        });
+    }
+
+    /**
+     * 翻译文本内容
+     * @param {string} text - 要翻译的文本
+     * @returns {string|boolean} 翻译后的文本或 false
+     */
+    function transText(text) {
+        // 跳过不需要翻译的文本：不含英文字母、逗号、句号或问号的文本一律不查词库
+        //（空文本、纯数字、纯中文都落在这里；有英文或标点的文本才可能命中词条或正则）
+        if (!/[a-zA-Z,.?!]/.test(text)) {
+            return false;
+        }
+
+        // 清理文本：去除首尾空格和多余空白（\s 已覆盖不换行空格 \u00a0）
+        const trimmedText = text.trim();
+        const cleanedText = trimmedText.replace(/\s+/g, ' ');
+
+        // 获取翻译
+        const result = fetchTransResult(cleanedText);
+        if (result && result !== cleanedText) {
+            return text.replace(trimmedText, result);
+        }
+
+        return false;
+    }
+
+    // 单页翻译结果缓存上限：文本重复率高（导航、按钮、时间），缓存命中率远高于随机内容，
+    // 上限只是防止长时间会话里无限增长。
+    const TRANS_CACHE_LIMIT = 5000;
+
+    /**
+     * 提取正则规则「一旦匹配就必然出现在文本里」的字面量，用来跳过不可能命中的规则。
+     * 只认长度 >= 4 的纯字母连续段，并保守放弃以下情况：
+     * - 带 i 标志（大小写不敏感，includes 会误判）
+     * - 任意位置的 `|`（分支不共享字面量）
+     * - 前后向断言 / 被可选量词修饰的组（字面量可能不出现）
+     * - 字面量本身后跟可选量词（可能零次出现）
+     * 返回 null 表示这条规则必须照常执行。
+     * @param {RegExp} pattern
+     * @returns {string|null}
+     */
+    function getRequiredLiteral(pattern) {
+        if (!pattern || pattern.flags.includes('i')) return null;
+        const source = pattern.source;
+        if (source.includes('|')) return null;
+        if (/\(\?<?[=!]/.test(source)) return null; // 前后向断言一律不参与
+        // 右花括号用 charCode 表示，避免测试里按花括号配对提取函数时被字面量干扰
+        const optional = char => char === '?' || char === '*' || char === String.fromCharCode(123);
+
+        let best = '';
+        let run = '';
+        let inClass = false;
+        const flush = end => {
+            if (run.length >= 4 && !optional(source[end]) && run.length > best.length) {
+                best = run;
+            }
+            run = '';
+        };
+
+        for (let i = 0; i < source.length; i += 1) {
+            const char = source[i];
+            if (char === '\\') {
+                if (!inClass) flush(i); // 转义序列不是字面量字母
+                i += 1;
+            } else if (inClass) {
+                if (char === ']') inClass = false;
+            } else if (char === '[') {
+                flush(i);
+                inClass = true;
+            } else if (char === ')') {
+                if (optional(source[i + 1])) return null; // 整个组被可选量词修饰
+                flush(i);
+            } else if (char === '(' || char === '^' || char === '$') {
+                flush(i);
+            } else if (/[A-Za-z]/.test(char)) {
+                run += char;
+            } else {
+                flush(i);
+            }
+        }
+        flush(source.length);
+        return best || null;
+    }
+
+    /**
+     * 从词库获取翻译 — 直接读取 State.pageConfig
+     * @param {string} text - 要翻译的文本
+     * @returns {string|boolean} 翻译结果或 false
+     */
+    function fetchTransResult(text) {
+        if (!State.pageConfig) return false;
+
+        const pageConfig = State.pageConfig;
+        const cache = pageConfig.transCache;
+        const cached = cache.get(text);
+        if (cached !== undefined) return cached;
+
+        let result = false;
+
+        // 静态词典查找
+        const staticResult = pageConfig.staticDict[text];
+        if (typeof staticResult === 'string') {
+            result = staticResult;
+        } else {
+            // 正则规则查找：先用「必然出现的字面量」跳过不可能命中的规则
+            const { regexpPrefilters, regexpRules } = pageConfig;
+            for (let index = 0; index < regexpRules.length; index += 1) {
+                const required = regexpPrefilters?.[index];
+                if (required && !text.includes(required)) continue;
+                const [pattern, replacement] = regexpRules[index];
+                const translated = text.replace(pattern, replacement);
+                if (translated !== text) {
+                    result = translated;
+                    break;
+                }
+            }
+        }
+
+        if (cache.size >= TRANS_CACHE_LIMIT) cache.clear();
+        cache.set(text, result);
+
+        return result;
+    }
+
+    /* =========================== 启动 =========================== */
+    init();
+})(window, document);
