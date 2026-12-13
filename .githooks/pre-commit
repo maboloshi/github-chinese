@@ -1,0 +1,5 @@
+#!/bin/sh
+# 拦截把存档预览开关改成 true 的提交；检查逻辑见 script/check-preview-archive.cjs
+# 检查依赖仓库根目录的 acorn：先执行一次 npm install
+# --no-verify 可跳过，CI 的 .github/workflows/test.yml 会按基线再查一次
+exec node "$(dirname "$0")/../script/check-preview-archive.cjs"

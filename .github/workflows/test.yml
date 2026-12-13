@@ -30,6 +30,10 @@ jobs:
       - name: 安装依赖
         run: npm ci
 
+      # 接上仓库自带的钩子，让「本仓库已启用 .githooks」那条用例真正执行而不是跳过
+      - name: 启用仓库钩子
+        run: git config core.hooksPath .githooks
+
       - name: 运行测试
         run: npm test
 
