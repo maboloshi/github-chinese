@@ -699,7 +699,13 @@
     }
 
     function normalizeCliLookupText(text) {
-        return text.replace(/[.!?,:;→]/g, '').replace(/\s+/g, ' ').trim();
+        // 弯引号（营销文案与存档页常用）与直引号视为同一字符，避免仅因排版差异漏译
+        return text
+            .replace(/[‘’]/g, "'")
+            .replace(/[“”]/g, '"')
+            .replace(/[.!?,:;→]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     /**

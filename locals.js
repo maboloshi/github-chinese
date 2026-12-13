@@ -31722,6 +31722,29 @@ defineI18nPage(I18N["zh-CN"], "cli", () => ({ // GitHub CLI 页面
         "View your pull requests' checks": "查看拉取请求的检查",
         "Create a new release": "新建发行版",
         "View repository READMEs": "查看仓库的自述文件",
+        // 2020 年存档页（GitHub CLI Beta）的文案，与现版用词不同，单列一组；
+        // 存档页用弯引号，词条沿用直引号，由 normalizeCliLookupText 统一
+        "Beta": "测试版",
+        "Run": "运行",
+        "Download for Mac": "下载 Mac 版",
+        "Download for Linux": "下载 Linux 版",
+        "Other": "其他",
+        "Check out our docs for more info and view all GitHub CLI commands": "查看我们的文档了解更多信息，并浏览所有 GitHub CLI 命令",
+        "Read the manual": "阅读手册",
+        "Create a pull request": "创建拉取请求",
+        "Easy creation": "轻松创建",
+        "Create pull requests and issues without leaving the command line": "无需离开命令行即可创建拉取请求和议题",
+        "Quick status checks": "快速状态检查",
+        "See the status of open issues and pull requests and see what's waiting for review": "查看未关闭议题和拉取请求的状态 并了解有哪些等待审查",
+        "Seamless navigation": "无缝导航",
+        "Filter issues and pull requests and open them in your browser": "筛选议题和拉取请求 并在浏览器中打开它们",
+        "GitHub CLI is ready for your terminal It's free and open source—getting better with every fork": "GitHub CLI 已为您的终端准备就绪 它免费且开源——随着每次复刻而变得更好",
+        "Contribute and learn more": "贡献并了解更多",
+        "Help us make GitHub CLI fit the way you work by sharing feedback And find more information about how to use it in our manual and release notes": "分享反馈，帮助我们让 GitHub CLI 更贴合您的工作方式 您还可以在我们的手册和发行说明中了解如何使用它",
+        "Share your feedback in our repository": "在我们的仓库中分享反馈",
+        "Check out the release notes": "查看发行说明",
+        "Professional Services": "专业服务",
+        "Learning Lab": "学习实验室",
         // 页脚社交媒体图标链接（标题在 title 属性上）
         "GitHub on Twitter": "GitHub 的 Twitter",
         "GitHub on Facebook": "GitHub 的 Facebook",
@@ -31771,6 +31794,7 @@ defineI18nPage(I18N["zh-CN"], "cli", () => ({ // GitHub CLI 页面
     "title": {
         "static": {
             "GitHub CLI | Take GitHub to the command line": "GitHub CLI | 将 GitHub 带到命令行",
+            "GitHub CLI Beta | Take GitHub to the command line": "GitHub CLI Beta | 将 GitHub 带到命令行",
         },
     },
 }));
