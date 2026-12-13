@@ -31750,6 +31750,8 @@ defineI18nPage(I18N["zh-TW"], "cli", () => ({ // GitHub CLI 頁面
         "GitHub CLI is out of beta!": "GitHub CLI 已結束測試！",
         "Install for Linux": "安裝 Linux 版",
         "Enterprise ready": "適用於企業",
+        // 2026 過渡版存檔頁（2026-05～2026-09）頂部橫幅
+        "Are you looking for a terminal agent? Check out GitHub Copilot CLI": "正在尋找終端機 AI 代理？查看 GitHub Copilot CLI",
         // 頁尾社交媒體圖示連結（標題在 title 屬性上）
         "GitHub on Twitter": "GitHub 的 Twitter",
         "GitHub on Facebook": "GitHub 的 Facebook",
