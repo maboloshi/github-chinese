@@ -33,6 +33,7 @@
     const CONFIG = {
         LANG: 'zh-TW', // 默認語言
         DEV: false, // 默認不開啟開發者模式
+        PREVIEW_ARCHIVE: false, // 默認不接管 Web Archive 存檔頁（譯文覆蓋不完整，僅供開發調試）
         PAGE_MAP: { // 站點域名 -> 類型映射
             'gist.github.com': 'gist',
             'www.githubstatus.com': 'status',
@@ -500,11 +501,14 @@
      * 解析頁面的站點類型，Web Archive 的播放位址按其記錄的原始位址解析
      * @param {string} href 頁面位址
      * @param {Object<string, string>} siteMap 站點域名 → 站點類型
+     * @param {boolean} previewArchive 是否接管存檔頁（開發預覽開關，見 CONFIG.PREVIEW_ARCHIVE）
      * @returns {string} 站點類型，未收錄的域名歸為 github
      */
-    function resolveSite(href, siteMap) {
-        // 播放位址形如 /web/<時間戳>[修飾符]/<原始位址>，時間戳可為 4～14 位
-        const snapshot = href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
+    function resolveSite(href, siteMap, previewArchive) {
+        // 播放位址形如 /web/<時間戳>[修飾符]/<原始位址>，時間戳可為 4～14 位；
+        // 存檔頁的文案與現詞庫不同代，開關關閉時仍按存檔站本身判定
+        const snapshot = previewArchive
+            && href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
         const { hostname } = new URL(snapshot ? snapshot[1] : href);
 
         return siteMap[hostname] || 'github';
@@ -520,7 +524,7 @@
         const { hostname, pathname } = url;
 
         // 基礎配置
-        const site = resolveSite(window.location.href, PAGE_MAP); // 通過站點映射獲取基礎類型（存檔頁按原始位址解析）
+        const site = resolveSite(window.location.href, PAGE_MAP, CONFIG.PREVIEW_ARCHIVE); // 通過站點映射獲取基礎類型（存檔頁按原始位址解析）
         const isLogin = document.body.classList.contains("logged-in");
         const metaLocation = (document.head.querySelector('meta[name="analytics-location"]')?.content || '').trim();
         const metaUsable = /\/<(?:user-name|org-login)>/.test(metaLocation);

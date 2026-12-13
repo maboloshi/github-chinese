@@ -30,6 +30,7 @@
     const lang = I18N.zh ? 'zh' : 'zh-CN'; // 设置默认语言
     let page;
     let enable_RegExp = GM_getValue("enable_RegExp", 1);
+    const PREVIEW_ARCHIVE = false; // 默认不接管 Web Archive 存档页（译文覆盖不完整，仅供开发调试）
 
     // 仓库简介元素的选择器：兼容经典 UI、新版 React UI 与当前 About 侧栏（issue #811）
     const REPOSITORY_DESC_SELECTOR = [
@@ -548,11 +549,14 @@
      * 解析页面的站点类型，Web Archive 的播放地址按其记录的原始地址解析。
      * @param {string} href 页面地址
      * @param {Object<string, string>} siteMap 站点域名 → 站点类型
+     * @param {boolean} previewArchive 是否接管存档页（开发预览开关，见 PREVIEW_ARCHIVE）
      * @returns {string} 站点类型，未收录的域名归为 github
      */
-    function resolveSite(href, siteMap) {
-        // 播放地址形如 /web/<时间戳>[修饰符]/<原始地址>，时间戳可为 4～14 位
-        const snapshot = href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
+    function resolveSite(href, siteMap, previewArchive) {
+        // 播放地址形如 /web/<时间戳>[修饰符]/<原始地址>，时间戳可为 4～14 位；
+        // 存档页的文案与现词库不同代，开关关闭时仍按存档站本身判定
+        const snapshot = previewArchive
+            && href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
         const { hostname } = new URL(snapshot ? snapshot[1] : href);
 
         return siteMap[hostname] || 'github';
@@ -571,7 +575,7 @@
             'skills.github.com': 'skills',
             'cli.github.com': 'cli'
         };
-        const site = resolveSite(location.href, siteMapping); // 站点（存档页按原始地址解析）
+        const site = resolveSite(location.href, siteMapping, PREVIEW_ARCHIVE); // 站点（存档页按原始地址解析）
         const pathname = location.pathname; // 当前路径
 
         // 是否登录
