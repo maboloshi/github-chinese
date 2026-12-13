@@ -694,7 +694,9 @@
             .filter(match => match[0] === '→' || !source[match.index + 1] || /\s/.test(source[match.index + 1]));
         // 句首标点属于上一段文本（如 ". Find ..."），只补空格保持分段，不前置到译文
         const prefix = marks.some(match => match.index === 0) && /\s/.test(source[1] || '') ? ' ' : '';
-        const body = marks.filter(match => match.index > 0);
+        const body = marks.filter(match => match.index > 0)
+            // 译文已自带同一标点时不再重复回填
+            .filter(match => match[0] === '→' || !text.includes(markOf(match)));
         if (!body.length) return prefix + text.trimStart();
 
         const tokens = text.trim().split(/\s+/);

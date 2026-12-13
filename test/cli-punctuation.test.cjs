@@ -28,6 +28,9 @@ for (const fileName of [
             ['September 5, 2026', '2026年9月5日', '2026年9月5日'],
             // 句首标点属于上一段文本，不前置到译文
             ['. Find workarounds and fixes for installation and update problems', '查找安装和更新问题的解决方法及修复方案', ' 查找安装和更新问题的解决方法及修复方案'],
+            // 译文已自带同一标点时不再重复回填
+            ['Are you looking for a terminal agent? Check out GitHub Copilot CLI', '正在尋找終端機 AI 代理？查看 GitHub Copilot CLI', '正在尋找終端機 AI 代理？查看 GitHub Copilot CLI'],
+            ['A. B. C.', '甲。乙。丙', '甲。乙。丙'],
             // 命令与 URL 保持原样
             ['winget install --id GitHub.cli', 'winget install --id GitHub.cli', 'winget install --id GitHub.cli'],
         ]) {
