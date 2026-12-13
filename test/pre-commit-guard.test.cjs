@@ -89,6 +89,15 @@ function head(git) {
 }
 
 /**
+ * 让临时仓库接上本仓库的 .githooks。
+ *
+ * @param {(...args: string[]) => unknown} git 仓库命令
+ */
+function useHooks(git) {
+    git('config', 'core.hooksPath', path.join(ROOT, '.githooks'));
+}
+
+/**
  * 以指定目录为当前目录运行检查器。
  *
  * @param {string} dir 运行目录
@@ -293,6 +302,42 @@ test('脚本本身语法有误时只告警，不拦提交', () => {
         assertAllowed(result, '解析失败时放行');
         assert.match(result.stderr, /解析|parse/i, '应说明跳过检查的原因');
     });
+});
+
+test('pre-commit 钩子拦下带 true 的提交且不留提交记录', () => {
+    withRepo(({ dir, git }) => {
+        useHooks(git);
+        stageFiles(dir, git, { 'main.user.js': CONFIG_TRUE });
+
+        const commit = git('commit', '-m', '把开关改成 true');
+
+        assert.notEqual(commit.status, 0, '提交应被钩子拒绝');
+        assert.match(commit.stderr + commit.stdout, /PREVIEW_ARCHIVE/);
+        assert.notEqual(git('rev-parse', '--verify', 'HEAD').status, 0, '被拦下的提交不应进入历史');
+    });
+});
+
+test('pre-commit 钩子放行普通提交', () => {
+    assert.ok(fs.existsSync(path.join(ROOT, '.githooks', 'pre-commit')), '先要存在 .githooks/pre-commit，这条才有意义');
+
+    withRepo(({ dir, git }) => {
+        useHooks(git);
+        stageFiles(dir, git, { 'main.user.js': CONFIG_FALSE });
+
+        const commit = git('commit', '-m', '正常改动');
+
+        assert.equal(commit.status, 0, `提交应成功：${commit.stderr}`);
+        assert.match(git('log', '--oneline').stdout, /正常改动/);
+    });
+});
+
+// core.hooksPath 是本机配置、不进版本库，新克隆要先装一次。没装就跳过，
+// 免得这条在全新克隆和 CI 上永远红；装好后它才真正检查本仓库已接上钩子。
+const hooksPath = (spawnSync('git', ['-C', ROOT, 'config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).stdout || '').trim();
+
+test('本仓库已启用 .githooks', { skip: hooksPath === '.githooks' ? false : '未配置 core.hooksPath，执行 git config core.hooksPath .githooks 后重跑' }, () => {
+    assert.equal(hooksPath, '.githooks');
+    assert.ok(fs.existsSync(path.join(ROOT, '.githooks', 'pre-commit')), '.githooks/pre-commit 应存在');
 });
 
 test('--base 检查区间内的改动，不需暂存', () => {
