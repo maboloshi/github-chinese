@@ -295,3 +295,87 @@ test('脚本本身语法有误时只告警，不拦提交', () => {
     });
 });
 
+test('--base 检查区间内的改动，不需暂存', () => {
+    // CI 里没有暂存区：以基线提交为界，检查这段区间改过的 *.user.js
+    withRepo(({ dir, git }) => {
+        stageFiles(dir, git, { 'main.user.js': CONFIG_FALSE });
+        gitOk(git, 'commit', '-m', '基线');
+        const base = head(git);
+
+        fs.writeFileSync(path.join(dir, 'main.user.js'), CONFIG_TRUE);
+        gitOk(git, 'commit', '-am', '把开关改开', '--no-verify');
+
+        const result = runChecker(dir, '--base', base);
+
+        assertBlocked(result, { file: 'main.user.js', reason: '区间里改开的文件应被拦下' });
+        assert.match(result.stderr, /检查未通过/, 'CI 阶段提交已经存在，说「提交被拦下」不合事实');
+        assert.doesNotMatch(result.stderr, /提交被拦下/);
+    });
+});
+
+test('--base 只看 HEAD 的内容，不受暂存区与未提交改动影响', () => {
+    withRepo(({ dir, git }) => {
+        stageFiles(dir, git, { 'main.user.js': CONFIG_FALSE });
+        gitOk(git, 'commit', '-m', '基线');
+
+        // 本地把开关改开并暂存：CI 检出的提交本身仍是关闭状态，不该拦
+        fs.writeFileSync(path.join(dir, 'main.user.js'), CONFIG_TRUE);
+        git('add', 'main.user.js');
+
+        assertAllowed(runChecker(dir, '--base', head(git)));
+    });
+});
+
+test('--base 区间内没碰过用户脚本时放行', () => {
+    withRepo(({ dir, git }) => {
+        stageFiles(dir, git, { 'main.user.js': CONFIG_TRUE });
+        gitOk(git, 'commit', '-m', '历史遗留的发行状态', '--no-verify');
+
+        fs.writeFileSync(path.join(dir, 'README.md'), '# 只改文档\n');
+        gitOk(git, 'add', 'README.md');
+        gitOk(git, 'commit', '-m', '文档');
+
+        assertAllowed(runChecker(dir, '--base', head(git)), '区间里没有 *.user.js 的改动');
+    });
+});
+
+test('--base 基线解析不了时明确报错', () => {
+    // CI 配置写错要立刻暴露，不能静默放过
+    withRepo(({ dir, git }) => {
+        stageFiles(dir, git, { 'main.user.js': CONFIG_FALSE });
+        gitOk(git, 'commit', '-m', '基线');
+
+        const { status, stderr } = runChecker(dir, '--base', 'no-such-ref');
+
+        assert.equal(status, 1);
+        assert.match(stderr, /no-such-ref/);
+    });
+});
+
+test('--all 审计工作区里的全部用户脚本', () => {
+    withRepo(({ dir, git }) => {
+        stageFiles(dir, git, { 'main.user.js': CONFIG_FALSE });
+        gitOk(git, 'commit', '-m', '基线');
+
+        // 历史里留着 true、当前也没改回来：没有基线可比时就是这种局面
+        fs.writeFileSync(path.join(dir, 'main.user.js'), CONFIG_TRUE);
+
+        const result = runChecker(dir, '--all');
+
+        assertBlocked(result, { file: 'main.user.js' });
+        assert.match(result.stderr, /检查未通过/, '审计模式没有「提交」可拦，别沿用钩子的措辞');
+        assert.doesNotMatch(result.stderr, /提交被拦下/);
+    });
+});
+
+test('--all 不需要 Git 仓库，直接看工作区文件', () => {
+    withTempDir('github-chinese-audit-', dir => {
+        fs.writeFileSync(path.join(dir, 'main.user.js'), CONFIG_FALSE);
+        fs.writeFileSync(path.join(dir, 'other.user.js'), 'const X = 1;\n');
+        assertAllowed(runChecker(dir, '--all'), '全为 false 时放行');
+
+        fs.writeFileSync(path.join(dir, 'main.user.js'), CONFIG_TRUE);
+        assertBlocked(runChecker(dir, '--all'), { file: 'main.user.js', reason: '没有 Git 仓库也该能发现改开的开关' });
+    });
+});
+
