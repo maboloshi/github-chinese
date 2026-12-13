@@ -2,16 +2,19 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const { loadConfig } = require('./helpers/load-config.cjs');
-const { loadCliGlossary, lookupStatic } = require('./helpers/cli.cjs');
+const { assertChineseTranslation, loadCliGlossary } = require('./helpers/cli.cjs');
+
+// 三个词库都需要覆盖相同的 CLI 页面行为，语言用于取对应词典。
+const localeFiles = [
+    ['locals.js', 'zh-CN'],
+    ['locals_zh-TW.js', 'zh-TW'],
+    ['locals(greasyfork).js', 'zh-CN'],
+];
 
 // cli.github.com 首屏那块黑色终端是纯前端动画：脚本会逐字敲出命令、
 // 回显 gh 的交互式提问（? Title / ? Release notes 等）。这些属于动态命令输出，
 // 翻译会破坏命令语义，必须整块跳过。
-for (const fileName of [
-    'locals.js',
-    'locals_zh-TW.js',
-    'locals(greasyfork).js',
-]) {
+for (const [fileName] of localeFiles) {
     test(`${fileName} keeps the CLI terminal animation out of translation`, () => {
         const config = loadConfig(fileName);
 
@@ -36,11 +39,7 @@ test('CLI 忽略规则按页面类型注入，不影响其他页面', () => {
     assert.equal(config.ignoreMutationSelectorPage.repository?.includes('.cli-window'), false);
 });
 
-for (const [fileName, lang] of [
-    ['locals.js', 'zh-CN'],
-    ['locals_zh-TW.js', 'zh-TW'],
-    ['locals(greasyfork).js', 'zh-CN'],
-]) {
+for (const [fileName, lang] of localeFiles) {
     const { dict } = loadCliGlossary(fileName, lang);
 
     test(`${fileName} translates the CLI command captions`, () => {
@@ -58,9 +57,21 @@ for (const [fileName, lang] of [
             'View repository READMEs',
             'Create a shortcut for a gh command',
         ].map(sentence => `${sentence}.`)) {
-            const translated = lookupStatic(dict, caption);
-            assert.equal(typeof translated, 'string', `${fileName} 缺少说明文字译文：${caption}`);
-            assert.match(translated, /[\u4e00-\u9fa5]/, `${caption} 的译文应为中文`);
+            assertChineseTranslation(dict, caption, `${fileName} 缺少说明文字译文`);
+        }
+    });
+
+    test(`${fileName} translates the footer social titles`, () => {
+        // 页脚社交媒体图标链接没有可见文本，标题挂在 title 属性上，
+        // 由 handleElementNode 的 A 标签分支经 transElementAttr 翻译。
+        for (const title of [
+            'GitHub on Twitter',
+            'GitHub on Facebook',
+            'GitHub on YouTube',
+            'GitHub on Linkedin',
+            "GitHub's organization",
+        ]) {
+            assertChineseTranslation(dict, title, `${fileName} 缺少社交媒体标题译文`);
         }
     });
 }
