@@ -135,3 +135,55 @@ npm run preview -- --no-launch   # 只起服务，自行启动 VS Code
 ## 调试
 
 [打开扩展开发宿主窗口](https://code.visualstudio.com/api/get-started/your-first-extension#debugging-the-extension)。
+
+下文用到的开发脚本依赖仓库根目录的开发依赖，先执行一次 `npm i`。
+
+### 联调本地脚本
+
+扩展默认从[南大镜像](https://mirror.nju.edu.cn/github-chinese/)拉取词库与主脚本，改了本地脚本看不到效果。联调时把 [`src/extension.ts`](./src/extension.ts) 顶部的两个地址指向本地静态服务：
+
+```ts
+const LOCALS_URL = 'http://127.0.0.1:18765/locals.js';
+const MAIN_URL = 'http://127.0.0.1:18765/main.user.js';
+```
+
+在仓库根目录用 Node 起一个静态服务：
+
+```shell
+node script/serve-static.cjs
+```
+
+默认监听 <http://127.0.0.1:18765/>，可用第一个参数改端口。再在集成浏览器中打开 GitHub 页面。脚本源码在扩展激活时缓存，更改后需刷新注入：
+
+```vscode
+GitHub 中文化: 刷新集成浏览器注入
+```
+
+在集成浏览器中查看已打开的 GitHub 网页（如果未更新翻译就刷新）或打开新的 GitHub 网页，以查看更改后的脚本的翻译效果。
+
+### 预览 Web Archive 存档页的译文
+
+存档页的文案停留在 2020/2023 代，与现行词库并不同代，译文覆盖不完整，所以 `PREVIEW_ARCHIVE` 默认关闭、不面向最终用户。需要查看存档页译文时：
+
+1. 在仓库根目录打开开关：
+
+   ```shell
+   node script/toggle-preview-archive.cjs on
+   ```
+
+   它只替换四个脚本里 `PREVIEW_ARCHIVE` 的布尔值，注释与格式原样保留。`status` 查看当前值，提交前用 `off` 改回。
+
+   脚本|位置
+   ----|----
+   [`main.user.js`](../main.user.js)<br>[`main_zh-TW.user.js`](../main_zh-TW.user.js)<br>[`main(nju.edu).user.js`](../main(nju.edu).user.js)|`CONFIG` 中的 `PREVIEW_ARCHIVE`
+   [`main(greasyfork).user.js`](../main(greasyfork).user.js)|脚本级常量 `PREVIEW_ARCHIVE`（该变体没有 `CONFIG`）
+
+2. 按上一节指向本地服务，打开存档页，例如 <https://web.archive.org/web/20200212183958/https://cli.github.com/>
+3. 打开[集成浏览器控制台](https://code.visualstudio.com/docs/debugtest/integrated-browser?referrer=vsc-search#_developer-tools)：
+   - 若出现 `【Debug】…触发, 页面类型为 cli` 则说明已生效
+   - 若显示 `undefined` 则说明 `PREVIEW_ARCHIVE` 未启用
+
+扩展用 CDP `Page.addScriptToEvaluateOnNewDocument` 在文档创建前注入，脚本读到的是 `/web/<时间戳>/<原始地址>` 形式的播放地址，这正是这个开关存在的场景。
+
+> [!NOTE]
+> 开关只用于开发预览。提交前执行 `node script/toggle-preview-archive.cjs off` 改回；忘了改也会被提交前的钩子与测试拦下。
