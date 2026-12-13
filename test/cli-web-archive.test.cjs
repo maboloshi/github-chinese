@@ -71,27 +71,6 @@ function loadResolveSite(fileName) {
 }
 
 /**
- * 取出存档预览开关的发货默认值：主脚本在 CONFIG.PREVIEW_ARCHIVE，greasyfork
- * 变体是脚本级常量。
- *
- * @param {string} fileName 仓库根目录下的脚本文件名
- * @returns {boolean} 默认是否接管存档页
- */
-function loadPreviewDefault(fileName) {
-    const source = loadSource(fileName);
-
-    if (source.includes('const siteMapping = {')) {
-        const match = source.match(/const PREVIEW_ARCHIVE = (true|false)/);
-
-        assert.notEqual(match, null, '脚本应提供 PREVIEW_ARCHIVE 开关');
-
-        return match[1] === 'true';
-    }
-
-    return vm.runInNewContext(`(${objectLiteralAt(source, 'const CONFIG = {')})`).PREVIEW_ARCHIVE;
-}
-
-/**
  * 逐条比对「地址 → 站点类型」表。
  *
  * @param {(href: string, siteMap: Record<string, string>, previewArchive: boolean) => string} resolveSite 脚本里的站点解析函数
@@ -235,8 +214,17 @@ for (const [fileName, localeFile] of [
 
     archiveTest(`${fileName} 存档预览开关默认关闭`, () => {
         // 存档页的译文覆盖还不完整，默认不接管；开发者把它改成 true 才能看到
-        // 存档页的翻译效果。
-        assert.equal(loadPreviewDefault(fileName), false, 'PREVIEW_ARCHIVE 应默认关闭，不面向最终用户');
+        // 存档页的翻译效果。主脚本在 CONFIG.PREVIEW_ARCHIVE，greasyfork 变体是脚本级常量。
+        const source = loadSource(fileName);
+        let previewArchive;
+        if (source.includes('const siteMapping = {')) {
+            const match = source.match(/const PREVIEW_ARCHIVE = (true|false)/);
+            assert.notEqual(match, null, '脚本应提供 PREVIEW_ARCHIVE 开关');
+            previewArchive = match[1] === 'true';
+        } else {
+            previewArchive = vm.runInNewContext(`(${objectLiteralAt(source, 'const CONFIG = {')})`).PREVIEW_ARCHIVE;
+        }
+        assert.equal(previewArchive, false, 'PREVIEW_ARCHIVE 应默认关闭，不面向最终用户');
 
         const [record] = archiveFixture.cli;
         const href = playbackUrl(record);
