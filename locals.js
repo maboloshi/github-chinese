@@ -8713,6 +8713,10 @@ defineI18nPage(I18N["zh-CN"], "repository-public", () => ({ // 仓库 - 公共�
             "Insights": "洞察",
             "Settings": "设置",
 
+            // 标签栏下方小字
+                "Only collaborators can create issues": "仅协作者可以创建议题",
+                "Only collaborators can create PRs": "仅协作者可以创建拉取请求",
+
             "Additional navigation options": "更多导航选项", // 小屏
             "View all files": "查看所有文件", //Android UA 下出现
 
@@ -10406,6 +10410,8 @@ defineI18nPage(I18N["zh-CN"], "repository/pull_issue_public", () => ({ // 仓库
                     "and limited to collaborators.": "，并限制与协作者对话。",
                 "You can't perform this action at this time.": "您此时不能操作。",
 
+                "An owner of this repository has limited the ability to comment to users that are collaborators on this repository.": "仓库所有者限制评论。",
+
             // 底部赞助
                 "Show your support for": "通过赞助来表达您对",
                 "by sponsoring them.": "的支持。",
@@ -10460,6 +10466,7 @@ defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题�
             "Issues are used to track todos, bugs, feature requests, and more. As issues are created, they’ll appear here in a searchable and filterable list. To get started, you should": "议题用于跟踪待办事项、错误、功能请求等。创建议题后，它们将出现在可搜索和可筛选的列表中。要开始，您应该",
             "create an issue": "创建议题",
                 "Open issue creation in fullscreen": "全屏", // 有议题模板时
+                "Issue creation is restricted in this repository": "此仓库议题创建受限", // 所有者设置
 
             "Label issues and pull requests for new contributors": "标记新贡献者的议题和拉取请求",
             "Now, GitHub will help potential first-time contributors": "现在，GitHub 将帮助潜在的首次贡献者",
