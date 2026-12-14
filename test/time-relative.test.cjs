@@ -84,6 +84,7 @@ function loadStableTimeTranslation() {
     const functions = [
         'initLangEnv',
         'transTimeElement',
+        'transTimeText',
         'traverseNode',
         'init',
     ].map(name => extractFunction(source, name)).join('\n\n');
@@ -187,12 +188,12 @@ test('does not install an observer that races GitHub relative-time updates', () 
     assert.equal(relativeTime.shadowRoot.textContent, '2m ago');
 });
 
-test('continues to remove only the leading on from absolute time text', () => {
+test('converts English absolute time text into Chinese order without the leading on', () => {
     const stable = loadStableTimeTranslation();
     const relativeTime = createRelativeTime('on Sep 5, 2026');
 
     stable.traverseNode(relativeTime);
 
-    assert.equal(relativeTime.shadowRoot.textContent, ' Sep 5, 2026');
+    assert.equal(relativeTime.shadowRoot.textContent, '2026年9月5日');
     assert.equal(stable.getTimeRuleReads(), 0);
 });

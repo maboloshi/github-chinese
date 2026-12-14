@@ -921,11 +921,50 @@
         // 獲取時間文本
         const text = element.textContent;
         if (!text) return;
-        // 移除時間文本中的"on"
-        const result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        // 英文日期 / 相對時間換成中文語序，並去掉英文介詞 on（#805、#868）
+        const result = transTimeText(text);
         if (result !== text) {
             element.textContent = result; // 應用翻譯
         }
+    }
+
+    /**
+     * 把英文時間文本換成中文語序
+     * - 絕對日期：`Jan 5, 2026` / `5 Jan 2026` -> `2026年1月5日`
+     * - 相對時間：`2 days ago` / `3 hours ago` -> `2天前` / `3小時前`
+     * 只認完整的日期 / 相對時間文本，其他內容（版本號、用戶名、commit 哈希等）原樣返回。
+     * @param {string} text - 時間元素的文本
+     * @returns {string} 轉換後的文本
+     */
+    function transTimeText(text) {
+        // 英文日期裡的 on 只是介詞，中文語序不需要：開頭的 on 換成空格，句子中間的 on 直接刪掉
+        const stripped = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        const trimmed = stripped.trim();
+
+        // 月份（縮寫或全稱）到數字
+        const months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+        const monthPattern = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+
+        // `Jan 5, 2026`
+        let date = trimmed.match(new RegExp(`^${monthPattern}\\s+(\\d{1,2}),\\s*(\\d{4})$`, 'i'));
+        if (date) {
+            return `${date[3]}年${months[date[1].toLowerCase()]}月${Number(date[2])}日`;
+        }
+
+        // `5 Jan 2026` / `5 Jan, 2026`
+        date = trimmed.match(new RegExp(`^(\\d{1,2})\\s+${monthPattern},?\\s+(\\d{4})$`, 'i'));
+        if (date) {
+            return `${date[3]}年${months[date[2].toLowerCase()]}月${Number(date[1])}日`;
+        }
+
+        // `2 days ago` / `3 hours ago`
+        const units = { second: '秒', minute: '分鐘', hour: '小時', day: '天', week: '週', month: '個月', year: '年' };
+        const relative = trimmed.match(/^(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago$/i);
+        if (relative) {
+            return `${Number(relative[1])}${units[relative[2].toLowerCase()]}前`;
+        }
+
+        return stripped;
     }
 
     /**
