@@ -1,12 +1,15 @@
 name: 功能请求（简体中文）
 description: 提出新功能或改进建议
-labels: enhancement
+labels: ["enhancement"]
 
 body:
   - type: markdown
     attributes:
       value: |
         ### 欢迎！
+  - type: markdown
+    attributes:
+      value: |
         感谢您提出功能建议，请尽量说明希望解决的问题和预期结果。
   - type: textarea
     id: problem

@@ -2,7 +2,7 @@
   "name": "github-chinese",
   "displayName": "GitHub 中文化",
   "description": "通过 VS Code browser API 向集成浏览器注入 GitHub 中文化脚本",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "maboloshi",
   "publisher": "maboloshi",
   "license": "GPL-3.0",
@@ -35,6 +35,9 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "lint": "tsc --noEmit",
+    "pretest": "npm run compile",
+    "test": "node --test \"test/*.test.cjs\"",
+    "preview": "node ./test/local-preview.cjs",
     "package": "vsce package"
   },
   "devDependencies": {
@@ -43,6 +46,21 @@
     "typescript": "^7.0.2"
   },
   "contributes": {
+    "configuration": {
+      "title": "GitHub 中文化",
+      "properties": {
+        "github-chinese.localsUrl": {
+          "type": "string",
+          "default": "https://mirror.nju.edu.cn/github-chinese/locals.js",
+          "markdownDescription": "词库地址。留空则使用默认镜像；本地联调可用环境变量 `GITHUB_CHINESE_LOCALS_URL` 覆盖（优先级高于此设置）。"
+        },
+        "github-chinese.mainUrl": {
+          "type": "string",
+          "default": "https://mirror.nju.edu.cn/github-chinese/main.user.js",
+          "markdownDescription": "主脚本地址。留空则使用默认镜像；本地联调可用环境变量 `GITHUB_CHINESE_MAIN_URL` 覆盖（优先级高于此设置）。"
+        }
+      }
+    },
     "commands": [
       {
         "command": "github-chinese.refresh",
