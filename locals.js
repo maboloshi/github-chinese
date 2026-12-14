@@ -9201,6 +9201,14 @@ defineI18nPage(I18N["zh-CN"], "page-new-repo", () => ({// 仓库 - 新建/导入
 
                     "Search licenses": "选择许可证",
                     "No license": "无",
+
+                "Choose hash algorithm": "选择哈希算法",
+                    "Choose how Git identifies objects in this repository. This cannot be changed after creation.": "选择 Git 在此仓库中识别对象的方式，无法在创建后修改。",
+                    // SHA-1
+                        "The default, supported by all Git versions and tools.": "默认，所有 Git 版本和工具均支持。",
+                    // SHA-256
+                        "More secure, but requires Git 2.30 or later and compatible tools.": "更安全，但要求 Git 2.30 及以上和兼容工具。",
+
                 "Connect GitHub Apps": "连接 GitHub 应用",
                     "Connect this repository to apps": "将此仓库连接到",
                     "is subscribed to": "订阅的应用",
