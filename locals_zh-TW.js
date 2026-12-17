@@ -120,6 +120,9 @@ I18N.conf = {
         'spark':[
             '.cm-line',
         ],
+        'cli': [
+            '.cli-window', // 終端動畫：動態指令回顯與互動式提示（如 gh release create 的問答）
+        ],
         '*': [
             '.highlight',
             '.notranslate',
@@ -265,6 +268,9 @@ I18N.conf = {
             '.Table',
             '.monaco-editor',
         ],
+        'cli': [
+            '.cli-window', // 終端動畫：動態指令回顯與互動式提示（如 gh release create 的問答）
+        ],
         '*': [
             '.comment-body', '.js-preview-body',
             '.markdown-title',
@@ -281,6 +287,13 @@ I18N.conf = {
             'span[class^="suggestionName__"]', // 頂部搜尋欄 建議
             'a[data-hovercard-type="user"]', // 用戶名連結是標識符，不翻譯（#759）
             'a.user-mention', // @用戶名同理（#759）
+        ],
+    },
+
+    // 特定頁面，需要翻譯 aria-label 的選擇器
+    ariaLabelSelectorPage: {
+        cli: [
+            'a.announcement-banner[aria-label]', // 2026 過渡版 CLI 首頁頂部 Copilot CLI 橫幅
         ],
     },
 
@@ -31681,4 +31694,122 @@ defineI18nPage(I18N["zh-TW"], "repository/agents", () => ({
         ['p.Blankslate-Description', '將測試、依賴項升級、遷移和維護等工作交給AI 代理處理，節省您的時間。您可以通過 Copilot Chat、命令行、IDE 創建合併請求，或直接將議題分配給 Copilot 來開始使用。'],
         ['.BannerDescription', '僅在付費計劃中可用。試用 Copilot Pro，可免費 30 天。'],
     ],
+}));
+
+defineI18nPage(I18N["zh-TW"], "cli", () => ({ // GitHub CLI 頁面
+    "static": {
+        "PGP signing key rotation for GitHub CLI Linux packages is effective": "GitHub CLI Linux 軟件包的 PGP 簽名金鑰輪換將於",
+        "Find workarounds and fixes for installation and update problems": "生效。查找安裝和更新問題的解決方法及修復方案",
+        "Skip to content": "跳轉到內容",
+        "Copilot CLI": "Copilot CLI",
+        "Manual": "手冊",
+        "Release notes": "發行說明",
+        "Take GitHub to the command line": "將 GitHub 帶到命令列",
+        "GitHub CLI brings GitHub to your terminal Free and open source": "GitHub CLI 將 GitHub 帶到您的終端機 免費且開源",
+        "Install with WinGet": "使用 WinGet 安裝",
+        // 選定安裝方式後，安裝列標題會替換成該選項的 data-label
+        "Install with Homebrew": "使用 Homebrew 安裝",
+        "Install on Debian/Ubuntu": "在 Debian/Ubuntu 上安裝",
+        "Install on Fedora/RHEL": "在 Fedora/RHEL 上安裝",
+        "Install on openSUSE/SUSE": "在 openSUSE/SUSE 上安裝",
+        "Download for macOS": "下載 macOS 版",
+        "Download for Windows": "下載 Windows 版",
+        "Download .deb": "下載 .deb",
+        "Download .rpm": "下載 .rpm",
+        "Download .tar.gz": "下載 .tar.gz",
+        "Copy install command to clipboard": "複製安裝指令到剪貼簿",
+        "Copy": "複製",
+        "Create a shortcut for a gh command": "為 gh 指令建立捷徑",
+        // 指令動畫與輸出動畫之間的說明文字
+        "Run GitHub Copilot CLI": "執行 GitHub Copilot CLI",
+        "View and filter a repository's open issues": "檢視並篩選儲存庫的未關閉議題",
+        "Check on the status of your pull requests": "檢查合併請求的狀態",
+        "Check out pull requests locally": "在本機查看合併請求",
+        "Create a new pull request": "建立新合併請求",
+        "View your pull requests' checks": "檢視合併請求的檢查",
+        "Create a new release": "建立新發行版本",
+        "View repository READMEs": "檢視儲存庫的讀我檔案",
+        // 2020 年存檔頁（GitHub CLI Beta）的文案，與現版用詞不同，單列一組；
+        // 存檔頁用彎引號，詞條沿用直引號，由 normalizeCliLookupText 統一
+        "Beta": "測試版",
+        "Run": "執行",
+        "Download for Mac": "下載 Mac 版",
+        "Download for Linux": "下載 Linux 版",
+        "Other": "其他",
+        "Check out our docs for more info and view all GitHub CLI commands": "查看我們的文件了解更多資訊，並瀏覽所有 GitHub CLI 指令",
+        "Read the manual": "閱讀手冊",
+        "Create a pull request": "建立合併請求",
+        "Easy creation": "輕鬆建立",
+        "Create pull requests and issues without leaving the command line": "無需離開命令列即可建立合併請求和議題",
+        "Quick status checks": "快速狀態檢查",
+        "See the status of open issues and pull requests and see what's waiting for review": "檢視未關閉議題和合併請求的狀態 並了解有哪些等待審查",
+        "Seamless navigation": "無縫導覽",
+        "Filter issues and pull requests and open them in your browser": "篩選議題和合併請求 並在瀏覽器中開啟它們",
+        "GitHub CLI is ready for your terminal It's free and open source—getting better with every fork": "GitHub CLI 已為您的終端機準備就緒 它免費且開源——隨著每次復刻而變得更好",
+        "Contribute and learn more": "貢獻並了解更多",
+        "Help us make GitHub CLI fit the way you work by sharing feedback And find more information about how to use it in our manual and release notes": "分享意見，幫助我們讓 GitHub CLI 更貼近您的工作方式 您還可以在我們的手冊和發行說明中了解如何使用它",
+        "Share your feedback in our repository": "在我們的儲存庫中分享意見",
+        "Check out the release notes": "查看發行說明",
+        "Professional Services": "專業服務",
+        "Learning Lab": "學習實驗室",
+        // 2023 代存檔頁（2020-09 改版後）文案；頁面的 Enterprise ready 不帶連字號，
+        // 與詞庫裡的 Enterprise-ready 是兩條不同詞條
+        "GitHub CLI is out of beta!": "GitHub CLI 已結束測試！",
+        "Install for Linux": "安裝 Linux 版",
+        "Enterprise ready": "適用於企業",
+        // 2026 過渡版存檔頁（2026-05～2026-09）頂部橫幅
+        "Are you looking for a terminal agent? Check out GitHub Copilot CLI": "正在尋找終端機 AI 代理？查看 GitHub Copilot CLI",
+        // 頁尾社交媒體圖示連結（標題在 title 屬性上）
+        "GitHub on Twitter": "GitHub 的 Twitter",
+        "GitHub on Facebook": "GitHub 的 Facebook",
+        "GitHub on YouTube": "GitHub 的 YouTube",
+        // 繁體地區無官方中文名，沿用 LinkedIn 與官方保持一致
+        "GitHub on Linkedin": "GitHub 的 LinkedIn",
+        "GitHub's organization": "GitHub 的 GitHub 組織",
+        "View all GitHub CLI commands": "檢視所有 GitHub CLI 指令",
+        "Goodbye context switching Hello terminal": "告別內容切換 擁抱終端機",
+        "Your entire GitHub workflow": "完整的 GitHub 工作流程",
+        "Work with issues pull requests checks releases and more": "處理議題 合併請求 檢查 發行版本等",
+        "Script and customize": "編寫指令碼並自訂",
+        "Call the GitHub API to script almost any action and set a custom alias for any command": "呼叫 GitHub API 為幾乎任何操作編寫指令碼 並為任意指令設定自訂別名",
+        "Learn about aliases and API": "了解別名和 API",
+        "Enterprise-ready": "適用於企業",
+        "Connect to GitHub Enterprise Server in addition to GitHub.com": "除 GitHub.com 外 還可連線到 GitHub Enterprise Server",
+        "Get set up with Enterprise": "設定 Enterprise",
+        "We <3 community": "我們熱愛社群",
+        "GitHub CLI is open source and ready for your contributions": "GitHub CLI 是開源專案 期待您的貢獻",
+        "Contribute to CLI": "為 CLI 做貢獻",
+        "Try GitHub on the command line": "在命令列中試用 GitHub",
+        "View installation instructions": "檢視安裝說明",
+        "Product": "產品",
+        "Features": "功能",
+        "Company": "公司",
+        "Support": "支援",
+        "Help": "說明",
+        "Community Forum": "社群論壇",
+        "Expert Services": "專家服務",
+        "Developer API": "開發者 API",
+        "Careers": "職缺",
+        "Press": "新聞",
+        "Shop": "商店",
+        "Telemetry": "遙測",
+    },
+    "regexp": [
+        [/PGP signing key rotation for GitHub CLI Linux packages is effective (.+?)(?:\.|\s+)Find workarounds and fixes for installation and update problems/, "GitHub CLI Linux 軟件包的 PGP 簽名金鑰輪換將於$1生效 查找安裝和更新問題的解決方法及修復方案"],
+        // 安裝方式下拉選項（a.install-option）：<系統> — <詳情> → <系統>——<詳情>，
+        // 統一破折號、括號與並列逗號，只翻譯詳情裡的動作詞（Download）與 binary
+        [
+            /^(Linux|macOS|Windows) — (.+)$/,
+            (match, os, detail) => `${os}——${detail
+                .replace(/^Download /, '下載 ')
+                .replace(/ binary$/, '二進位檔')
+                .replace(/ ?\(([^)]+)\)/g, (all, group) => `（${group.replace(/,\s*/g, '、')}）`)}`,
+        ],
+    ],
+    "title": {
+        "static": {
+            "GitHub CLI | Take GitHub to the command line": "GitHub CLI | 將 GitHub 帶到命令列",
+            "GitHub CLI Beta | Take GitHub to the command line": "GitHub CLI Beta | 將 GitHub 帶到命令列",
+        },
+    },
 }));

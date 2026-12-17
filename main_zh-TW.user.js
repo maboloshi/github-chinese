@@ -12,6 +12,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
+// @match        https://cli.github.com/*
 // @require      https://raw.githubusercontent.com/maboloshi/github-chinese/gh-pages/locals_zh-TW.js?v1.9.4.6-2026-12-13
 // @run-at       document-start
 // @grant        GM_addStyle
@@ -32,13 +33,15 @@
     const CONFIG = {
         LANG: 'zh-TW', // 默認語言
         DEV: false, // 默認不開啟開發者模式
+        PREVIEW_ARCHIVE: false, // 默認不接管 Web Archive 存檔頁（譯文覆蓋不完整，僅供開發調試）
         PAGE_MAP: { // 站點域名 -> 類型映射
             'gist.github.com': 'gist',
             'www.githubstatus.com': 'status',
             'skills.github.com': 'skills',
-            'education.github.com': 'education'
+            'education.github.com': 'education',
+            'cli.github.com': 'cli'
         },
-        SPECIAL_SITES: ['gist', 'status', 'skills', 'education'], // 特殊站點類型
+        SPECIAL_SITES: ['gist', 'status', 'skills', 'education', 'cli'], // 特殊站點類型
         DESC_SELECTORS: { // 簡介元素的CSS選擇器
             repository: [
                 // 登錄態是獨立的 React 組件，類名形如 SidebarAbout-module_xxxx_description，
@@ -221,6 +224,7 @@
             State.currentURL = window.location.href;
             updatePageConfig('首次載入');
             if (State.pageConfig) {
+                transTitle(); // 非 Turbo 站點（如 cli.github.com）不會觸發 turbo:load
                 safe(traverseNode, '首次遍歷')(document.body);
                 safe(mountDescButton, '描述按鈕')(true);
             }
@@ -440,6 +444,10 @@
                 ...(I18N.conf.ignoreSelectorPage['*'] || []),
                 ...(I18N.conf.ignoreSelectorPage[pageType] || [])
             ].join(', '),
+            ariaLabelSelectors: [ // 按頁面類型翻譯 aria-label 的選擇器
+                ...(I18N.conf.ariaLabelSelectorPage?.['*'] || []),
+                ...(I18N.conf.ariaLabelSelectorPage?.[pageType] || [])
+            ],
             characterData: (I18N.conf.characterDataPage || []).includes(pageType), // 是否監視文本節點變化
             transSelectors: [ // 翻譯選擇器規則
                 ...(I18N[CONFIG.LANG].public.selector || []),
@@ -494,6 +502,23 @@
     }
 
     /**
+     * 解析頁面的站點類型，Web Archive 的播放位址按其記錄的原始位址解析
+     * @param {string} href 頁面位址
+     * @param {Object<string, string>} siteMap 站點域名 → 站點類型
+     * @param {boolean} previewArchive 是否接管存檔頁（開發預覽開關，見 CONFIG.PREVIEW_ARCHIVE）
+     * @returns {string} 站點類型，未收錄的域名歸為 github
+     */
+    function resolveSite(href, siteMap, previewArchive) {
+        // 播放位址形如 /web/<時間戳>[修飾符]/<原始位址>，時間戳可為 4～14 位；
+        // 存檔頁的文案與現詞庫不同代，開關關閉時仍按存檔站本身判定
+        const snapshot = previewArchive
+            && href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
+        const { hostname } = new URL(snapshot ? snapshot[1] : href);
+
+        return siteMap[hostname] || 'github';
+    }
+
+    /**
      * 檢測當前頁面類型
      * @returns {string|boolean} 頁面類型或false（如果未識別）
      */
@@ -503,7 +528,7 @@
         const { hostname, pathname } = url;
 
         // 基礎配置
-        const site = PAGE_MAP[hostname] || 'github'; // 通過站點映射獲取基礎類型
+        const site = resolveSite(window.location.href, PAGE_MAP, CONFIG.PREVIEW_ARCHIVE); // 通過站點映射獲取基礎類型（存檔頁按原始位址解析）
         const isLogin = document.body.classList.contains("logged-in");
         const metaLocation = (document.head.querySelector('meta[name="analytics-location"]')?.content || '').trim();
         const metaUsable = /\/<(?:user-name|org-login)>/.test(metaLocation);
@@ -826,6 +851,16 @@
     }
 
     /**
+     * 判斷元素是否需要翻譯 aria-label：tooltipped 元素，或命中當前頁面配置的選擇器。
+     * @param {Element} node - 元素節點
+     * @returns {boolean} 是否需要翻譯
+     */
+    function shouldTranslateAriaLabel(node) {
+        return /tooltipped/.test(node.className)
+            || (State.pageConfig?.ariaLabelSelectors || []).some(selector => node.matches?.(selector));
+    }
+
+    /**
      * 處理元素節點
      * @param {Element} node - 元素節點
      */
@@ -883,8 +918,8 @@
             transElementAttrs(node.dataset, 'visibleText'); // 可見文本
         }
 
-        // 帶有 tooltipped 樣式的元素
-        if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
+        // tooltipped 元素與詞庫按頁面配置的選擇器
+        if (shouldTranslateAriaLabel(node)) {
             transElementAttrs(node, 'ariaLabel');
         }
     }
@@ -909,8 +944,82 @@
 
         // 應用翻譯結果
         if (result) {
-            document.title = result;
+            document.title = applyCliPunctuation(text, result);
         }
+    }
+
+    /**
+     * 把原文標點回填到 CLI 譯文：譯文以空格分詞，標點落在詞元邊界上。
+     * 標點數與詞元數一致時按順序一一對應，否則按原文字元位置前推對齊，
+     * 避免命中指令、URL、類名和版本號裡的符號。
+     */
+    function applyCliPunctuation(source, text) {
+        if (State.pageConfig?.currentPageType !== 'cli') return text;
+        const punctuation = { '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' };
+        const markOf = match => (match[0] === ',' && (index => {
+            const breaks = [...source.slice(0, index).matchAll(/[.!?]\s+/g)];
+            const last = breaks[breaks.length - 1];
+            const rest = source.slice(last ? last.index + last[0].length : 0);
+            const stop = rest.search(/[.!?]/);
+            const segments = (stop === -1 ? rest : rest.slice(0, stop)).split(',');
+            const tail = segments[segments.length - 1].trim();
+
+            return segments.length > 1 && /\band\b/.test(tail) && !/^and\b/.test(tail);
+        })(match.index) ? '、' : punctuation[match[0]]);
+        const marks = [...source.matchAll(/[.!?,:;→]/g)]
+            // 括号内的标点（如 "Linux — apt (Debian, Ubuntu)" 的逗号）属于并列项，不是句读
+            .filter(match => !(index => {
+                let depth = 0;
+                for (let i = 0; i < index; i++) {
+                    const ch = source[i];
+                    if (ch === '(' || ch === '（') depth++;
+                    else if (ch === ')' || ch === '）') depth--;
+                }
+                return depth > 0;
+            })(match.index))
+            .filter(match => match[0] !== ',' || !/^\s*\d/.test(source.slice(match.index + 1)))
+            .filter(match => match[0] === '→' || !source[match.index + 1] || /\s/.test(source[match.index + 1]));
+        // 句首標點屬於上一段文字（如 ". Find ..."），只補空格保持分段，不前置到譯文
+        const prefix = marks.some(match => match.index === 0) && /\s/.test(source[1] || '') ? ' ' : '';
+        const body = marks.filter(match => match.index > 0)
+            // 譯文已自帶同一標點時不再重複回填
+            .filter(match => match[0] === '→' || !text.includes(markOf(match)));
+        if (!body.length) return prefix + text.trimStart();
+
+        const tokens = text.trim().split(/\s+/);
+        if (body.length === tokens.length) {
+            return prefix + tokens.map((token, index) => token + markOf(body[index])).join('');
+        }
+
+        const insertions = new Map();
+        for (const mark of body) {
+            let at = Math.round(text.length * mark.index / Math.max(source.length, 1));
+            while (at > 0 && at < text.length && !/\s/.test(text[at])) at++;
+            const isArrow = mark[0] === '→';
+            const insert = isArrow
+                ? `${/\s/.test(source[mark.index - 1]) ? ' ' : ''}→`
+                : markOf(mark);
+            if (!isArrow && text[at - 1] === insert) continue; // 已有同標點時不重複
+            insertions.set(at, insert); // 同一落點後出現的標點優先（末尾的逗號讓位於句號）
+        }
+
+        let result = '';
+        let cursor = 0;
+        for (const [at, insert] of [...insertions].sort((a, b) => a[0] - b[0])) {
+            result += text.slice(cursor, at).trim() + insert;
+            cursor = at;
+        }
+        return prefix + result + text.slice(cursor).trimStart();
+    }
+
+    function normalizeCliLookupText(text) {
+        // 彎引號（行銷文案與存檔頁常用）與直引號視為同一字元，避免僅因排版差異漏譯
+        return text
+            .replace(/[‘’]/g, "'")
+            .replace(/[“”]/g, '"')
+            .replace(/[.!?,:;→]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     /**
@@ -987,7 +1096,7 @@
         // 獲取翻譯
         const result = fetchTransResult(cleanedText);
         if (result && result !== cleanedText) {
-            return text.replace(trimmedText, result);
+            return text.replace(trimmedText, applyCliPunctuation(cleanedText, result));
         }
 
         return false;
@@ -1077,8 +1186,12 @@
 
         let result = false;
 
-        // 靜態詞典查找
-        const staticResult = pageConfig.staticDict[text];
+        // 靜態詞典查找；CLI 文案的空白處理與現網頁不同，未直接命中時再按歸一化文本比對
+        const staticResult = pageConfig.staticDict[text]
+            || (pageConfig.currentPageType === 'cli'
+                ? Object.entries(pageConfig.staticDict)
+                    .find(([key]) => normalizeCliLookupText(key) === normalizeCliLookupText(text))?.[1]
+                : undefined);
         if (typeof staticResult === 'string') {
             MissedTermsManager.cleanup(text, pageConfig.currentPath);
             result = staticResult;

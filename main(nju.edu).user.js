@@ -12,6 +12,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
+// @match        https://cli.github.com/*
 // @require      https://mirror.nju.edu.cn/github-chinese/locals.js?v=2026-12-13
 // @run-at       document-start
 // @grant        GM_addStyle
@@ -32,11 +33,13 @@
     const CONFIG = {
         LANG: 'zh-CN', // 默认语言
         DEV: false, // 默认不开启开发者模式
+        PREVIEW_ARCHIVE: false, // 默认不接管 Web Archive 存档页（译文覆盖不完整，仅供开发调试）
         PAGE_MAP: { // 站点域名 -> 类型映射
             'gist.github.com': 'gist',
             'www.githubstatus.com': 'status',
             'skills.github.com': 'skills',
-            'education.github.com': 'education'
+            'education.github.com': 'education',
+            'cli.github.com': 'cli'
         },
         DESC_SELECTORS: { // 简介元素的CSS选择器
             repository: [
@@ -493,6 +496,7 @@
             regexpPrefilters: regexpRules.map(([pattern]) => getRequiredLiteral(pattern)),
             ignoreMutationSelectors: pickSelectors('ignoreMutationSelectorPage').join(', '), // 忽略的突变选择器
             ignoreSelectors: pickSelectors('ignoreSelectorPage').join(', '), // 忽略的选择器
+            ariaLabelSelectors: pickSelectors('ariaLabelSelectorPage'), // 按页面类型翻译 aria-label 的选择器
             characterData: (conf.characterDataPage || []).includes(pageType), // 是否监视文本节点变化
             transSelectors: [ // 翻译选择器规则
                 ...(dict.public.selector || []),
@@ -576,6 +580,23 @@
     }
 
     /**
+     * 解析页面的站点类型，Web Archive 的播放地址按其记录的原始地址解析
+     * @param {string} href 页面地址
+     * @param {Object<string, string>} siteMap 站点域名 → 站点类型
+     * @param {boolean} previewArchive 是否接管存档页（开发预览开关，见 CONFIG.PREVIEW_ARCHIVE）
+     * @returns {string} 站点类型，未收录的域名归为 github
+     */
+    function resolveSite(href, siteMap, previewArchive) {
+        // 播放地址形如 /web/<时间戳>[修饰符]/<原始地址>，时间戳可为 4～14 位；
+        // 存档页的文案与现词库不同代，开关关闭时仍按存档站本身判定
+        const snapshot = previewArchive
+            && href.match(/^https?:\/\/web\.archive\.org\/web\/\d{4,14}(?:[a-z]{2}_)?\/(https?:\/\/.+)$/i);
+        const { hostname } = new URL(snapshot ? snapshot[1] : href);
+
+        return siteMap[hostname] || 'github';
+    }
+
+    /**
      * 检测当前页面类型
      * @returns {string|boolean} 页面类型或false（如果未识别）
      */
@@ -584,7 +605,7 @@
         const { hostname, pathname, search } = window.location;
 
         // 基础配置
-        const site = PAGE_MAP[hostname] || 'github'; // 通过站点映射获取基础类型
+        const site = resolveSite(window.location.href, PAGE_MAP, CONFIG.PREVIEW_ARCHIVE); // 通过站点映射获取基础类型（存档页按原始地址解析）
         const isLogin = document.body.classList.contains("logged-in");
         const metaLocation = (document.head.querySelector('meta[name="analytics-location"]')?.content || '').trim();
         const metaUsable = /\/<(?:user-name|org-login)>/.test(metaLocation);
@@ -903,6 +924,16 @@
     }
 
     /**
+     * 判断元素是否需要翻译 aria-label：tooltipped 元素，或命中当前页面配置的选择器。
+     * @param {Element} node - 元素节点
+     * @returns {boolean} 是否需要翻译
+     */
+    function shouldTranslateAriaLabel(node) {
+        return /tooltipped/.test(node.className)
+            || (State.pageConfig?.ariaLabelSelectors || []).some(selector => node.matches?.(selector));
+    }
+
+    /**
      * 处理元素节点
      * @param {Element} node - 元素节点
      */
@@ -959,8 +990,8 @@
                 break;
         }
 
-        // 带有 tooltipped 样式的元素
-        if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
+        // tooltipped 元素与词库按页面配置的选择器
+        if (shouldTranslateAriaLabel(node)) {
             transElementAttrs(node, 'ariaLabel');
         }
     }
@@ -988,8 +1019,82 @@
 
         // 应用翻译结果
         if (result) {
-            document.title = result;
+            document.title = applyCliPunctuation(text, result);
         }
+    }
+
+    /**
+     * 把原文标点回填到 CLI 译文：译文以空格分词，标点落在词元边界上。
+     * 标点数与词元数一致时按顺序一一对应，否则按原文字符位置前推对齐，
+     * 避免命中命令、URL、类名和版本号里的符号。
+     */
+    function applyCliPunctuation(source, text) {
+        if (State.pageConfig?.currentPageType !== 'cli') return text;
+        const punctuation = { '.': '。', '!': '！', '?': '？', ',': '，', ':': '：', ';': '；', '→': '→' };
+        const markOf = match => (match[0] === ',' && (index => {
+            const breaks = [...source.slice(0, index).matchAll(/[.!?]\s+/g)];
+            const last = breaks[breaks.length - 1];
+            const rest = source.slice(last ? last.index + last[0].length : 0);
+            const stop = rest.search(/[.!?]/);
+            const segments = (stop === -1 ? rest : rest.slice(0, stop)).split(',');
+            const tail = segments[segments.length - 1].trim();
+
+            return segments.length > 1 && /\band\b/.test(tail) && !/^and\b/.test(tail);
+        })(match.index) ? '、' : punctuation[match[0]]);
+        const marks = [...source.matchAll(/[.!?,:;→]/g)]
+            // 括号内的标点（如 "Linux — apt (Debian, Ubuntu)" 的逗号）属于并列项，不是句读
+            .filter(match => !(index => {
+                let depth = 0;
+                for (let i = 0; i < index; i++) {
+                    const ch = source[i];
+                    if (ch === '(' || ch === '（') depth++;
+                    else if (ch === ')' || ch === '）') depth--;
+                }
+                return depth > 0;
+            })(match.index))
+            .filter(match => match[0] !== ',' || !/^\s*\d/.test(source.slice(match.index + 1)))
+            .filter(match => match[0] === '→' || !source[match.index + 1] || /\s/.test(source[match.index + 1]));
+        // 句首标点属于上一段文本（如 ". Find ..."），只补空格保持分段，不前置到译文
+        const prefix = marks.some(match => match.index === 0) && /\s/.test(source[1] || '') ? ' ' : '';
+        const body = marks.filter(match => match.index > 0)
+            // 译文已自带同一标点时不再重复回填
+            .filter(match => match[0] === '→' || !text.includes(markOf(match)));
+        if (!body.length) return prefix + text.trimStart();
+
+        const tokens = text.trim().split(/\s+/);
+        if (body.length === tokens.length) {
+            return prefix + tokens.map((token, index) => token + markOf(body[index])).join('');
+        }
+
+        const insertions = new Map();
+        for (const mark of body) {
+            let at = Math.round(text.length * mark.index / Math.max(source.length, 1));
+            while (at > 0 && at < text.length && !/\s/.test(text[at])) at++;
+            const isArrow = mark[0] === '→';
+            const insert = isArrow
+                ? `${/\s/.test(source[mark.index - 1]) ? ' ' : ''}→`
+                : markOf(mark);
+            if (!isArrow && text[at - 1] === insert) continue; // 已有同标点时不重复
+            insertions.set(at, insert); // 同一落点后出现的标点优先（末尾的逗号让位于句号）
+        }
+
+        let result = '';
+        let cursor = 0;
+        for (const [at, insert] of [...insertions].sort((a, b) => a[0] - b[0])) {
+            result += text.slice(cursor, at).trim() + insert;
+            cursor = at;
+        }
+        return prefix + result + text.slice(cursor).trimStart();
+    }
+
+    function normalizeCliLookupText(text) {
+        // 弯引号（营销文案与存档页常用）与直引号视为同一字符，避免仅因排版差异漏译
+        return text
+            .replace(/[‘’]/g, "'")
+            .replace(/[“”]/g, '"')
+            .replace(/[.!?,:;→]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     /**
@@ -1066,7 +1171,7 @@
         // 获取翻译
         const result = fetchTransResult(cleanedText);
         if (result && result !== cleanedText) {
-            return text.replace(trimmedText, result);
+            return text.replace(trimmedText, applyCliPunctuation(cleanedText, result));
         }
 
         return false;
@@ -1156,8 +1261,12 @@
 
         let result = false;
 
-        // 静态词典查找
-        const staticResult = pageConfig.staticDict[text];
+        // 静态词典查找；CLI 文案的空白处理与现网页不同，未直接命中时再按归一化文本比对
+        const staticResult = pageConfig.staticDict[text]
+            || (pageConfig.currentPageType === 'cli'
+                ? Object.entries(pageConfig.staticDict)
+                    .find(([key]) => normalizeCliLookupText(key) === normalizeCliLookupText(text))?.[1]
+                : undefined);
         if (typeof staticResult === 'string') {
             result = staticResult;
         } else if (State.featureSet.enable_RegExp) {

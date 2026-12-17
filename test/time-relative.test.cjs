@@ -84,6 +84,7 @@ function loadStableTimeTranslation() {
     const functions = [
         'initLangEnv',
         'transTimeElement',
+        'shouldTranslateAriaLabel',
         'traverseNode',
         'init',
     ].map(name => extractFunction(source, name)).join('\n\n');

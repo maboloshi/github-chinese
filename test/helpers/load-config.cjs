@@ -5,12 +5,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 /**
- * 从仓库根目录加载一个语言配置文件，并返回其 I18N.conf。
+ * 在隔离上下文中执行一个语言配置文件，并返回其 I18N 对象。
  *
- * @param {string} fileName  相对于仓库根目录的路径（如 'locals.js'）。
- * @returns {object} 解析后的 I18N.conf 对象。
+ * @param {string} fileName 相对于仓库根目录的路径（如 'locals.js'）。
+ * @returns {object} 解析后的 I18N 对象。
  */
-function loadConfig(fileName) {
+function loadI18N(fileName) {
     const filePath = path.join(__dirname, '..', '..', fileName);
     const context = vm.createContext({});
 
@@ -18,7 +18,17 @@ function loadConfig(fileName) {
         filename: filePath,
     });
 
-    return context.I18N.conf;
+    return context.I18N;
 }
 
-module.exports = { loadConfig };
+/**
+ * 从仓库根目录加载一个语言配置文件，并返回其 I18N.conf。
+ *
+ * @param {string} fileName 相对于仓库根目录的路径（如 'locals.js'）。
+ * @returns {object} 解析后的 I18N.conf 对象。
+ */
+function loadConfig(fileName) {
+    return loadI18N(fileName).conf;
+}
+
+module.exports = { loadConfig, loadI18N };
