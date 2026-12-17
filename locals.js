@@ -48,13 +48,13 @@ I18N.conf = {
     rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
-    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
+    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|pull-requests|rules\/insights|rules\/dashboard|rules|custom-properties|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|code-quality|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
 
     // 组织路径
-    rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules\/insights|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
+    rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|licensing|org_role_assignments|org_roles|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|pull-requests|rules\/insights|rules\/dashboard|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_products|security_analysis|security|code-quality|deploy_keys|compliance|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-tokens|personal-access-token-requests|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-types|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
 
     // 特定页面，启用`字符数据`监测
-    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users', 'settings/issue-fields'],
+    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'repository/settings/rules/dashboard', 'repository/settings/rules/insights', 'orgs/settings/rules/insights', 'orgs/settings/rules/dashboard', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users', 'settings/issue-fields'],
 
     // 特定页面，忽略突变元素规则
     ignoreMutationSelectorPage: {
@@ -3762,7 +3762,11 @@ defineI18nPage(I18N["zh-CN"], "orgs-settings-menu", () => ({ // 组织设置 公
                     "Topics": "主题",
                     "Rulesets": "规则集",
                     "Rule insights": "规则洞察",
+                    "Ruleset insights": "规则集洞察",
+                    "Ruleset dashboard": "规则集仪表板",
+                    "Policy insights": "策略洞察",
                     "Custom properties": "自定义属性",
+                    "Repository properties": "仓库属性",
                 "Codespaces": "代码空间",
                 "Sandboxes": "沙盒",
                 "Planning": "计划",
@@ -3789,6 +3793,8 @@ defineI18nPage(I18N["zh-CN"], "orgs-settings-menu", () => ({ // 组织设置 公
                 "Projects": "项目",
 
             "Security": "安全",
+                "Security and quality": "安全与质量",
+                "Code quality": "代码质量",
                 "Authentication security": "身份验证安全",
                 "Advanced Security": "高级安全",
                     "Configurations": "配置",
@@ -3801,6 +3807,8 @@ defineI18nPage(I18N["zh-CN"], "orgs-settings-menu", () => ({ // 组织设置 公
 
             "Third-party Access": "第三方访问",
                 "GitHub Apps": "GitHub 应用",
+                "Installed GitHub Apps": "已安装的 GitHub 应用",
+                "Registered GitHub Apps": "已注册的 GitHub 应用",
                 "OAuth app policy": "OAuth 应用策略",
                 "Personal access tokens": "个人访问令牌",
                     "Active tokens": "活跃的令牌",
@@ -19685,6 +19693,87 @@ defineI18nPage(I18N["zh-CN"], "orgs/settings/rules/insights", () => ({ // 组织
     },
 }));
 
+defineI18nPage(I18N["zh-CN"], "repository/settings/rules/insights", () => ({ // 仓库设置 - 规则洞察
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/rules"]["static"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["static"],
+        "Try GitHub Enterprise": "试用 GitHub 企业版",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-settings-insights"]["regexp"],
+        ...I18N["zh-CN"]["repository/settings/rules"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Insights/, "设置 · 规则洞察"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/pull-requests", () => ({ // 仓库设置 - 拉取请求策略
+    "static": {
+        ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["zh-CN"]["repository-settings-menu"]["static"],
+        "Pull request policies": "拉取请求策略",
+        "No pull request policies yet": "尚无拉取请求策略",
+        "Create a policy to automatically enroll matching pull requests in Agent merge.": "创建策略以自动将符合条件的拉取请求纳入智能体合并。",
+        "New pull request policy": "新建拉取请求策略",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Pull request policies/, "设置 · 拉取请求策略"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/rules/dashboard", () => ({ // 组织设置 - 规则集仪表板
+    "static": {
+        ...I18N["zh-CN"]["orgs/settings/rules"]["static"],
+        "Repository ruleset dashboard": "仓库规则集仪表板",
+        "Filter rule insights dashboard": "筛选规则洞察仪表板",
+        "Rule Suites": "规则套件",
+        "View as data table, Chart": "以数据表查看，图表",
+        "Allowed": "已允许",
+        "View allowed runs": "查看已允许的运行",
+        "in the time period": "时间段内",
+        "Failed": "已失败",
+        "View failed runs": "查看已失败的运行",
+        "Bypassed": "已绕过",
+        "View bypassed runs": "查看已绕过的运行",
+        "Bypasses by actor": "按执行者统计绕过",
+        "Members who have bypassed the most": "绕过次数最多的成员",
+        "Top repositories by bypasses": "按绕过次数排名的热门仓库",
+        "No bypasses found": "未找到绕过记录",
+        "No repositories have any rule bypasses for the selected filters": "所选筛选条件下没有任何仓库存在规则绕过记录",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs/settings/rules"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Ruleset dashboard": "规则集仪表板",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/rules/dashboard", () => ({ // 仓库设置 - 规则集仪表板
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/rules"]["static"],
+        ...I18N["zh-CN"]["orgs/settings/rules/dashboard"]["static"],
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository/settings/rules"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Ruleset dashboard": "规则集仪表板",
+        },
+    },
+}));
+
 defineI18nPage(I18N["zh-CN"], "repository/settings/actions", () => ({ // 仓库设置 - 操作 /<user-name>/<repo-name>/settings/actions
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
@@ -28208,6 +28297,45 @@ defineI18nPage(I18N["zh-CN"], "orgs/settings/security_analysis", () => ({ // 组
                 "Learn more about these security privileges": "了解更多关于这些安全特权的信息",
                 "Search for teams": "搜索团队",
 
+        // 不可变发行版 / 安全配置 / 全局高级安全 / AI 扫描 / Dependabot 补充
+            "Immutable releases": "不可变发行版",
+            "Security configurations": "安全配置",
+            "Default repository settings": "默认仓库设置",
+            "Enforce configuration": "强制应用配置",
+            "Malware protection": "恶意软件防护",
+            "Failed configurations": "失败的配置",
+            "Global Advanced Security settings": "全局高级安全设置",
+            "Global Advanced Security settings are enabled for all repositories in this organization where the parent feature is enabled. By enabling these features, you're granting us permission to perform read-only analysis on your organization's repositories.": "全局高级安全设置将对本组织中已开启对应基础功能的所有仓库生效。启用这些功能即表示您授权我们对本组织的仓库执行只读分析。",
+            "Learn how to group updates.": "了解如何对更新进行分组。",
+            "Select the runner type used by Dependabot for scans and version and security updates.": "选择 Dependabot 用于扫描以及版本和安全更新的运行器类型。",
+            "Learn about GitHub Actions runners.": "了解 GitHub Actions 运行器。",
+            "Standard GitHub runner": "标准 GitHub 运行器",
+            "Copilot Autofix": "Copilot 自动修复",
+            "Suggest fixes for CodeQL alerts using AI. CodeQL default or advanced setup must be enabled for this feature to work. Learn more about the": "使用 AI 为 CodeQL 警报建议修复方案。必须启用 CodeQL 默认设置或高级设置方可使用此功能。了解更多关于",
+            "limitations of autofix code suggestions": "自动修复代码建议的限制",
+            "Agentic autofix": "智能体自动修复",
+            "Assign code scanning alerts to Copilot to create a fix and open a pull request. This feature consumes AI credits.": "将代码扫描警报分配给 Copilot 以生成修复并创建拉取请求。此功能将消耗 AI 额度。",
+            "Keep scheduled scans running every 30 days for inactive repositories": "每隔 30 天为非活跃仓库持续运行定时扫描",
+            "Inactive repositories are repositories with no pushes or pull requests in the last 6 months. Applies only to repositories using code scanning default setup.": "非活跃仓库指过去 6 个月内无推送或拉取请求的仓库，仅适用于使用代码扫描默认设置的仓库。",
+            "Expand CodeQL analysis": "扩展 CodeQL 分析范围",
+            "Expand CodeQL to recognize more libraries and frameworks in repositories using CodeQL default setup.": "在使用 CodeQL 默认设置的仓库中扩展 CodeQL，以识别更多库和框架。",
+            "AI Scan": "AI 扫描",
+            "Identify code security findings using AI. All features": "使用 AI 识别代码安全问题。所有功能均会",
+            "consume AI credits": "消耗 AI 额度",
+            "Learn more about AI scan": "了解更多关于 AI 扫描的信息",
+            "AI Scan for repositories": "仓库 AI 扫描",
+            "Scan repository default branches with AI for additional security findings.": "使用 AI 扫描仓库默认分支，以发现更多安全隐患。",
+            "AI Scan for pull requests": "拉取请求 AI 扫描",
+            "Run AI code scan on pull requests. Only applies for non-CodeQL languages.": "对拉取请求运行 AI 代码扫描，仅适用于非 CodeQL 支持的语言。",
+            "A valid payment method is required to use AI Scan.": "使用 AI 扫描需要有效的支付方式。",
+            "Add a payment method": "添加支付方式",
+            "Scan for AI applications": "AI 应用专项扫描",
+            "Find risks such as indirect prompt injection in AI applications and agents, in any language. Only scans pull requests.": "在任何语言编写的 AI 应用和智能体中查找间接提示注入等风险，仅扫描拉取请求。",
+            "A valid payment method is required to use Scan for AI applications.": "使用 AI 应用专项扫描需要有效的支付方式。",
+            "Grant Dependabot access to repositories": "授予 Dependabot 仓库访问权限",
+            "To update dependencies, Dependabot accesses all public and selected private repositories. The contents of these repositories become visible to all users in your organization through Dependabot updates. Consider using private registries if you don't want to share these repositories with everyone in your organization.": "为更新依赖项，Dependabot 会访问全部公共及所选私有仓库，这些仓库的内容将通过 Dependabot 更新对组织内成员可见。如不希望全员可见，请使用私有注册表。",
+            "repositories Dependabot can access.": "个 Dependabot 可访问的仓库。",
+
     },
     "regexp": [ // 正则翻译
         [/You're about to enable private vulnerability reporting on all public repositories in ([^ ]+)./, "您即将启用 $1 组织中的所有私有仓库上的私下漏洞报告。"],
@@ -28708,6 +28836,275 @@ defineI18nPage(I18N["zh-CN"], "orgs/settings/personal-access-token", () => ({ //
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
+}));
+
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/personal-access-tokens", "orgs/settings/personal-access-token");
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/personal-access-token-requests", "orgs/settings/personal-access-token");
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/licensing", () => ({ // 组织设置 - 许可
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Learn more about Copilot Business": "了解更多关于 Copilot 商业版的信息",
+        "Copilot builds features, fixes bugs, reviews code, and opens pull requests. Developers can use it in GitHub, their editor, the command line, or the Copilot app. You control access and set usage limits.": "Copilot 可以构建功能、修复缺陷、审查代码并发起拉取请求。开发者可在 GitHub、编辑器、命令行或 Copilot 应用中使用。由您控制访问权限并设置用量限制。",
+        "Sign up for Copilot Business": "开通 Copilot 商业版",
+        "Current GitHub base plan": "当前 GitHub 基础计划",
+        "Compare base plans": "对比基础计划",
+        "Upgrade to Team": "升级至团队版",
+        "The basics for organizations and developers": "适用于组织和开发者的基础功能",
+        "Unlimited public/private repos": "无限公共/私有仓库",
+        "Unlimited collaborators": "无限协作者",
+        "2,000 Actions minutes/month": "每月 2,000 分钟 Actions 时长",
+        "500MB of Packages storage": "500MB 软件包存储空间",
+        "120 core-hours of Codespaces compute per developer": "每位开发者 120 核时 Codespaces 计算时长",
+        "15GB of Codespaces storage per developer": "每位开发者 15GB Codespaces 存储空间",
+        "Community support": "社区支持",
+        "Not included:": "不包含：",
+        "Free Codespaces usage per organization": "每个组织的免费 Codespaces 用量",
+        "Protected branches on all repos": "全部仓库的受保护分支",
+        "Increase Codespaces": "提高 Codespaces",
+        "spend limits": "支出限额",
+        "Multiple reviewers in pull requests": "拉取请求中的多位审查者",
+        "Required status checks": "必需的状态检查",
+        "Code owners": "代码所有者",
+        "Required reviewers": "必需的审查者",
+        "Pages for static website hosting": "用于静态网站托管的 Pages",
+        "Web-based support": "网页在线支持",
+        "See all features and compare plans": "查看全部功能并对比计划",
+        "AI coding agent for tasks, projects, and automated work": "用于任务、项目和自动化工作的 AI 编程智能体",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Licensing": "许可",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/org_roles", () => ({ // 组织设置 - 组织角色
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Organization roles are used to grant access to specific organization and repository settings. Repository permissions are granted across every repository in the organization.": "组织角色用于授予对特定组织和仓库设置的访问权限。仓库权限将应用于组织内的全部仓库。",
+        "All-repository read": "全部仓库只读",
+        "Grants read access to all repositories in the organization.": "授予组织内全部仓库的读取权限。",
+        "All-repository write": "全部仓库写入",
+        "Grants write access to all repositories in the organization.": "授予组织内全部仓库的写入权限。",
+        "All-repository triage": "全部仓库分类",
+        "Grants triage access to all repositories in the organization.": "授予组织内全部仓库的分类权限。",
+        "All-repository moderate": "全部仓库社区管理",
+        "Grants Moderate access to all repositories in the organization.": "授予组织内全部仓库的社区管理权限。",
+        "All-repository maintain": "全部仓库维护",
+        "Grants maintenance access to all repositories in the organization.": "授予组织内全部仓库的维护权限。",
+        "All-repository admin": "全部仓库管理",
+        "Grants admin access to all repositories in the organization.": "授予组织内全部仓库的管理员权限。",
+        "Apps manager": "应用管理员",
+        "Grants the ability to manage all GitHub Apps owned by an organization.": "授予管理组织所拥有的全部 GitHub 应用的权限。",
+        "CI/CD Admin": "CI/CD 管理员",
+        "Grants admin access to manage Actions policies, runners, runner groups, network configurations, secrets, variables, and usage metrics for an organization.": "授予管理组织 Actions 策略、运行器、运行器组、网络配置、机密、变量和用量指标的管理员权限。",
+        "Security manager": "安全管理员",
+        "Grants the ability to manage security policies, security alerts, and security configurations for an organization and all its repositories.": "授予管理组织及其全部仓库的安全策略、安全警报和安全配置的权限。",
+        "Open-source license manager": "开源许可证管理员",
+        "Grants the ability to review open-source license compliance closure requests and update repository license policies.": "授予审核开源许可证合规关闭请求并更新仓库许可证策略的权限。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Organization roles": "组织角色",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/org_role_assignments", () => ({ // 组织设置 - 角色分配
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Assign teams or people an organization role": "为团队或成员分配组织角色",
+        "No": "尚无",
+        "roles assigned": "个已分配的角色",
+        "roles have not been assigned to any": "角色尚未分配给任何",
+        "users or teams": "用户或团队",
+        "Assign role": "分配角色",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Organization Role Assignments/, "组织角色分配"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/pull-requests", () => ({ // 组织设置 - 拉取请求策略
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Pull request policies": "拉取请求策略",
+        "No pull request policies yet": "尚无拉取请求策略",
+        "Create a policy to automatically enroll matching pull requests in Agent merge.": "创建策略以自动将符合条件的拉取请求纳入智能体合并。",
+        "New pull request policy": "新建拉取请求策略",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Pull request policies/, "设置 · 拉取请求策略"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/issue-types", () => ({ // 组织设置 - 议题类型
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        ...I18N["zh-CN"]["settings/issue-types"]["static"],
+        "Task": "任务",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["settings/issue-types"]["regexp"],
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": I18N["zh-CN"]["settings/issue-types"].title,
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/security_products", () => ({ // 组织设置 - 安全配置
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "New configuration": "新建配置",
+        "of repositories protected": "个仓库受保护",
+        "Information": "信息",
+        "This organization does not have GitHub Advanced Security, which is free for public repositories and billed per active committer for private and internal repositories. To apply configurations with GitHub Advanced Security features to private repositories,": "此组织尚未开通 GitHub 高级安全（公共仓库免费，私有和内部仓库按活跃提交者计费）。若要将包含 GitHub 高级安全功能的配置应用到私有仓库，请",
+        "upgrade to GitHub Advanced Security.": "升级至 GitHub 高级安全。",
+        "Security configurations navigation": "安全配置导航",
+        "GitHub recommended": "GitHub 推荐",
+        "Suggested settings for Dependabot, secret scanning, and code scanning.": "针对 Dependabot、机密扫描和代码扫描的推荐设置。",
+        "Default for new public repositories.": "新建公共仓库的默认配置。",
+    },
+    "regexp": [
+        [/^(\d+) repositories?$/, "$1 个仓库"],
+        [/^Created on (.+)$/, "创建于 $1"],
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Security configurations/, "设置 · 安全配置"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/code-quality", () => ({ // 组织设置 - 代码质量
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Find and fix code quality issues like code coverage, maintainability risks, reliability problems, and more. Get quality insights directly in your development workflow with Copilot-powered autofix.": "发现并修复代码质量问题，如代码覆盖率、可维护性风险、可靠性问题等。借助由 Copilot 驱动的自动修复，在开发工作流中直接获取质量洞察。",
+        "Build resilient code, at scale": "规模化构建高可靠代码",
+        "Ensure your codebases are reliable, maintainable, and efficient by proactively scanning for best practices, reducing bugs, improving readability, and enabling easier testing, collaboration, and scalability. Enabling this feature will incur charges in": "通过主动扫描最佳实践、减少缺陷、提升可读性并简化测试、协作与扩展，确保代码库可靠、可维护且高效。启用此功能将消耗",
+        "action minutes.": "Actions 分钟数。",
+        "Enable Code Quality": "启用代码质量",
+        "Frequently asked questions": "常见问题",
+        "What happens once I turn on code quality scanning?": "开启代码质量扫描后会发生什么？",
+        "GitHub will perform a point-in-time scan of the default branch of the repository, reporting back code quality findings and suggestions to developers. It will also proactively start scanning pull requests for code quality issues.": "GitHub 将对仓库默认分支执行一次即时扫描，向开发者反馈代码质量发现与建议，并主动开始在拉取请求中扫描代码质量问题。",
+        "To enable code coverage reports, you will need to manually commit a workflow file, once code quality is enabled.": "启用代码质量后，如需开启代码覆盖率报告，需要手动提交一个工作流文件。",
+        "Learn how to configure code coverage": "了解如何配置代码覆盖率",
+        "Does Code Quality use AI?": "代码质量功能会使用 AI 吗？",
+        "Along with standard findings that are detected using the default CodeQL query suite, Code Quality also uses AI to detect additional findings, labeled as AI findings.": "除使用默认 CodeQL 查询套件检测标准问题外，代码质量还会使用 AI 检测额外问题（标记为 AI 发现）。",
+        "What quality rules and languages are supported?": "支持哪些质量规则和编程语言？",
+        "We will support quality rules and languages found in this": "我们支持此",
+        "open source repository": "开源仓库",
+        ". The languages supported with CodeQL for standard findings are: C#, Java, JavaScript/TypeScript, Python, Ruby, and Go. Other languages may be scanned with AI, but will not generate standard findings with CodeQL.": "中收录的质量规则与语言。CodeQL 标准扫描支持的语言包括：C#、Java、JavaScript/TypeScript、Python、Ruby 和 Go。其他语言可通过 AI 扫描，但不会生成 CodeQL 标准发现。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Code quality/, "设置 · 代码质量"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/code-quality", () => ({ // 仓库设置 - 代码质量
+    "static": {
+        ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["zh-CN"]["repository-settings-menu"]["static"],
+        ...I18N["zh-CN"]["orgs/settings/code-quality"]["static"],
+        "Enable code quality": "启用代码质量",
+        "A pull request will also be opened to merge an AI-generated workflow YAML file that is needed to enable code coverage analysis.": "同时将自动创建一个拉取请求，用于合并开启代码覆盖率分析所需的 AI 生成工作流 YAML 文件。",
+        "Additionally, to enable code coverage analysis, a workflow YAML file is generated using AI that will need to be reviewed and merged manually from the pull request that is opened.": "此外，为开启代码覆盖率分析，系统会使用 AI 生成工作流 YAML 文件，您需要在对应拉取请求中人工审阅并合并。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Code quality/, "设置 · 代码质量"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/custom-properties", () => ({ // 仓库设置 - 自定义属性
+    "static": {
+        ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["zh-CN"]["repository-settings-menu"]["static"],
+        ...I18N["zh-CN"]["orgs/settings/custom-properties"]["static"],
+        "No properties that match": "没有匹配的属性",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository-public"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Custom properties/, "设置 · 自定义属性"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/deploy_keys", () => ({ // 组织设置 - 部署密钥
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Deploy keys use an SSH key to grant readonly or write access to a single repository. If you have a more complex project or want more fine-grain control over permissions, consider using a GitHub App instead. For more information, see": "部署密钥使用 SSH 密钥授予对单个仓库的只读或写入权限。如果您的项目更复杂或需要更精细的权限控制，请改用 GitHub 应用。更多信息请参阅",
+        "the GitHub Apps documentation": "GitHub 应用文档",
+        ". Please note that deploy keys are not protected by a passphrase and can be a security risk if your server is compromised. For more information on deploy keys, see": "。请注意，部署密钥不受密码短语保护，若您的服务器遭入侵可能存在安全风险。关于部署密钥的更多信息请参阅",
+        "managing deploy keys": "管理部署密钥",
+        "Deploy keys are not allowed to be created and used within this organization. Cloning public repositories will be unaffected by this policy.": "此组织内不允许创建和使用部署密钥。克隆公共仓库不受此策略影响。",
+        "Deploy keys are allowed to be created and used within this organization.": "此组织内允许创建和使用部署密钥。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Deploy keys": "部署密钥",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/compliance", () => ({ // 组织设置 - 合规性
+    "static": {
+        ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
+        "Report": "报告",
+        "Coverage period": "覆盖周期",
+        "SOC 3 Report": "SOC 3 报告",
+        "Our SOC 2 reports assume the use of certain security features only available to Enterprise customers, such as SAML SSO. As a non-Enterprise customer, your account cannot make use of these security features and the SOC 2 report does not apply; as such, we cannot share this report where it is not applicable.": "我们的 SOC 2 报告基于仅面向企业客户的特定安全功能（如 SAML SSO）。作为非企业客户，您的账户无法使用这些安全功能，SOC 2 报告不适用，因此无法提供。",
+        "We provide a SOC 3 report to non-Enterprise customers in order to confirm:": "我们向非企业客户提供 SOC 3 报告，以确认：",
+        "that controls have been operating throughout the period (as in our SOC 1 and 2 reports, the Auditor’s opinion is included in our SOC 3 report);": "在整个周期内相关控制措施持续有效运行（与 SOC 1 和 2 报告一样，SOC 3 报告包含审计师意见）；",
+        "the scope of GitHub’s services;": "GitHub 的服务范围；",
+        "our CUECs (Complementary User Entity Controls), which prospective customers want to see so they know what controls they need to have/implement on their side in order to rely on GitHub’s SOC reports.": "我们的补充用户实体控制（CUEC），以便潜在客户了解在己方需具备或实施哪些控制措施才能依赖 GitHub 的 SOC 报告。",
+        "GitHub ISO certifications": "GitHub ISO 认证",
+        "ISO, the International Organization for Standardization, brings global experts together to agree on the best way of doing things.": "国际标准化组织（ISO）汇聚全球专家共同制定最佳实践标准。",
+        "GitHub.com ISO/IEC 27001:2022 certification": "GitHub.com ISO/IEC 27001:2022 认证",
+        "GitHub.com ISO/IEC 42001:2023 certification": "GitHub.com ISO/IEC 42001:2023 认证",
+        "CSA CAIQ": "CSA CAIQ",
+        "The Cloud Security Alliance Consensus Assessment Initiative Questionnaire (CSA-CAIQ or CAIQ) is a self-assessment that evaluates a cloud provider against CSA's Cloud Control Matrix.": "云安全联盟共识评估倡议问卷（CSA-CAIQ 或 CAIQ）是一份对照 CSA 云控制矩阵评估云服务提供商的自评估问卷。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            "Compliance": "合规性",
+        },
+    },
 }));
 
 defineI18nPage(I18N["zh-CN"], "orgs/settings/reminders", () => ({ // 组织设置 - 定时提醒
