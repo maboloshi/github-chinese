@@ -2595,17 +2595,17 @@ defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（
                         "these repositories, and more, were archived": "这些仓库以及更多仓库已归档",
                 // YOLO
                     "You want it? You merge it.": "您想要它？您合并它。",
-                    "inaccessible": "已删库",
+                    "inaccessible": "无法访问",
                     "Merged without a review": "未经审查即合并",
                 // Pull Shark
                     "Pull Shark": "合纵连横",
                     "Bronze unlocked": "青铜已解锁",
                     "Bronze and Silver unlocked": "青铜和白银已解锁",
                     "· First unlocked": "· 首次解锁于",
-                    "2nd pull request merged": "2 个拉取请求被合并",
-                    "16th pull request merged": "16 个拉取请求被合并",
-                    "128th pull request merged": "128 个拉取请求被合并",
-                    "1024th pull request merged": "1024 个拉取请求被合并",
+                    "2nd pull request merged": "第 2 个拉取请求已合并",
+                    "16th pull request merged": "第 16 个拉取请求已合并",
+                    "128th pull request merged": "第 128 个拉取请求已合并",
+                    "1024th pull request merged": "第 1024 个拉取请求已合并",
                 // Starstruck
                     "Starstruck": "追星族",
                     "⭐️ 16 stars": "⭐️ 16 个星标",
@@ -2623,13 +2623,13 @@ defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（
                     "Closed within 5 minutes of opening": "在打开的 5 分钟内关闭",
                 // Galaxy Brain
                     "Galaxy Brain": "天工慧心",
-                    "2nd accepted answer": "2 个答案被接受",
-                    "8th accepted answer": "8 个答案被接受",
-                    "16th accepted answer": "16 个答案被接受",
-                    "32nd accepted answer": "32 个答案被接受",
+                    "2nd accepted answer": "第 2 个回答被采纳",
+                    "8th accepted answer": "第 8 个回答被采纳",
+                    "16th accepted answer": "第 16 个回答被采纳",
+                    "32nd accepted answer": "第 32 个回答被采纳",
                 // Public Sponsor
                     "Public Sponsor": "公共赞助者",
-                    "1st sponsorship": "1 次赞助",
+                    "1st sponsorship": "首次赞助",
                 // Mars 2020 Contributor
                     "Mars 2020 Contributor": "火星 2020 贡献者",
                     "Mars 2020 Helicopter Mission": "2020 火星无人直升机首飞计划",
