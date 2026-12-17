@@ -4,7 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const messagePrefix = 'to enable two-factor authentication as an additional security measure. Your activity on GitHub includes you in this requirement. You will need to enable two-factor authentication on your account before';
+const messagePrefix =
+    'to enable two-factor authentication as an additional security measure. Your activity on GitHub includes you in this requirement. You will need to enable two-factor authentication on your account before';
 const messageSuffix = ', or be restricted from account actions.';
 
 function loadPublicRules() {
@@ -19,9 +20,9 @@ function loadPublicRules() {
 }
 
 function loadTwoFactorDeadlineRule() {
-    const rule = loadPublicRules().find(([pattern]) => (
-        pattern.source.includes('to enable two-factor authentication as an additional security measure')
-    ));
+    const rule = loadPublicRules().find(([pattern]) =>
+        pattern.source.includes('to enable two-factor authentication as an additional security measure'),
+    );
 
     assert.ok(rule, 'the public dictionary should include the two-factor deadline rule');
     return rule;

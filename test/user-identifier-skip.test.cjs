@@ -9,17 +9,11 @@ const { loadConfig } = require('./helpers/load-config.cjs');
 
 const config = loadConfig('locals.js');
 
-const userIdentifierSelectors = [
-    'a[data-hovercard-type="user"]',
-    'a.user-mention',
-];
+const userIdentifierSelectors = ['a[data-hovercard-type="user"]', 'a.user-mention'];
 
 test('用户名链接在遍历与突变两条管线里都被跳过（#759）', () => {
     for (const selector of userIdentifierSelectors) {
-        assert.ok(
-            config.ignoreSelectorPage['*'].includes(selector),
-            `ignoreSelectorPage['*'] 缺少 ${selector}`,
-        );
+        assert.ok(config.ignoreSelectorPage['*'].includes(selector), `ignoreSelectorPage['*'] 缺少 ${selector}`);
         assert.ok(
             config.ignoreMutationSelectorPage['*'].includes(selector),
             `ignoreMutationSelectorPage['*'] 缺少 ${selector}`,

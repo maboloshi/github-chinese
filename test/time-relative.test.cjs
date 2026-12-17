@@ -81,12 +81,9 @@ function loadStableTimeTranslation() {
         watchUpdate() {},
         window: { MutationObserver },
     });
-    const functions = [
-        'initLangEnv',
-        'transTimeElement',
-        'traverseNode',
-        'init',
-    ].map(name => extractFunction(source, name)).join('\n\n');
+    const functions = ['initLangEnv', 'transTimeElement', 'traverseNode', 'init']
+        .map(name => extractFunction(source, name))
+        .join('\n\n');
     const api = vm.runInContext(
         `(function () {\n${functions}\nreturn { init, transTimeElement, traverseNode };\n})()`,
         context,
@@ -179,9 +176,13 @@ test('does not install an observer that races GitHub relative-time updates', () 
     relativeTime.shadowRoot.textContent = '2m ago';
     stable.observers
         .filter(observer => observer.target === relativeTime.shadowRoot)
-        .forEach(observer => observer.callback([{
-            addedNodes: [relativeTime.shadowRoot],
-        }]));
+        .forEach(observer =>
+            observer.callback([
+                {
+                    addedNodes: [relativeTime.shadowRoot],
+                },
+            ]),
+        );
 
     assert.equal(stable.observers.length, 1);
     assert.equal(relativeTime.shadowRoot.textContent, '2m ago');

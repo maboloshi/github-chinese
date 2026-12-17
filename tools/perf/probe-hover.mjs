@@ -43,7 +43,8 @@ const TOOLTIPS = `(() => {
 
 const session = await attach(debugPort(), { preferHarness: true });
 const snap = () => session.json('window.__gnavSnapshot()');
-const point = selector => session.json(`(() => {
+const point = selector =>
+    session.json(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     if (!el) return null;
     const r = el.getBoundingClientRect();
@@ -72,12 +73,16 @@ console.log(formatMetrics(`hover x${hovered}`, delta(before, after)));
 console.log(`<tool-tip> 共 ${tooltips.total} 个，其中绑定在 header 内的 ${tooltips.header} 个：`);
 for (const tip of tooltips.details) {
     const state = tip.inHeader ? '仅头部悬停才出现' : '页面其它位置';
-    console.log(`  [${tip.visible ? '可见' : '隐藏'}][${state}] ${tip.text === '' ? '(空)' : tip.text}` +
-        `  → ${CJK.test(tip.text) ? '已汉化' : '仍是英文'}`);
+    console.log(
+        `  [${tip.visible ? '可见' : '隐藏'}][${state}] ${tip.text === '' ? '(空)' : tip.text}` +
+            `  → ${CJK.test(tip.text) ? '已汉化' : '仍是英文'}`,
+    );
 }
 
 const walked = after.treeNodes - before.treeNodes;
-console.log(`\n结论: hover 遍历节点变化 = ${walked}` + (walked === 0 ? '（符合预期：不再全量重走）' : '（预期为 0，需要复查）'));
+console.log(
+    `\n结论: hover 遍历节点变化 = ${walked}` + (walked === 0 ? '（符合预期：不再全量重走）' : '（预期为 0，需要复查）'),
+);
 
 await moveAway();
 session.close();

@@ -4,20 +4,20 @@ on:
   # 定时触发：每5天自动运行一次
   schedule:
     - cron: '0 0 */5 * *'
-  
+
   # 代码推送触发：当 vscode-extension 目录有变更时自动构建
   push:
     paths:
       - 'vscode-extension/**'
-  
+
   # PR 触发：当 PR 涉及 vscode-extension 目录变更时构建
   pull_request:
     paths:
       - 'vscode-extension/**'
-  
+
   # 手动触发：允许在 Actions 页面手动点击运行
   workflow_dispatch:
-  
+
 permissions:
   contents: read
   pull-requests: write

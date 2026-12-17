@@ -42,7 +42,10 @@ const DEFAULT_PAGES = [
     'https://github.com/search?q=react&type=repositories',
 ];
 
-const PAGES = (argOf('--pages') || '').split(',').map(s => s.trim()).filter(Boolean);
+const PAGES = (argOf('--pages') || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
 const URLs = PAGES.length ? PAGES : DEFAULT_PAGES;
 const SETTLE = Number(argOf('--settle') || 3000);
 const OUT = resolve(argOf('--out') || 'D:/edge-debug/reports/sweep.json');
@@ -108,8 +111,15 @@ const DRIVERS = `(() => {
 })()`;
 
 const SNAPSHOT_KEYS = [
-    'cjkTextWrites', 'setAttributeWrites', 'dataWrites', 'textContentWrites',
-    'destructiveTextWrites', 'removeChildErrors', 'insertErrors', 'longTasks', 'revertWrites',
+    'cjkTextWrites',
+    'setAttributeWrites',
+    'dataWrites',
+    'textContentWrites',
+    'destructiveTextWrites',
+    'removeChildErrors',
+    'insertErrors',
+    'longTasks',
+    'revertWrites',
 ];
 
 const session = await attach(debugPort());
@@ -145,11 +155,11 @@ for (const url of URLs) {
 
     records.push({ url, pathname: new URL(url).pathname, fingerprint, coverage, snapshot, drivers });
     console.log(
-        `${new URL(url).pathname.padEnd(34)} 中文叶子=${String(fingerprint.cjkLeaves).padStart(4)} `
-        + `稳定hash=${fingerprint.stableHash} 属性hash=${fingerprint.attrHash} `
-        + `header=${coverage ? coverage.headerElements : '-'} `
-        + `miss=${drivers ? drivers.miss.length : '-'} resolved=${drivers ? drivers.resolved.length : '-'} `
-        + `hitStatic=${drivers ? drivers.hitStatic.length : '-'} 回写=${snapshot.revertWrites}`,
+        `${new URL(url).pathname.padEnd(34)} 中文叶子=${String(fingerprint.cjkLeaves).padStart(4)} ` +
+            `稳定hash=${fingerprint.stableHash} 属性hash=${fingerprint.attrHash} ` +
+            `header=${coverage ? coverage.headerElements : '-'} ` +
+            `miss=${drivers ? drivers.miss.length : '-'} resolved=${drivers ? drivers.resolved.length : '-'} ` +
+            `hitStatic=${drivers ? drivers.hitStatic.length : '-'} 回写=${snapshot.revertWrites}`,
     );
 }
 

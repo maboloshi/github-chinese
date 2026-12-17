@@ -1,11 +1,11 @@
 name: 请求翻译（简体中文）
 description: 报告页面上尚未翻译的文字，请求补充词条
-labels: "请求翻译"
+labels: '请求翻译'
 
 body:
   - type: markdown
     attributes:
-      value: "### 欢迎！"
+      value: '### 欢迎！'
   - type: markdown
     attributes:
       value: |
@@ -61,6 +61,6 @@ body:
     attributes:
       label: 插件版本
       description: 请填入插件版本，见源码或设置页中 `@version` 的值。
-      placeholder: "1.9.3"
+      placeholder: '1.9.3'
     validations:
       required: true
