@@ -1,4 +1,4 @@
-// 词条回归：贡献者时间段、提交菜单底部、仪表板 Copilot 输入框文案。
+// 词条回归：成就历史、贡献者时间段、提交菜单底部、仪表板 Copilot 输入框文案。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -66,4 +66,17 @@ test('仪表板词库收录完整 Copilot 无障碍名称', () => {
         locale['page-dashboard'].static['Ask anything or type @ to add context'],
         '询问任何问题或输入 @ 来添加上下文',
     );
+});
+
+test('成就历史区分访问状态、首次赞助和第几次达成里程碑', () => {
+    const entries = loadLocale('locals.js', 'zh-CN')['page-profile/achievements'].static;
+    assert.equal(entries['inaccessible'], '无法访问');
+    assert.equal(entries['1st sponsorship'], '首次赞助');
+
+    for (const [ordinal, count] of [['2nd', 2], ['16th', 16], ['128th', 128], ['1024th', 1024]]) {
+        assert.equal(entries[`${ordinal} pull request merged`], `第 ${count} 个拉取请求已合并`);
+    }
+    for (const [ordinal, count] of [['2nd', 2], ['8th', 8], ['16th', 16], ['32nd', 32]]) {
+        assert.equal(entries[`${ordinal} accepted answer`], `第 ${count} 个回答被采纳`);
+    }
 });
