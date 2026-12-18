@@ -7,6 +7,7 @@ on:
   
   # 代码推送触发：当 vscode-extension 目录有变更时自动构建
   push:
+    branches: [gh-pages]
     paths:
       - 'vscode-extension/**'
   
