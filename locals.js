@@ -2165,6 +2165,15 @@ defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 -
             "GitHub Education opens doors to new skills, tools, and a collaborative community eager to drive innovation. Join us and build a foundation for your future in technology.": "GitHub 教育为您打开通往新技能、新工具以及渴望推动创新的协作社区的大门。加入我们，为您的技术未来打下基础。",
         "Join GitHub Education": "加入 GitHub 教育",
 
+        // 学术认证即将过期
+            "If you're still eligible,": "如果您仍然符合资格，",
+                "reverify your academic affiliation": "重新认证您的学术背景",
+            "If you're no longer eligible,": "如果您不再符合资格，",
+                "update your payment information": "更新您的支付信息",
+                "to continue using GitHub Pro, or downgrade to GitHub Free.": "继续使用 GitHub 专业版，或降级至 GitHub 免费版。",
+            "If you have any questions, please visit the": "如果您有任何问题，请访问",
+                "GitHub Education Community": "GitHub 教育社区",
+
         // 组织
         // [/You’re an owner of the ([^ ]+) organization!/, "您是 $1 组织的所有者！"],
         // [/Create a repository for ([^ ]+)/, "为 $1 创建仓库"],
@@ -2520,6 +2529,8 @@ defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 -
         [/Switch dashboard: ([^ ]+)/, "切换仪表板：$1"],
         [/(.+)\#(\d+) · Opened by ([^ ]+) ·/, "$1#$2 · 打开者 $3"],
         [/(\d+) characters remaining/, "还可输入 $1 个字符"],
+        // 学术认证过期
+        [/Your GitHub academic discount coupon will expire in (\d+) days?/, "您的 GitHub 学术优惠券将在 $1 天后过期"],
     ],
     "title": {
         "static": {
