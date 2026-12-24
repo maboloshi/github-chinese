@@ -5406,6 +5406,7 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
             "You have a current student coupon applied. Find more information on your benefits": "您当前已应用学生优惠券。详情查看",
                 "here": "这里",
             "Start an application": "申请",
+            "Reverify your application": "重新验证申请",
                 "You have not submitted an application for education benefits.": "没有申请",
 
                 "Education Benefits Application": "教育福利申请",
@@ -5429,13 +5430,20 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
 
                         "You have verified the email address": "您已验证邮件",
                         "on your GitHub account. This academic domain is associated with the school": "。该域名属于：",
+                        "on your GitHub account. That academic domain is associated with the school": "。该域名属于：",
                         "Unselect this school": "取消选择此学校",
+                        "Select this school": "选择此学校",
 
                         "Share Location": "位置共享",
                         "Location shared": "位置已共享",
                         "Continue": "继续",
+                        "Error getting location": "获取位置出错",
+                        "Unable to access location": "无法获取位置",
+                            "Permission to access location was denied by a security policy.": "获取位置权限被安全策略拒绝。",
+                            "Make sure location access is allowed in your browser/OS and platform settings. Disable VPN and add-ons, clear cookies/cache, and try a different browser (preferably Chrome). Log out and back in after adjusting settings, then re-apply. If issues persist, try applying from your smartphone using mobile data instead of WiFi.": "确保您的浏览器/系统 和平台设置允许访问位置。关闭 VPN 和扩展，清理 cookies/缓存，或尝试其他浏览器（例如 Chrome）。调整设置后重新登录，然后重新申请。如果仍有问题，尝试在手机上使用移动数据申请而不是 WiFi。",
 
                         "Please select the type of proof you would like to provide *": "请选择您希望提供的证明类型 *",
+                        "Please select the type of academic enrollment proof you would like to provide": "请选择您希望提供的学术证明类型",
                         "1. Dated school ID - Good": "1. 注明日期的学校证件 - 完整",
                         "What is a valid proof of education?": "什么是有效的教育证明？",
                         "Good": "完整",
