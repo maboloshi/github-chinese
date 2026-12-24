@@ -57,18 +57,32 @@ function createEnvironment() {
         nwo: '',
     };
     const location = {
-        get href() { return state.href; },
-        get hostname() { return new URL(state.href).hostname; },
-        get pathname() { return new URL(state.href).pathname; },
-        get search() { return new URL(state.href).search; },
-        get hash() { return new URL(state.href).hash; },
+        get href() {
+            return state.href;
+        },
+        get hostname() {
+            return new URL(state.href).hostname;
+        },
+        get pathname() {
+            return new URL(state.href).pathname;
+        },
+        get search() {
+            return new URL(state.href).search;
+        },
+        get hash() {
+            return new URL(state.href).hash;
+        },
     };
     const body = {
         nodeType: ELEMENT_NODE,
         parentElement: null,
-        get className() { return state.classes.join(' '); },
+        get className() {
+            return state.classes.join(' ');
+        },
         classList: {
-            contains(name) { return state.classes.includes(name); },
+            contains(name) {
+                return state.classes.includes(name);
+            },
         },
     };
     const document = {
@@ -89,10 +103,18 @@ function createEnvironment() {
     return {
         window: { location },
         document,
-        setUrl(href) { state.href = new URL(href).href; },
-        setClasses(classes) { state.classes = classes.slice(); },
-        setMeta(meta) { state.meta = meta; },
-        setNwo(nwo) { state.nwo = nwo; },
+        setUrl(href) {
+            state.href = new URL(href).href;
+        },
+        setClasses(classes) {
+            state.classes = classes.slice();
+        },
+        setMeta(meta) {
+            state.meta = meta;
+        },
+        setNwo(nwo) {
+            state.nwo = nwo;
+        },
     };
 }
 
@@ -106,14 +128,18 @@ function loadDetector() {
         document: env.document,
         window: env.window,
     });
-    vm.runInContext(`
+    vm.runInContext(
+        `
 ${extractConfig()}
 ${extractConst('RESERVED_ROOTS')}
 ${extractFunction('readRepositoryNwo')}
 ${extractFunction('isFallbackRepositoryPath')}
 ${extractFunction('detectPageType')}
 globalThis.__detect = detectPageType;
-`, context, { filename: 'main.user.js' });
+`,
+        context,
+        { filename: 'main.user.js' },
+    );
     return { env, detect: () => context.__detect() };
 }
 
@@ -186,10 +212,7 @@ test('仓库路径在 analytics-location 缺失/失效时仍被识别', () => {
             assert.equal(classify(loaded, href, ['logged-in'], meta), expected, `${href} [${meta}]`);
         }
     }
-    assert.equal(
-        classify(loaded, 'https://github.com/acme', [], '/<user-name>'),
-        'page-profile',
-    );
+    assert.equal(classify(loaded, 'https://github.com/acme', [], '/<user-name>'), 'page-profile');
 });
 
 test('全局、个人、认证、首页、组织与特殊站点路由不被回退误判', () => {

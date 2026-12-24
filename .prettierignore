@@ -1,0 +1,16 @@
+# 构建产物与基准输出
+vscode-extension/out/
+tools/perf/reports/
+tools/perf/baseline/
+reports/
+
+# 体量大、由上游同步或手工维护的词库与用户脚本
+main*.js
+locals*.js
+
+# 文档以现有排版为准，不参与自动重排
+*.md
+!AGENTS.md
+
+# 测试夹具包含刻意保留的原始写法
+test/fixtures/

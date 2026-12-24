@@ -26,7 +26,7 @@ const DEFAULTS = {
     baseline: path.join(ROOT, 'docs', 'terms-baseline.json'),
 };
 
-const isRegExp = (v) => Object.prototype.toString.call(v) === '[object RegExp]';
+const isRegExp = v => Object.prototype.toString.call(v) === '[object RegExp]';
 
 /** 读入词库，展开为 { 段落, 键, 值 } 列表 */
 export function loadDictionary(file) {
@@ -154,8 +154,28 @@ function locate(dict, section, key, value) {
 }
 
 const STOPWORDS = new Set([
-    'the', 'of', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'by', 'with',
-    'a', 'an', 'we', 'you', 'it', 'is', 'are', 'this', 'that', 's', 'no',
+    'the',
+    'of',
+    'in',
+    'on',
+    'at',
+    'to',
+    'for',
+    'and',
+    'or',
+    'by',
+    'with',
+    'a',
+    'an',
+    'we',
+    'you',
+    'it',
+    'is',
+    'are',
+    'this',
+    'that',
+    's',
+    'no',
 ]);
 
 /** 形似 UI 标签的键：短、ASCII、无占位符 */
@@ -170,16 +190,18 @@ function isLabelKey(key) {
 }
 
 function wordRegExp(word) {
-    const body = word.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+    const body = word
+        .trim()
+        .split(/\s+/)
+        .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('\\s+');
     return new RegExp(`\\b${body}(?:s|es)?\\b`, 'i');
 }
 
 function countValues(entries) {
     const counts = new Map();
     for (const e of entries) counts.set(e.value, (counts.get(e.value) || 0) + 1);
-    return [...counts.entries()]
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => b.count - a.count);
+    return [...counts.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
 }
 
 /**
@@ -267,15 +289,15 @@ export function check(options = {}) {
     for (const rule of phrases) {
         const match = String(rule.match || '').toLowerCase();
         if (!match) continue;
-        const allowRe = (rule.allow || []).map((src) => new RegExp(src));
+        const allowRe = (rule.allow || []).map(src => new RegExp(src));
         for (const entry of dict.entries) {
             if (entry.key.startsWith('/')) continue;
             if (!entry.key.toLowerCase().startsWith(match)) continue;
-            if (allowRe.some((re) => re.test(entry.value))) continue;
+            if (allowRe.some(re => re.test(entry.value))) continue;
 
             const normalized = entry.value.replace(/[。．.!！?？:：]+$/, '').trim();
             const prefixMiss = rule.prefix && !normalized.startsWith(rule.prefix);
-            const forbidHit = !prefixMiss && (rule.forbid || []).find((f) => entry.value.includes(f));
+            const forbidHit = !prefixMiss && (rule.forbid || []).find(f => entry.value.includes(f));
             if (!prefixMiss && !forbidHit) continue;
 
             const where = locate(dict, entry.section, entry.key, entry.value);
@@ -300,13 +322,13 @@ export function check(options = {}) {
     for (const rule of bannedRules) {
         const pattern = String(rule.match || '');
         if (!pattern) continue;
-        const allowRe = (rule.allow || []).map((src) => new RegExp(src));
+        const allowRe = (rule.allow || []).map(src => new RegExp(src));
         const keyRe = rule.keyMatch ? new RegExp(rule.keyMatch, 'i') : null;
         for (const entry of dict.entries) {
             if (entry.key.startsWith('/')) continue;
             if (keyRe && !keyRe.test(entry.key)) continue;
             if (!entry.value.includes(pattern)) continue;
-            if (allowRe.some((re) => re.test(entry.value))) continue;
+            if (allowRe.some(re => re.test(entry.value))) continue;
 
             const where = locate(dict, entry.section, entry.key, entry.value);
             violations.push({
@@ -336,7 +358,7 @@ export function check(options = {}) {
                 if (entry.key.startsWith('/')) continue; // 正则条目不是标签
                 if (!re.test(entry.key)) continue;
                 if (labelKeys.has(entry.key)) continue;
-                const hit = term.forbid.find((f) => entry.value.includes(f));
+                const hit = term.forbid.find(f => entry.value.includes(f));
                 if (!hit) continue;
                 const where = locate(dict, entry.section, entry.key, entry.value);
                 sentenceHits.push({
@@ -401,23 +423,23 @@ export function check(options = {}) {
         for (const override of term.overrides || []) {
             const prefix = override.sectionPrefix;
             if (!prefix) continue;
-            const hit = [...dict.ranges.keys()].some((section) => section.startsWith(prefix));
+            const hit = [...dict.ranges.keys()].some(section => section.startsWith(prefix));
             if (!hit) unusedLabels.push({ id: term.id, label: `覆盖前缀 ${prefix}` });
         }
     }
     for (const rule of phrases) {
         const match = String(rule.match || '').toLowerCase();
         if (!match) continue;
-        const hit = dict.entries.some((e) => !e.key.startsWith('/') && e.key.toLowerCase().startsWith(match));
+        const hit = dict.entries.some(e => !e.key.startsWith('/') && e.key.toLowerCase().startsWith(match));
         if (!hit) unusedLabels.push({ id: rule.id, label: `短语前缀 ${rule.match}` });
     }
 
     // 6) 基线核对
-    const fpSet = new Set(violations.filter((v) => v.severity === 'error').map(fingerprint));
-    const blocked = violations.filter((v) => v.severity === 'error' && !baseline.has(fingerprint(v)));
-    const exempted = violations.filter((v) => v.severity === 'error' && baseline.has(fingerprint(v)));
-    const warns = violations.filter((v) => v.severity === 'warn');
-    const stale = [...baseline].filter((fp) => !fpSet.has(fp));
+    const fpSet = new Set(violations.filter(v => v.severity === 'error').map(fingerprint));
+    const blocked = violations.filter(v => v.severity === 'error' && !baseline.has(fingerprint(v)));
+    const exempted = violations.filter(v => v.severity === 'error' && baseline.has(fingerprint(v)));
+    const warns = violations.filter(v => v.severity === 'warn');
+    const stale = [...baseline].filter(fp => !fpSet.has(fp));
 
     return {
         dictPath,
@@ -514,7 +536,7 @@ export function print(result, args = {}) {
     if (result.divergent.length) {
         console.log(`\n⚠ 标签分歧 ${result.divergent.length} 个键（多数派 ≥80%，候选术语）`);
         for (const d of args.all ? result.divergent : result.divergent.slice(0, 10)) {
-            const detail = d.values.map((x) => `${x.value}×${x.count}`).join(' | ');
+            const detail = d.values.map(x => `${x.value}×${x.count}`).join(' | ');
             console.log(`  · ${d.key} (${d.total})  ${detail}`);
         }
         if (!args.all && result.divergent.length > 10) {
@@ -537,7 +559,7 @@ export function print(result, args = {}) {
 
 function writeBaseline(result, args) {
     const file = args.baseline ? path.resolve(args.baseline) : DEFAULTS.baseline;
-    const terms = [...new Set(result.violations.filter((v) => v.severity === 'error').map(fingerprint))].sort();
+    const terms = [...new Set(result.violations.filter(v => v.severity === 'error').map(fingerprint))].sort();
     const data = {
         note: '术语检查的存量豁免清单，由 `node script/check-terms.mjs --update-baseline` 生成。只应随修正而收缩，不应手工新增。',
         terms,
@@ -555,7 +577,9 @@ function main(argv) {
         process.exit(2);
     }
     if (args.help) {
-        console.log('用法: node script/check-terms.mjs [--all] [--update-baseline] [--dict <file>] [--glossary <file>] [--baseline <file>]');
+        console.log(
+            '用法: node script/check-terms.mjs [--all] [--update-baseline] [--dict <file>] [--glossary <file>] [--baseline <file>]',
+        );
         return;
     }
 

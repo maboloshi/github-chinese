@@ -1,11 +1,11 @@
 name: 請求翻譯（繁體中文）
 description: 回報頁面上尚未翻譯的文字，請求補充詞條
-labels: "请求翻译"
+labels: '请求翻译'
 
 body:
   - type: markdown
     attributes:
-      value: "### 歡迎！"
+      value: '### 歡迎！'
   - type: markdown
     attributes:
       value: |
@@ -61,6 +61,6 @@ body:
     attributes:
       label: 插件版本
       description: 請填入插件版本，見原始碼或設定頁中 `@version` 的值。
-      placeholder: "1.9.3"
+      placeholder: '1.9.3'
     validations:
       required: true

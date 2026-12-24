@@ -2,7 +2,7 @@ name: main.user.js version update & sync main(nju.edu).user.js, zh-TW
 on:
   schedule:
     # 每周日的UTC时间16点（北京时间周一凌晨0点）
-    - cron: "0 16 * * 0"
+    - cron: '0 16 * * 0'
   workflow_dispatch:
 
 permissions:
@@ -94,8 +94,8 @@ jobs:
         with:
           token: ${{ steps.generate_token.outputs.token }}
           app-slug: ${{ steps.generate_token.outputs.app-slug }}
-          files: "main.user.js, main(nju.edu).user.js"
-          headline: "main.user.js, main(nju.edu).user.js Update to ${{ steps.main_version.outputs.version }}"
+          files: 'main.user.js, main(nju.edu).user.js'
+          headline: 'main.user.js, main(nju.edu).user.js Update to ${{ steps.main_version.outputs.version }}'
 
   sync_zh_tw:
     runs-on: ubuntu-latest
@@ -153,5 +153,5 @@ jobs:
           token: ${{ steps.generate_token.outputs.token }}
           app-slug: ${{ steps.generate_token.outputs.app-slug }}
           parent-sha: ${{ needs.update_main.outputs.commit-sha }}
-          files: "main_zh-TW.user.js, locals_zh-TW.js"
-          headline: "main_zh-TW.user.js Sync Thesaurus to ${{ steps.TW_version.outputs.version }}"
+          files: 'main_zh-TW.user.js, locals_zh-TW.js'
+          headline: 'main_zh-TW.user.js Sync Thesaurus to ${{ steps.TW_version.outputs.version }}'

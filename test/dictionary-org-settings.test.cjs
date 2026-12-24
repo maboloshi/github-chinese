@@ -25,14 +25,8 @@ function orgPageGroup(pathname) {
 }
 
 test('routes custom properties and issue fields to their org settings dictionaries', () => {
-    assert.equal(
-        orgPageGroup('/organizations/acme/settings/custom-properties'),
-        'settings/custom-properties',
-    );
-    assert.equal(
-        orgPageGroup('/organizations/acme/settings/issue-fields'),
-        'settings/issue-fields',
-    );
+    assert.equal(orgPageGroup('/organizations/acme/settings/custom-properties'), 'settings/custom-properties');
+    assert.equal(orgPageGroup('/organizations/acme/settings/issue-fields'), 'settings/issue-fields');
 
     const customProperties = zh['orgs/settings/custom-properties'];
     const issueFields = zh['orgs/settings/issue-fields'];
@@ -47,15 +41,13 @@ test('routes custom properties and issue fields to their org settings dictionari
         '该仓库尚未设置自定义属性。',
     );
     assert.equal(issueFields.static['Issue fields'], '议题字段');
-    assert.equal(
-        issueFields.static['Manage issue fields for an organization.'],
-        '管理组织的议题字段。',
-    );
+    assert.equal(issueFields.static['Manage issue fields for an organization.'], '管理组织的议题字段。');
     assert.equal(issueFields.static['Member privileges'], '成员权限');
 });
 
 test('reuses Copilot sentences and org settings menu labels', () => {
-    const sentence = 'Choose which repositories Coding agent should be enabled in. Coding agent will only be available where it is enabled for the repository and in the Copilot license policies.';
+    const sentence =
+        'Choose which repositories Coding agent should be enabled in. Coding agent will only be available where it is enabled for the repository and in the Copilot license policies.';
     const copilot = zh['orgs/settings/copilot'];
 
     assert.equal(copilot.static['Enable automatic code review'], '启用自动代码审查');
@@ -110,22 +102,13 @@ test('does not copy fragment keys or the org settings menu onto the wrong pages'
 });
 
 test('routes org rules insights and actions rules insights to dedicated dictionaries', () => {
-    assert.equal(
-        orgPageGroup('/organizations/acme/settings/rules/insights'),
-        'settings/rules/insights',
-    );
+    assert.equal(orgPageGroup('/organizations/acme/settings/rules/insights'), 'settings/rules/insights');
     assert.equal(
         orgPageGroup('/organizations/acme/settings/actions/rules/insights'),
         'settings/actions/rules/insights',
     );
-    assert.equal(
-        orgPageGroup('/organizations/acme/settings/rules'),
-        'settings/rules',
-    );
-    assert.equal(
-        orgPageGroup('/organizations/acme/settings/actions'),
-        'settings/actions',
-    );
+    assert.equal(orgPageGroup('/organizations/acme/settings/rules'), 'settings/rules');
+    assert.equal(orgPageGroup('/organizations/acme/settings/actions'), 'settings/actions');
 
     assert.equal(typeof zh['orgs/settings/rules/insights'], 'object');
     assert.equal(typeof zh['orgs/settings/actions/rules/insights'], 'object');
@@ -159,7 +142,11 @@ test('translates rules insights document titles', () => {
     assert.equal(rulesTitle[0], '规则洞察 · GitHub');
 
     const actionsTitle = zh['orgs/settings/actions/rules/insights'].title.regexp
-        .map(([pattern, replacement]) => ['Actions ruleset insights · GitHub'.replace(pattern, replacement), pattern, replacement])
+        .map(([pattern, replacement]) => [
+            'Actions ruleset insights · GitHub'.replace(pattern, replacement),
+            pattern,
+            replacement,
+        ])
         .find(([title]) => title !== 'Actions ruleset insights · GitHub');
     assert.ok(actionsTitle);
     assert.equal(actionsTitle[0], 'Actions 规则集洞察 · GitHub');
@@ -174,10 +161,7 @@ test('translates rule evaluation results and shares them with actions insights',
     assert.equal(insights['Some rules were bypassed'], '部分规则已被旁路');
     assert.equal(insights['Evaluation timings'], '评估耗时');
     assert.equal(insights['Push rules passed'], '推送规则已通过');
-    assert.equal(
-        insights['The ruleset that ran for this push has changed.'],
-        '本次推送运行的规则集已更改。',
-    );
+    assert.equal(insights['The ruleset that ran for this push has changed.'], '本次推送运行的规则集已更改。');
     assert.equal(actionsInsights['Actions ruleset insights'], 'Actions 规则集洞察');
     assert.equal(actionsInsights['Filter rules insights'], '筛选规则洞察');
 });

@@ -48,10 +48,7 @@ for (const [fileName, localeName, expected] of [
     test(`${fileName} retains the commits menu footer translation`, () => {
         const locale = loadLocale(fileName, localeName);
 
-        assert.equal(
-            locale['repository/commit'].static['View commits for all users'],
-            expected,
-        );
+        assert.equal(locale['repository/commit'].static['View commits for all users'], expected);
     });
 }
 

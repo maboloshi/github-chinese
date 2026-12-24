@@ -4,12 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const runtimeScripts = [
-    'main.user.js',
-    'main(nju.edu).user.js',
-    'main_zh-TW.user.js',
-    'main(greasyfork).user.js',
-];
+const runtimeScripts = ['main.user.js', 'main(nju.edu).user.js', 'main_zh-TW.user.js', 'main(greasyfork).user.js'];
 
 function extractTimeTranslator(source) {
     const start = source.indexOf('function transTimeElement(');

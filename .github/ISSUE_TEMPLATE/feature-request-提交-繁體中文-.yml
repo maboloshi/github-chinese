@@ -1,6 +1,6 @@
 name: 功能請求（繁體中文）
 description: 提出新功能或改進建議
-labels: ["enhancement"]
+labels: ['enhancement']
 
 body:
   - type: markdown
