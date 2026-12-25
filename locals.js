@@ -720,12 +720,18 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
                 "Rich Jupyter Notebook Diffs": "Jupyter Notebook 的丰富差异视图",
                     "Enables rich diffs of Jupyter Notebooks in pull requests": "在拉取请求中启用 Jupyter Notebook 的丰富差异视图",
                     "Note: commenting on rich diff views of notebooks is not yet supported": "注意：尚不支持对 Jupyter Notebook 的丰富差异视图进行评论",
+                "New Issue Timeline": "新版议题时间线",
+                    "Try the new focused issue timeline that keeps comments and key events together. Find issues and pull requests that mention the issue in Mentioned in, and open Activity to search and filter the full issue history.": "尝试全新的议题时间线，它将评论和关键事件汇集在一起。在提及部分查找议题和拉取请求；通过活动面板，则可搜索并筛选完整议题历史记录。",
                 "New Pull Requests Overview": "新版拉取请求概览",
                     "Try the new pull request landing page, which replaces Conversation, and is designed to help you gain context faster and understand what actions you need to take next.": "尝试新版拉取请求页面，取代了对话功能，有助于更快获取信息和理解接下来的任务。",
                 "Semantic issue search": "语义议题搜索",
                     "Find issues using the new semantic search. Enter natural language queries on a repo’s Issues page to discover relevant, semantically-indexed results. You can also combine filters and keywords for traditional searches.": "使用新的语义搜索查找问题。在仓库的问题页面上输入自然语言查询，以发现相关的语义索引结果。您还可以结合过滤器和关键字进行传统搜索。",
                 "New Files Changed Experience": "新版文件更改体验",
                     "Feature enabling the new Files Changed Page": "启用新版更改的文件页",
+                "Pull Request Artifacts": "拉取请求工件",
+                    "Pull requests now have an Artifacts tab, a dedicated place for people, apps, and agents to attach analysis, demos, and other kinds of interactive evidence about a change.": "拉取请求已新增工件页面，为人员、应用和智能体提供了一个专门区域，用于附加有关更改的分析、演示及其他各种交互式证据",
+                    "Artifacts are Markdown or HTML attachments that live on a pull request. Use them to share walkthrough videos, before and after screenshots, architecture diagrams, analysis of test failures, and other evidence helping reviewers understand a change. Each artifact can be tied to a specific commit, so reviewers know exactly which version of the PR it describes.": "附件是指存储在拉取请求中的 Markdown 或 HTML 附件。您可以利用它们分享操作演示视频、修改前后的截图、架构图、测试失败分析以及其他有助于审查者理解该更改的证据。每个附件都可以与特定的提交关联，这样审查者就能确切知道它描述的是拉取请求的哪个版本。",
+                    "People, CI workflows, and agents can publish artifacts. It’s a platform for creating what works for your team, with room for new kinds of interactive artifacts we haven’t imagined yet.": "人员、CI 工作流和智能体都可以发布工件。这是一个供您打造适合团队解决方案的平台，同时还为那些我们尚未想象到的全新交互式工件留有空间。",
                 "New Files Changed Perf Experiment": "新版更改的文件性能优化",
                     "Performance improvement for reviewing large pull requests in the New Files Changed experience. When enabled, the new experience uses virtualization to reduces the number of DOM elements and event listeners the browser has to manage. This can significantly improve memory utilization and the responsiveness of the page.": "这项性能优化针对“新版文件更改体验”中审查大型拉取请求的场景。启用后，新体验将采用虚拟化技术，减少浏览器需要管理的 DOM 元素数量和事件监听器数量，从而显著改善内存占用并提升页面响应速度。",
                     "Note: this features only works when the New Files Changed Experience feature preview is enabled.": "注意：此功能仅在启用“新版文件更改体验”功能预览时才生效。",
@@ -2165,6 +2171,15 @@ defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 -
             "GitHub Education opens doors to new skills, tools, and a collaborative community eager to drive innovation. Join us and build a foundation for your future in technology.": "GitHub 教育为您打开通往新技能、新工具以及渴望推动创新的协作社区的大门。加入我们，为您的技术未来打下基础。",
         "Join GitHub Education": "加入 GitHub 教育",
 
+        // 学术认证即将过期
+            "If you're still eligible,": "如果您仍然符合资格，",
+                "reverify your academic affiliation": "重新认证您的学术背景",
+            "If you're no longer eligible,": "如果您不再符合资格，",
+                "update your payment information": "更新您的支付信息",
+                "to continue using GitHub Pro, or downgrade to GitHub Free.": "继续使用 GitHub 专业版，或降级至 GitHub 免费版。",
+            "If you have any questions, please visit the": "如果您有任何问题，请访问",
+                "GitHub Education Community": "GitHub 教育社区",
+
         // 组织
         // [/You’re an owner of the ([^ ]+) organization!/, "您是 $1 组织的所有者！"],
         // [/Create a repository for ([^ ]+)/, "为 $1 创建仓库"],
@@ -2520,6 +2535,8 @@ defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 -
         [/Switch dashboard: ([^ ]+)/, "切换仪表板：$1"],
         [/(.+)\#(\d+) · Opened by ([^ ]+) ·/, "$1#$2 · 打开者 $3"],
         [/(\d+) characters remaining/, "还可输入 $1 个字符"],
+        // 学术认证过期
+        [/Your GitHub academic discount coupon will expire in (\d+) days?/, "您的 GitHub 学术优惠券将在 $1 天后过期"],
     ],
     "title": {
         "static": {
@@ -5389,6 +5406,7 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
             "You have a current student coupon applied. Find more information on your benefits": "您当前已应用学生优惠券。详情查看",
                 "here": "这里",
             "Start an application": "申请",
+            "Reverify your application": "重新验证申请",
                 "You have not submitted an application for education benefits.": "没有申请",
 
                 "Education Benefits Application": "教育福利申请",
@@ -5412,13 +5430,20 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
 
                         "You have verified the email address": "您已验证邮件",
                         "on your GitHub account. This academic domain is associated with the school": "。该域名属于：",
+                        "on your GitHub account. That academic domain is associated with the school": "。该域名属于：",
                         "Unselect this school": "取消选择此学校",
+                        "Select this school": "选择此学校",
 
                         "Share Location": "位置共享",
                         "Location shared": "位置已共享",
                         "Continue": "继续",
+                        "Error getting location": "获取位置出错",
+                        "Unable to access location": "无法获取位置",
+                            "Permission to access location was denied by a security policy.": "获取位置权限被安全策略拒绝。",
+                            "Make sure location access is allowed in your browser/OS and platform settings. Disable VPN and add-ons, clear cookies/cache, and try a different browser (preferably Chrome). Log out and back in after adjusting settings, then re-apply. If issues persist, try applying from your smartphone using mobile data instead of WiFi.": "确保您的浏览器/系统 和平台设置允许访问位置。关闭 VPN 和扩展，清理 cookies/缓存，或尝试其他浏览器（例如 Chrome）。调整设置后重新登录，然后重新申请。如果仍有问题，尝试在手机上使用移动数据申请而不是 WiFi。",
 
                         "Please select the type of proof you would like to provide *": "请选择您希望提供的证明类型 *",
+                        "Please select the type of academic enrollment proof you would like to provide": "请选择您希望提供的学术证明类型",
                         "1. Dated school ID - Good": "1. 注明日期的学校证件 - 完整",
                         "What is a valid proof of education?": "什么是有效的教育证明？",
                         "Good": "完整",
@@ -9299,6 +9324,14 @@ defineI18nPage(I18N["zh-CN"], "page-new-repo", () => ({// 仓库 - 新建/导入
 
                     "Search licenses": "选择许可证",
                     "No license": "无",
+
+                "Choose hash algorithm": "选择哈希算法",
+                    "Choose how Git identifies objects in this repository. This cannot be changed after creation.": "选择 Git 在此仓库中识别对象的方式，无法在创建后修改。",
+                    // SHA-1
+                        "The default, supported by all Git versions and tools.": "默认，所有 Git 版本和工具均支持。",
+                    // SHA-256
+                        "More secure, but requires Git 2.30 or later and compatible tools.": "更安全，但要求 Git 2.30 及以上和兼容工具。",
+
                 "Connect GitHub Apps": "连接 GitHub 应用",
                     "Connect this repository to apps": "将此仓库连接到",
                     "is subscribed to": "订阅的应用",
@@ -14371,6 +14404,7 @@ defineI18nPage(I18N["zh-CN"], "repository/actions", () => ({ // 仓库 - 操作�
 
         // 复刻仓库操作页面提示
             "Workflows aren't being run on this forked repository": "这个分支仓库并未运行任何工作流。",
+            "Workflows aren’t being run on this forked repository": "这个分支仓库并未运行任何工作流",
             "Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the configured workflows and their expected usage before enabling Actions on this repository.": "因为这个仓库在被分支时含有工作流文件，我们已禁止在此分支上运行它们。在开启此仓库的 Actions 之前，请务必理解配置的工作流及其预期的使用方式。",
             "Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the configured workflows and their expected usage before enabling Actions on this repository. Some GitHub features that depend on Actions may still be able to run.": "因为这个仓库在被分支时含有工作流文件，我们已禁止在此分支上运行它们。在开启此仓库的 Actions 之前，请务必理解配置的工作流及其预期的使用方式。一些依赖于 Actions 的 GitHub 功能可能可以运行。",
             "I understand my workflows, go ahead and enable them": "我已理解我的工作流，可以放心启用它们。",
