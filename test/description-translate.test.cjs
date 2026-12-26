@@ -101,6 +101,7 @@ function loadWatchReactCommits() {
             observe(observeOptions) { options = observeOptions; }
         },
         safe: fn => fn,
+        mountChineseReadme() {},
         mountDescButton: () => { mounts += 1; },
         console: { error() {} },
     });
