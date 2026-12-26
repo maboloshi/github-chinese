@@ -68,6 +68,16 @@ test('仪表板词库收录完整 Copilot 无障碍名称', () => {
     );
 });
 
+test('安全页面词库翻译完整的 detekt 配置错误提示', () => {
+    const entries = loadLocale('locals.js', 'zh-CN')['repository/security'].static;
+
+    assert.equal(entries['Code scanning configuration error'], '代码扫描配置错误');
+    assert.equal(
+        entries['detekt is reporting errors. Check the status page for help.'],
+        'detekt 报告了错误。请查看状态页以获取帮助。',
+    );
+});
+
 test('成就历史区分访问状态、首次赞助和第几次达成里程碑', () => {
     const entries = loadLocale('locals.js', 'zh-CN')['page-profile/achievements'].static;
     assert.equal(entries['inaccessible'], '无法访问');
