@@ -45,7 +45,7 @@ I18N.conf = {
      * 导入仓库 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|advisories(?=\/?$)|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
     rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
@@ -24355,6 +24355,57 @@ defineI18nPage(I18N["zh-CN"], "login/oauth", () => ({ // 应用授权
     ],
 }));
 // I18N["zh-CN"]["installations/new"] = I18N["zh-CN"]["login/oauth"];
+
+defineI18nPage(I18N["zh-CN"], "advisories", () => ({ // 安全公告列表 https://github.com/advisories
+    "title": {
+        "static": {
+            "GitHub Advisory Database · GitHub": "GitHub 安全公告数据库 · GitHub",
+        },
+    },
+    "static": {
+        "GitHub Advisory Database": "GitHub 安全公告数据库",
+        "Security vulnerability database inclusive of CVEs and GitHub originated security advisories from the world of open source software.": "收录开源软件 CVE 和 GitHub 原生安全公告的安全漏洞数据库。",
+        "Filter advisories": "筛选安全公告",
+        "GitHub reviewed advisories": "GitHub 已审核的安全公告",
+        "All reviewed": "所有已审核的公告",
+        "Unreviewed advisories": "未经审核的安全公告",
+        "All unreviewed": "所有未经审核的公告",
+        "Malware advisories": "恶意软件公告",
+        "All malware": "所有恶意软件公告",
+        "CC-BY-4.0 License": "CC-BY-4.0 许可证",
+        "Language support": "语言支持",
+        "About GitHub Advisory Database": "关于 GitHub 安全公告数据库",
+        "Search by CVE/GHSA ID, package, severity, ecosystem, credit…": "按 CVE/GHSA ID、包、严重级别、生态系统、致谢对象搜索…",
+        "advisory": "条安全公告",
+        "advisories": "条安全公告",
+        "Filter options": "筛选选项",
+        "Filter by severity": "按严重级别筛选",
+        "Filter by CWE": "按 CWE 筛选",
+        "Severity": "严重级别",
+        "All severities": "所有严重级别",
+        "Low": "低风险",
+        "Moderate": "中风险",
+        "High": "高风险",
+        "Critical": "严重",
+        "Sort": "排序",
+        "Sort by": "排序依据",
+        "Newest": "最新",
+        "Oldest": "最早",
+        "Recently updated": "最近更新",
+        "Least recently updated": "最早更新",
+        "Uh oh!": "出错了！",
+        "There was an error while loading.": "加载时出错。",
+        "Please reload this page": "请重新加载此页面",
+        "was published": "已发布",
+        "was published for": "涉及的软件包：",
+    },
+    "regexp": [
+        [/^Credited to (.+)$/, "致谢：$1"],
+        [/^Severity: (low|moderate|high|critical)$/, function (all, level) {
+            return "严重级别：" + { low: "低风险", moderate: "中风险", high: "高风险", critical: "严重" }[level];
+        }],
+    ],
+}));
 
 defineI18nPage(I18N["zh-CN"], "explore", () => ({ // 探索页面
     "static": { // 静态翻译
