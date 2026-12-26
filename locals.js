@@ -121,6 +121,7 @@ I18N.conf = {
             '.cm-line',
         ],
         '*': [
+            'CODE', 'PRE', // 代码区域内异步添加的节点同样不应翻译（#700）
             '.highlight',
             '.notranslate',
             '[translate="no"]',

@@ -9,6 +9,8 @@ const localeFiles = [
 ];
 
 const globalTranslationSkipSelectors = [
+    'CODE',
+    'PRE',
     '.highlight',
     '.notranslate',
     '[translate="no"]',
