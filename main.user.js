@@ -180,7 +180,11 @@
         setupInitTrans();
         setupUrlChangeListener();
         setupTurboEvents();
-        document.addEventListener('turbo:before-cache', restoreReadme);
+        document.addEventListener('turbo:before-cache', () => {
+            // 恢复原文也会产生 DOM 变化，缓存快照前不能让观察器重新挂载。
+            State.cachingReadme = true;
+            restoreReadme();
+        });
     }
 
     /**
@@ -387,7 +391,7 @@
     }
 
     function mountChineseReadme() {
-        if (!readmeView && !State.featureSet.enable_chineseReadme) return;
+        if (State.cachingReadme || (!readmeView && !State.featureSet.enable_chineseReadme)) return;
         const path = window.location.pathname;
         if (readmeView && (!State.featureSet.enable_chineseReadme ||
             readmeView.path !== path || !readmeView.current.isConnected)) restoreReadme();
@@ -499,6 +503,7 @@
         if (!document.body) return;
 
         State.currentURL = window.location.href;
+        State.cachingReadme = false;
         updatePageConfig(reason);
 
         // before-render 已经挂好的观察器直接沿用；没有页面配置时也要挂上
