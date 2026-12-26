@@ -5474,6 +5474,8 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
 defineI18nPage(I18N["zh-CN"], "settings/emails", () => ({ // 设置 - 电子邮箱
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
+        "We sent a verification email to": "我们已发送验证邮件至",
+        ". Please follow the instructions in it.": "。请按照邮件中的说明完成验证。",
         "Connected to Google": "已关联 Google",
         "Disconnect from Google": "解除与 Google 的关联",
         "Select email to become primary": "选择主电子邮箱",
@@ -5503,7 +5505,6 @@ defineI18nPage(I18N["zh-CN"], "settings/emails", () => ({ // 设置 - 电子邮�
             "Add email address": "添加电子邮箱",
                 "Email address": "电子邮箱",
                     // 顶部提醒
-                        // [/We sent a verification email to ([^@]+@[^\s]+)\. Please follow the instructions in it\./, "我们已向 $1 发送了验证邮件，请登录邮箱已完成验证。"],
 
             "Primary email address": "主电子邮箱",
                 "Select an email to be used for account-related notifications and can be used for password reset.": "选择用于账户相关通知的电子邮件地址，并可用于密码重置。",
@@ -5556,7 +5557,7 @@ defineI18nPage(I18N["zh-CN"], "settings/emails", () => ({ // 设置 - 电子邮�
     "regexp": [ // 正则翻译
         [/Emails you can use to sign in to your account. Your emails will not be used as the 'from' address for web-based Git operations, e.g. edits and merges. All web-based Git operations will be linked to ([^@]+@users.noreply.github.com)./, "可用于登录账户的电子邮箱。该邮箱不会用作基于网页的 Git 操作（如编辑和合并）的 “发件人” 地址。所有基于网页的 Git 操作都将关联至 $1。"],
         [/Manage email/, "管理邮箱地址"],
-        [/We sent a verification email to ([^@]+@[^\s]+)\. Please follow the instructions in it\./, "我们已向 $1 发送了验证邮件，请登录邮箱已完成验证。"],
+        [/^We sent a verification email to ([^\s@]+@[^\s@]+)\. Please follow the instructions in it\.$/, "我们已向 $1 发送验证邮件，请按照邮件中的说明完成验证。"],
         [/Your primary email was changed to ([^@]+@[^\n]+)\./, "您的主电子邮箱已更改为 $1"],
         [/Subscription preferences for ([^@]+@[^\n]+)/, "$1 的订阅偏好"],
         [/Removed email ([^@]+@[^\n]+) from your account./, "已将邮箱 $1 从您的账户中移除。"],
