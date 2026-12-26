@@ -120,6 +120,7 @@
     const State = {
         // 功能开关
         featureSet: {
+            enable_chineseReadme: GM_getValue("enable_chineseReadme", false),
             enable_RegExp: GM_getValue("enable_RegExp", true),
             enable_transDesc: GM_getValue("enable_transDesc", true),
             enable_missedTerms: GM_getValue("enable_missedTerms", false),
@@ -179,6 +180,11 @@
         setupInitTrans();
         setupUrlChangeListener();
         setupTurboEvents();
+        document.addEventListener('turbo:before-cache', () => {
+            // 恢复原文也会产生 DOM 变化，缓存快照前不能让观察器重新挂载。
+            State.cachingReadme = true;
+            restoreReadme();
+        });
     }
 
     /**
@@ -341,6 +347,115 @@
         transDesc(descSelector);
     }
 
+    // 只读取当前仓库、当前分支中明确标记为简体中文的 README。
+    function findChineseReadme(article, repo, ref, files) {
+        const prefix = '/' + repo + '/blob/';
+        const chinese = /^readme[._-](?:zh(?:[._-](?:cn|hans))?|cn)\.(?:md|markdown)$/i;
+        const links = article.querySelectorAll('a[href]');
+        for (const link of links) {
+            let url, path;
+            try {
+                url = new URL(link.getAttribute('href'), window.location.href);
+                path = decodeURI(url.pathname);
+            } catch {
+                continue;
+            }
+            if (url.origin !== window.location.origin || url.username || url.password) continue;
+            if (!path.toLowerCase().startsWith(prefix) ||
+                !path.slice(prefix.length).startsWith(ref + '/')) continue;
+            if (chinese.test(path.split('/').pop())) return url.pathname;
+        }
+        // 无语言链接时只查已加载的根目录文件树，不探测猜测的文件名。
+        const candidates = files.filter(item => item.contentType === 'file' && chinese.test(item.name));
+        const file = candidates.find(item => /cn|hans/i.test(item.name)) || candidates[0];
+        return file ? prefix + ref.split('/').map(encodeURIComponent).join('/') + '/' + file.name : null;
+    }
+
+    function isChineseReadme(article) {
+        // 排除语言切换链接、示例代码和徽章，只判断正文。
+        const copy = article.cloneNode(true);
+        copy.querySelectorAll('a, pre, code, svg').forEach(node => node.remove());
+        const sample = copy.textContent.replace(/\s/g, '').slice(0, 1500);
+        const han = sample.match(/\p{Script=Han}/gu)?.length || 0;
+        return han > 0 && han >= sample.length * 0.12;
+    }
+
+    let readmeView = null;
+    function restoreReadme() {
+        if (!readmeView) return;
+        const { controller, button, original, translated } = readmeView;
+        readmeView = null;
+        controller.abort();
+        button.remove();
+        if (translated?.isConnected) translated.replaceWith(original);
+    }
+
+    function mountChineseReadme() {
+        if (State.cachingReadme || (!readmeView && !State.featureSet.enable_chineseReadme)) return;
+        const path = window.location.pathname;
+        if (readmeView && (!State.featureSet.enable_chineseReadme ||
+            readmeView.path !== path || !readmeView.current.isConnected)) restoreReadme();
+        if (readmeView || !State.featureSet.enable_chineseReadme || window.location.hostname !== 'github.com') return;
+        if (!['repository', 'repository/tree'].includes(State.pageConfig?.currentPageType)) return;
+
+        const app = document.querySelector('react-app[app-name="code-view"]');
+        const article = app?.querySelector('article.markdown-body[itemprop="text"]');
+        const data = app?.querySelector('script[data-target="react-app.embeddedData"]');
+        if (!article || !data) return;
+        const route = JSON.parse(data.textContent).payload?.codeViewRepoRoute;
+        const repo = readRepositoryNwo();
+        const ref = route?.refInfo?.name;
+        const root = decodeURI(path).replace(/\/$/, '');
+        if (!repo || !ref || route.path !== '/' ||
+            (root.toLowerCase() !== '/' + repo &&
+             root.toLowerCase() !== '/' + repo + '/tree/' + ref.toLowerCase())) return;
+        const overview = route.overview?.overviewFiles;
+        if (overview && (overview[0]?.preferredFileType !== 'readme' ||
+            /[._-](?:zh|cn|tw|hant|hans)[._-]/i.test(overview[0].path))) return;
+        if (window.location.hash.endsWith('-ov-file') && window.location.hash !== '#readme-ov-file') return;
+        if (isChineseReadme(article)) return;
+        const url = findChineseReadme(article, repo, ref, route.tree?.items || []);
+        if (!url) return;
+
+        const key = 'chineseReadme:' + repo;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-sm mb-2 notranslate';
+        const controller = new AbortController();
+        const view = { path, button, controller, original: article, current: article };
+        readmeView = view;
+
+        async function show(chinese, remember) {
+            button.disabled = true;
+            try {
+                if (chinese && !view.translated) {
+                    // 复用 GitHub 同源 blob 页面已渲染的 Markdown，保留相对资源、主题图片和提示块。
+                    const response = await fetch(url, { mode: 'same-origin', redirect: 'error', signal: controller.signal });
+                    if (!response.ok) throw new Error('README 加载失败');
+                    const template = document.createElement('template');
+                    template.innerHTML = await response.text();
+                    const rendered = template.content.querySelector('react-app[app-name="code-view"] article.markdown-body[itemprop="text"]');
+                    if (!rendered) throw new Error('未找到 README 正文');
+                    view.translated = rendered;
+                }
+                if (view !== readmeView || !view.current.isConnected || path !== window.location.pathname) return;
+                const next = chinese ? view.translated : article;
+                if (view.current !== next) view.current.replaceWith(next);
+                view.current = next;
+                button.textContent = chinese ? '查看原文' : '简体中文';
+                if (!button.isConnected) next.before(button);
+                if (remember) GM_setValue(key, chinese);
+            } catch {
+                // 网络失败、登录跳转或无预览时保留原文，不改用户偏好。
+                if (view === readmeView && button.isConnected) button.textContent = '重试加载简体中文';
+            } finally {
+                button.disabled = false;
+            }
+        }
+        button.addEventListener('click', () => show(view.current === article, true));
+        show(GM_getValue(key, true), false);
+    }
+
     /**
      * React 提交之后补挂描述翻译按钮。
      *
@@ -357,6 +472,7 @@
             // 且该组合下 buffered 被忽略；只有单个 type 才能回放注册前的 mark。
             new PerformanceObserver((list) => {
                 if (list.getEntries().some(entry => entry.name.startsWith('react-root:commit:'))) {
+                    safe(mountChineseReadme, '中文自述')();
                     safe(mountDescButton, '描述翻译')();
                 }
             }).observe({ type: 'mark', buffered: true });
@@ -387,12 +503,14 @@
         if (!document.body) return;
 
         State.currentURL = window.location.href;
+        State.cachingReadme = false;
         updatePageConfig(reason);
 
         // before-render 已经挂好的观察器直接沿用；没有页面配置时也要挂上
         const preAttached = State.observedBody === document.body && !!State.mutationObserver;
         if (!preAttached) setupMutationObserver();
 
+        safe(mountChineseReadme, '中文自述')();
         const pageConfig = State.pageConfig;
         if (!pageConfig) return;
 
@@ -685,6 +803,9 @@
 
         try {
             processMutations(batch);
+            if (State.featureSet.enable_chineseReadme && batchAddedDesc(batch, 'article.markdown-body')) {
+                safe(mountChineseReadme, '中文自述')();
+            }
 
             // 只有仓库首页会渲染 About 浮层；gist 等页面在载入时挂载即可
             if (State.pageConfig.currentPageType === 'repository' &&
@@ -1529,6 +1650,11 @@
      */
     function setupMenuCommands() {
         const menuConfigs = [
+            {
+                label: "优先显示仓库简体中文 README",
+                key: "enable_chineseReadme",
+                callback: safe(mountChineseReadme, '中文自述')
+            },
             {
                 label: "正则功能",
                 key: "enable_RegExp",
