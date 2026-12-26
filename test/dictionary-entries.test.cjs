@@ -72,6 +72,9 @@ test('安全页面词库翻译完整的 detekt 配置错误提示', () => {
     const entries = loadLocale('locals.js', 'zh-CN')['repository/security'].static;
 
     assert.equal(entries['Code scanning configuration error'], '代码扫描配置错误');
+    assert.equal(entries['Code scanning configuratierror'], '代码扫描配置错误');
+    assert.equal(entries['detekt is reporting errors.'], 'detekt 报告了错误。');
+    assert.equal(entries['detekt is reporting errors. Check the'], 'detekt 报告了错误。检查');
     assert.equal(
         entries['detekt is reporting errors. Check the status page for help.'],
         'detekt 报告了错误。请查看状态页以获取帮助。',
