@@ -425,6 +425,10 @@
         const view = { path, button, controller, original: article, current: article };
         readmeView = view;
 
+        function isCurrentView() {
+            return view === readmeView && view.current.isConnected && path === window.location.pathname;
+        }
+
         async function show(chinese, remember) {
             button.disabled = true;
             try {
@@ -438,7 +442,7 @@
                     if (!rendered) throw new Error('未找到 README 正文');
                     view.translated = rendered;
                 }
-                if (view !== readmeView || !view.current.isConnected || path !== window.location.pathname) return;
+                if (!isCurrentView()) return;
                 const next = chinese ? view.translated : article;
                 if (view.current !== next) view.current.replaceWith(next);
                 view.current = next;
@@ -447,7 +451,9 @@
                 if (remember) GM_setValue(key, chinese);
             } catch {
                 // 网络失败、登录跳转或无预览时保留原文，不改用户偏好。
-                if (view === readmeView && button.isConnected) button.textContent = '重试加载简体中文';
+                if (!isCurrentView()) return;
+                button.textContent = '重试加载简体中文';
+                if (!button.isConnected) view.current.before(button);
             } finally {
                 button.disabled = false;
             }
