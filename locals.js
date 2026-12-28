@@ -11602,6 +11602,7 @@ defineI18nPage(I18N["zh-CN"], "repository/pull", () => ({ // 仓库 - 某个拉�
                 "Expand checks": "展开检查",
                 "Collapse checks": "折叠检查",
                 "Merging is currently blocked. Click to view details in the merge panel.": "当前无法合并。点击可在合并面板中查看详情。",
+                "Reviewers have requested changes. Click to view details in the merge panel.": "审查者要求更改。点击可在合并面板中查看详情。",
                 "merge conflicts": "合并冲突",
                 "Resolve the": "请解决",
                 "before this can merge.": "后再合并。",
