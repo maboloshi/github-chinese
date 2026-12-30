@@ -5472,6 +5472,7 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
                 "Application Type:": "申请类型：",
 
             "Approved": "已批准",
+            "Verified (benefits available)": "已验证（福利可用）",
                 // 等待
                     "Coupon applied": "优惠券已应用",
                     "Expires in almost 2 years": "有效期大约 2年",
@@ -5486,6 +5487,12 @@ defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置
                     "Please visit the": "请访问",
                     "Developer Pack": "开发者包",
                     "page to view your benefits.": "页面查看您的权益。",
+                "Congratulations!": "恭喜！",
+                    "Your academic benefits, including Partner offers, are now available.": "您的学术权益（包括合作伙伴优惠）现已开放。",
+                    "You can access Student Developer Pack offers": "您可以访问学生开发包在",
+                    "and redeem Copilot via the": "并兑换 Copilot 通过",
+                    "Copilot sign-up page": "Copilot 注册页",
+                    "We can't wait to see what you build with GitHub!": "我们非常期待看到您用 GitHub 创造什么！",
                 "Your benefits will expire on": "您的福利过期时间：",
             "Loading details": "加载详情",
             "Revoked": "撤销",
