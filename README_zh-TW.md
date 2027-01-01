@@ -227,7 +227,7 @@ Via（Android）       | 內置管理器
 
 #### v1.7.9 (2022-07-17)
 
-GitHub 的 ajax 載入方式逐步從 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切換到 [hotwired/turbo](turbo.hotwired.dev), 導致已有的動態監測方式逐步失效
+GitHub 的 ajax 載入方式逐步從 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切換到 [hotwired/turbo](https://turbo.hotwired.dev/), 導致已有的動態監測方式逐步失效
 
 目前, 通過以下修復:
 
