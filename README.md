@@ -59,10 +59,11 @@
 浏览器类型           | 支持的脚本管理器
 :------------------: | :---------------:
 Chrome / Chromium 内核 | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
-Safari（全平台）     | [Tampermonkey][Tampermonkey], [Macaque][Macaque], [Stay][Stay]
-Firefox / Gecko 内核   | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
-Via（Android）       | 内置管理器
-VS Code 集成浏览器  |
+Safari（全平台）| [Tampermonkey][Tampermonkey], [Macaque][Macaque], [Stay][Stay]
+Firefox / Gecko 内核 | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
+Via（Android）| 内置管理器
+LibWeb（Ladybird）| [Tampermonkey][Tampermonkey]
+VS Code 集成浏览器 | [请参考扩展的自述文件](vscode-extension/README.md)
 
 ## 💻 安装指南
 
@@ -74,6 +75,7 @@ VS Code 集成浏览器  |
     1. 务必开启 “扩展程序” 管理中的 **“开发者模式”**[^1]
     1. 务必开启 “扩展程序” 管理中脚本管理器扩展的 **“允许运行用户脚本”**
     1. 具体可参考 [Tampermonkey 官方指引](https://www.tampermonkey.net/faq.php#Q209)
+1. **Ladybird 瓢虫浏览器：** 此浏览器的扩展安装方法可以参考 [蓝点网的这篇文章](https://ourl.co/156299) 或 询问 AI
 1. 选择安装源：
     - [GitHub 源【开发版】][main.user.js]
     - [南大镜像源【开发版】][main(nju.edu).user.js]
@@ -271,7 +273,7 @@ VS Code 集成浏览器  |
 
 #### v1.7.9 (2022-07-17)
 
-GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](turbo.hotwired.dev), 导致已有的动态监测方式逐步失效
+GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](https://turbo.hotwired.dev/), 导致已有的动态监测方式逐步失效
 
 目前, 通过以下修复:
 
