@@ -271,7 +271,7 @@ VS Code 集成浏览器  |
 
 #### v1.7.9 (2022-07-17)
 
-GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](turbo.hotwired.dev), 导致已有的动态监测方式逐步失效
+GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](https://turbo.hotwired.dev/), 导致已有的动态监测方式逐步失效
 
 目前, 通过以下修复:
 
