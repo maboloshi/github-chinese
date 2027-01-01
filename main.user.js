@@ -848,14 +848,29 @@
     function traverseNode(rootNode) {
         const start = performance.now();
 
+        // 忽略选择器在遍历期间不变，提到过滤器外，避免每个节点都读一遍配置
+        const ignoreSelectors = State.pageConfig.ignoreSelectors;
+
+        const isElementRoot = rootNode.nodeType === Node.ELEMENT_NODE;
+        const isTextRoot = rootNode.nodeType === Node.TEXT_NODE;
+        const contextElement = isElementRoot ? rootNode : (isTextRoot ? rootNode.parentElement : null);
+        // TreeWalker 不访问 rootNode 本身，入口处补查自身及祖先
+        if (contextElement) {
+            if (ignoreSelectors && contextElement.closest?.(ignoreSelectors)) return;
+            for (let ancestor = contextElement; ancestor; ancestor = ancestor.parentElement) {
+                if (isBreadcrumbIdentifierLink(ancestor)) return;
+            }
+        }
+
         // 文本节点直接处理
-        if (rootNode.nodeType === Node.TEXT_NODE) {
+        if (isTextRoot) {
             handleTextNode(rootNode);
             return;
         }
 
-        // 忽略选择器在遍历期间不变，提到过滤器外，避免每个节点都读一遍配置
-        const ignoreSelectors = State.pageConfig.ignoreSelectors;
+        if (isElementRoot) {
+            handleElementNode(rootNode);
+        }
 
         // 创建TreeWalker遍历节点树
         const treeWalker = document.createTreeWalker(
