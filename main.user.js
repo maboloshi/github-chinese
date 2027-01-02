@@ -782,18 +782,39 @@
         return !!(ignoredSelectors && element.closest?.(ignoredSelectors));
     }
 
+    /**
+     * 判断 characterData 文本变更是否需要重新翻译。
+     *
+     * 页面未加入 characterDataPage 时，仍放行语义化交互浮层（全局导航侧边栏、
+     * 用户头像菜单、下拉菜单、悬浮提示）内的文本节点原地更新，避免 React 在浮层内
+     * 原地回写或切换文案（如用户菜单的 Try Enterprise、侧边栏搜索切换提示 Close search）
+     * 时回退为英文；同时按 ignoreSelectors 兜底，避免触及浮层内的代码、按键或用户正文。
+     * @param {Node} node - 发生文本变更的节点
+     * @returns {boolean}
+     */
+    function shouldProcessCharacterData(node) {
+        if (State.pageConfig?.characterData) return true;
+
+        const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+        if (!element) return false;
+
+        const ignoredSelectors = State.pageConfig?.ignoreSelectors;
+        if (ignoredSelectors && element.closest?.(ignoredSelectors)) return false;
+
+        return !!element.closest?.('[role="dialog"], [role="menu"], [role="tooltip"]');
+    }
+
     function processMutations(mutations) {
-        const { characterData } = State.pageConfig;
         const nodesToProcess = new Set();
         const collect = node => {
             if (!shouldIgnoreMutationNode(node)) nodesToProcess.add(node);
         };
 
-        // 收集需要处理的节点：新增节点、变化的属性、文本变化（页面开启时）
+        // 收集需要处理的节点：新增节点、变化的属性、文本变化（页面开启或交互浮层内）
         for (const { target, addedNodes, type } of mutations) {
             if (type === 'childList') {
                 for (const node of addedNodes) collect(node);
-            } else if (type === 'attributes' || (type === 'characterData' && characterData)) {
+            } else if (type === 'attributes' || (type === 'characterData' && shouldProcessCharacterData(target))) {
                 collect(target);
             }
         }
