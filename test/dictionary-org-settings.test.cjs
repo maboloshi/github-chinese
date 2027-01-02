@@ -95,7 +95,15 @@ test('keeps existing org settings routes on their current dictionaries', () => {
         assert.equal(orgPageGroup(pathname), group, pathname);
     }
 
-    assert.equal(zh['orgs/settings/rules/dashboard'], undefined);
+    assert.equal(typeof zh['orgs/settings/rules/dashboard'], 'object');
+    assert.equal(orgPageGroup('/organizations/acme/settings/rules/dashboard'), 'settings/rules/dashboard');
+    assert.equal(orgPageGroup('/organizations/acme/settings/licensing'), 'settings/licensing');
+    assert.equal(orgPageGroup('/organizations/acme/settings/org_roles'), 'settings/org_roles');
+    assert.equal(orgPageGroup('/organizations/acme/settings/org_role_assignments'), 'settings/org_role_assignments');
+    assert.equal(orgPageGroup('/organizations/acme/settings/code-quality'), 'settings/code-quality');
+    assert.equal(orgPageGroup('/organizations/acme/settings/compliance'), 'settings/compliance');
+    assert.equal(orgPageGroup('/organizations/acme/settings/personal-access-tokens'), 'settings/personal-access-tokens');
+    assert.equal(orgPageGroup('/organizations/acme/settings/personal-access-token-requests'), 'settings/personal-access-token-requests');
 });
 
 test('does not copy fragment keys or the org settings menu onto the wrong pages', () => {
