@@ -105,6 +105,8 @@ function loadRuntime(fileName, { urlchange = false, supported = true, loading = 
         handleElementNode() {},
         transTitle() { work.title++; },
         transBySelector() { work.selector++; },
+        mountChineseReadme() {},
+        restoreReadme() {},
         transDesc() { work.description++; },
     });
     // 执行生产代码里的声明：注册、遍历、变更处理都必须是真的那一份
