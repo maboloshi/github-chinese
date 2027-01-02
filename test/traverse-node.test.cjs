@@ -125,3 +125,22 @@ test('Case C: characterData mutation on text node inside ignored <code> skips tr
     rt.processMutations([{ type: 'characterData', target: text, addedNodes: [] }]);
     assert.equal(text.data, 'Issues');
 });
+
+test('Case D: element root inside ignored ancestor skips translation', () => {
+    const rt = createRuntime();
+    const code = rt.body.appendChild(el('CODE'));
+    const span = code.appendChild(el('SPAN'));
+    const text = span.appendChild(txt('Issues'));
+    rt.processMutations([{ type: 'childList', target: code, addedNodes: [span] }]);
+    assert.equal(text.data, 'Issues');
+});
+
+test('Case E: element root inside breadcrumb identifier link skips translation', () => {
+    const rt = createRuntime();
+    const nav = rt.body.appendChild(el('NAV', { attrs: { 'data-component': 'Breadcrumbs' } }));
+    const link = nav.appendChild(el('A', { pathname: '/acme/project' }));
+    const span = link.appendChild(el('SPAN'));
+    const text = span.appendChild(txt('Issues'));
+    rt.processMutations([{ type: 'childList', target: link, addedNodes: [span] }]);
+    assert.equal(text.data, 'Issues');
+});
