@@ -90,6 +90,11 @@ VS Code 集成浏览器 | [请参考扩展的自述文件](vscode-extension/READ
 > - 🚀 开发版：实时更新，每周五自动更新词库
 > - 🛡️ 稳定版：每周一同步开发版词库，更稳定
 
+> [!TIP]
+> **安装后没有汉化 / 弹出「词库文件 locals.js 未加载」？**
+> - 通常是脚本管理器拉取 `raw.githubusercontent.com` 的 `@require` 词库失败（网络问题，与浏览器无关，见 [#514](https://github.com/maboloshi/github-chinese/issues/514)）。请改用[南大镜像源【开发版】][main(nju.edu).user.js] 或 [GreasyFork 源【稳定版】][main(greasyfork).user.js] 重新安装；仍无效时，按下方「若无效」在 Tampermonkey 中开启 `外部(@require 和 @resource)`。
+> - Safari 无需任何专属修改；自行修改脚本时不要加 `@sandbox DOM`（该注入方式会被 GitHub 的 CSP 拦截，脚本完全不执行且无提示）。
+
 ### VS Code 集成浏览器
 
 请参考[扩展的自述文件](vscode-extension/README.md)。
