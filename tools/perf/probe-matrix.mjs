@@ -14,7 +14,9 @@
 
 import { resolve } from 'node:path';
 
-const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(new URL('./lib/cdp.mjs', import.meta.url));
+const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(
+    new URL('./lib/cdp.mjs', import.meta.url)
+);
 const { installHarness, uninstallHarness } = await import(new URL('./lib/instrument.mjs', import.meta.url));
 
 const args = process.argv.slice(2);
@@ -137,17 +139,28 @@ const press = async (x, y) => {
     await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
 };
 const escape = async () => {
-    await session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-    await session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await session.send('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Escape',
+        code: 'Escape',
+        windowsVirtualKeyCode: 27,
+    });
+    await session.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Escape',
+        code: 'Escape',
+        windowsVirtualKeyCode: 27,
+    });
 };
-const clickHref = href => session.evaluate(
-    `(() => {
+const clickHref = href =>
+    session.evaluate(
+        `(() => {
         const list = [...document.querySelectorAll('a[href="${href}"]')].filter(a => a.getBoundingClientRect().width);
         if (!list.length) return 'no-link';
         list[0].click();
         return (list[0].textContent || '').trim().slice(0, 18);
     })()`,
-);
+    );
 const waitPath = async (expected, timeoutMs = 6000) => {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
@@ -170,7 +183,9 @@ if (!INTERACTIONS_ONLY) {
         await sleep(SETTLE);
         const s = await read();
         baselines[name] = s;
-        console.log(`${name.padEnd(14)} ${s.path.padEnd(30)} header=${String(s.header).padStart(3)} 正文=${String(s.body).padStart(4)} 可交互=${String(s.interactive).padStart(4)}`);
+        console.log(
+            `${name.padEnd(14)} ${s.path.padEnd(30)} header=${String(s.header).padStart(3)} 正文=${String(s.body).padStart(4)} 可交互=${String(s.interactive).padStart(4)}`,
+        );
     }
 }
 
@@ -197,7 +212,7 @@ const navCase = async (label, { start, expect, action }) => {
         await sleep(SETTLE);
         const after = await read();
         const changed = after.path !== before.path;
-        const kind = !changed ? 'no-op' : (after.sentinel === before.sentinel ? 'turbo' : 'reload');
+        const kind = !changed ? 'no-op' : after.sentinel === before.sentinel ? 'turbo' : 'reload';
         attempts.push({
             kind,
             triggered,
@@ -218,56 +233,87 @@ const navCase = async (label, { start, expect, action }) => {
     const row = { label, expect, attempts, best, baseline };
     navResults.push(row);
     console.log(
-        `${label}\n  判定: ${attempts.map(a => a.kind).join(' / ')}  到达=${best.path}`
-        + `  正文叶子=${best.body}/${baseline}（${Math.round(100 * best.body / baseline)}%）`
-        + `  弹层叶子=${best.portalCjk}`
-        + `\n  驱动增量=${JSON.stringify(best.driver)} 遍历节点+${best.treeDelta}`
-        + `  Turbo=${JSON.stringify(best.turbo.slice(0, 3))}`
-        + (best.errors.length ? `\n  错误=${JSON.stringify(best.errors)}` : ''),
+        `${label}\n  判定: ${attempts.map(a => a.kind).join(' / ')}  到达=${best.path}` +
+            `  正文叶子=${best.body}/${baseline}（${Math.round((100 * best.body) / baseline)}%）` +
+            `  弹层叶子=${best.portalCjk}` +
+            `\n  驱动增量=${JSON.stringify(best.driver)} 遍历节点+${best.treeDelta}` +
+            `  Turbo=${JSON.stringify(best.turbo.slice(0, 3))}` +
+            (best.errors.length ? `\n  错误=${JSON.stringify(best.errors)}` : ''),
     );
 };
 
 if (!INTERACTIONS_ONLY) {
-await navCase('B1. 整页加载（对照）', {
-    start: TARGETS.repo, expect: 'issues',
-    action: async () => { await openPage(session, TARGETS.issues); return 'Page.navigate'; },
-});
-await navCase('B2. 原地刷新', {
-    start: TARGETS.issues, expect: 'issues',
-    action: async () => { await session.send('Page.reload'); return 'Page.reload'; },
-});
-await navCase('B3. Turbo 标签点击（仓库导航「议题」）', {
-    start: TARGETS.repo, expect: 'issues',
-    action: () => clickHref(`${REPO}/issues`),
-});
-await navCase('B4. Turbo 标签点击（仓库导航「拉取请求」）', {
-    start: TARGETS.repo, expect: 'pulls',
-    action: () => clickHref(`${REPO}/pulls`),
-});
-await navCase('B5. 全局导航点击（「议题」）', {
-    start: TARGETS.repo, expect: 'issues',
-    action: () => clickHref('https://github.com/issues'),
-});
-await navCase('B6. Turbo.visit 直接跳转', {
-    start: TARGETS.repo, expect: 'pulls',
-    action: () => session.evaluate(`(() => { window.Turbo.visit('${REPO}/pulls'); return 'Turbo.visit'; })()`),
-});
-await navCase('B7. 后退（先 Turbo 去 issues 再 back）', {
-    start: TARGETS.repo, expect: 'repo',
-    action: async () => { const r = await clickHref(`${REPO}/issues`); await sleep(2500); await session.evaluate('history.back()'); return `${r} + back`; },
-});
-await navCase('B8. 前进（去 issues、back、forward）', {
-    start: TARGETS.repo, expect: 'issues',
-    action: async () => { await clickHref(`${REPO}/issues`); await sleep(2500); await session.evaluate('history.back()'); await sleep(2500); await session.evaluate('history.forward()'); return 'forward'; },
-});
-await navCase('B9. 只改 hash', {
-    start: TARGETS.repo, expect: 'repo',
-    action: () => session.evaluate(`(() => { location.hash = '#readme'; return 'hash'; })()`),
-});
-await navCase('B10. 只 pushState（内容不变）', {
-    start: TARGETS.repo, expect: 'repo',
-    action: () => session.evaluate(`(() => { history.pushState({}, '', '${REPO}?tab=readme-ov-file'); return 'pushState'; })()`),
-});
+    await navCase('B1. 整页加载（对照）', {
+        start: TARGETS.repo,
+        expect: 'issues',
+        action: async () => {
+            await openPage(session, TARGETS.issues);
+            return 'Page.navigate';
+        },
+    });
+    await navCase('B2. 原地刷新', {
+        start: TARGETS.issues,
+        expect: 'issues',
+        action: async () => {
+            await session.send('Page.reload');
+            return 'Page.reload';
+        },
+    });
+    await navCase('B3. Turbo 标签点击（仓库导航「议题」）', {
+        start: TARGETS.repo,
+        expect: 'issues',
+        action: () => clickHref(`${REPO}/issues`),
+    });
+    await navCase('B4. Turbo 标签点击（仓库导航「拉取请求」）', {
+        start: TARGETS.repo,
+        expect: 'pulls',
+        action: () => clickHref(`${REPO}/pulls`),
+    });
+    await navCase('B5. 全局导航点击（「议题」）', {
+        start: TARGETS.repo,
+        expect: 'issues',
+        action: () => clickHref('https://github.com/issues'),
+    });
+    await navCase('B6. Turbo.visit 直接跳转', {
+        start: TARGETS.repo,
+        expect: 'pulls',
+        action: () => session.evaluate(`(() => { window.Turbo.visit('${REPO}/pulls'); return 'Turbo.visit'; })()`),
+    });
+    await navCase('B7. 后退（先 Turbo 去 issues 再 back）', {
+        start: TARGETS.repo,
+        expect: 'repo',
+        action: async () => {
+            const r = await clickHref(`${REPO}/issues`);
+            await sleep(2500);
+            await session.evaluate('history.back()');
+            return `${r} + back`;
+        },
+    });
+    await navCase('B8. 前进（去 issues、back、forward）', {
+        start: TARGETS.repo,
+        expect: 'issues',
+        action: async () => {
+            await clickHref(`${REPO}/issues`);
+            await sleep(2500);
+            await session.evaluate('history.back()');
+            await sleep(2500);
+            await session.evaluate('history.forward()');
+            return 'forward';
+        },
+    });
+    await navCase('B9. 只改 hash', {
+        start: TARGETS.repo,
+        expect: 'repo',
+        action: () => session.evaluate(`(() => { location.hash = '#readme'; return 'hash'; })()`),
+    });
+    await navCase('B10. 只 pushState（内容不变）', {
+        start: TARGETS.repo,
+        expect: 'repo',
+        action: () =>
+            session.evaluate(
+                `(() => { history.pushState({}, '', '${REPO}?tab=readme-ov-file'); return 'pushState'; })()`,
+            ),
+    });
 }
 
 // ---------- C. 鼠标交互：先枚举，再逐个真点开 ----------
@@ -325,12 +371,12 @@ for (const candidate of candidates.slice(0, 14)) {
     await sleep(2000);
     const afterClick = await read();
     console.log(
-        `「${candidate.label}」(${candidate.kind})\n`
-        + `  悬停: 弹层叶子 ${before.portalCjk} -> ${afterHover.portalCjk}  `
-        + `点击: 弹层叶子 -> ${afterClick.portalCjk}  正文 ${before.body} -> ${afterClick.body}`
-        + `  菜单/对话框数 ${before.menus} -> ${afterClick.menus}  展开态 ${before.expanded} -> ${afterClick.expanded}\n`
-        + `  驱动增量=${JSON.stringify(driverDelta(before.driver, afterClick.driver))}`
-        + (afterClick.errors.length ? `  错误=${JSON.stringify(afterClick.errors)}` : ''),
+        `「${candidate.label}」(${candidate.kind})\n` +
+            `  悬停: 弹层叶子 ${before.portalCjk} -> ${afterHover.portalCjk}  ` +
+            `点击: 弹层叶子 -> ${afterClick.portalCjk}  正文 ${before.body} -> ${afterClick.body}` +
+            `  菜单/对话框数 ${before.menus} -> ${afterClick.menus}  展开态 ${before.expanded} -> ${afterClick.expanded}\n` +
+            `  驱动增量=${JSON.stringify(driverDelta(before.driver, afterClick.driver))}` +
+            (afterClick.errors.length ? `  错误=${JSON.stringify(afterClick.errors)}` : ''),
     );
     await escape();
     await sleep(900);
@@ -346,7 +392,11 @@ for (const candidate of candidates.slice(0, 14)) {
 
 // ---------- D. 更多页面上的交互 ----------
 console.log('\n== D. 其它页面上的交互面 ==');
-for (const [name, url] of [['tree', TARGETS.tree], ['notifications', TARGETS.notifications], ['issues', TARGETS.issues]]) {
+for (const [name, url] of [
+    ['tree', TARGETS.tree],
+    ['notifications', TARGETS.notifications],
+    ['issues', TARGETS.issues],
+]) {
     await openPage(session, url);
     await sleep(SETTLE);
     await session.evaluate(ARM);
@@ -359,7 +409,10 @@ for (const [name, url] of [['tree', TARGETS.tree], ['notifications', TARGETS.not
         await press(candidate.x, candidate.y);
         await sleep(2000);
         const post = await read();
-        console.log(`  「${candidate.label}」弹层叶子 ${pre.portalCjk} -> ${post.portalCjk}  正文 ${pre.body} -> ${post.body}  菜单/对话框 ${pre.menus} -> ${post.menus}  展开态 ${pre.expanded} -> ${post.expanded}` + (post.errors.length ? ` 错误=${JSON.stringify(post.errors)}` : ''));
+        console.log(
+            `  「${candidate.label}」弹层叶子 ${pre.portalCjk} -> ${post.portalCjk}  正文 ${pre.body} -> ${post.body}  菜单/对话框 ${pre.menus} -> ${post.menus}  展开态 ${pre.expanded} -> ${post.expanded}` +
+                (post.errors.length ? ` 错误=${JSON.stringify(post.errors)}` : ''),
+        );
         await escape();
         await sleep(800);
         await move(5, 5, 300);
@@ -377,7 +430,9 @@ for (const [name, url] of [['tree', TARGETS.tree], ['notifications', TARGETS.not
 console.log('\n== 汇总 ==');
 for (const row of navResults) {
     const kinds = row.attempts.map(a => a.kind).join('/');
-    console.log(`${row.label.padEnd(40)} ${kinds.padEnd(14)} 正文叶子=${String(row.best.body).padStart(4)}/${String(row.baseline).padStart(4)} (${String(Math.round(100 * row.best.body / row.baseline)).padStart(3)}%)`);
+    console.log(
+        `${row.label.padEnd(40)} ${kinds.padEnd(14)} 正文叶子=${String(row.best.body).padStart(4)}/${String(row.baseline).padStart(4)} (${String(Math.round((100 * row.best.body) / row.baseline)).padStart(3)}%)`,
+    );
 }
 
 if (registrations) await uninstallHarness(session, registrations);

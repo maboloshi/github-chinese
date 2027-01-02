@@ -15,7 +15,9 @@
 
 import { resolve } from 'node:path';
 
-const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(new URL('./lib/cdp.mjs', import.meta.url));
+const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(
+    new URL('./lib/cdp.mjs', import.meta.url)
+);
 const { installHarness, uninstallHarness } = await import(new URL('./lib/instrument.mjs', import.meta.url));
 
 const args = process.argv.slice(2);
@@ -111,14 +113,15 @@ const delta = (before, after) => {
     return out;
 };
 
-const clickHref = href => session.evaluate(
-    `(() => {
+const clickHref = href =>
+    session.evaluate(
+        `(() => {
         const list = [...document.querySelectorAll('a[href="${href}"]')].filter(a => a.getBoundingClientRect().width);
         if (!list.length) return 'no-link';
         list[0].click();
         return (list[0].textContent || '').trim().slice(0, 18);
     })()`,
-);
+    );
 
 // ---- 1. 整页加载基线 ----
 console.log('== 整页加载基线（Page.navigate）==');
@@ -128,7 +131,9 @@ for (const [name, url] of Object.entries(TARGETS)) {
     await sleep(SETTLE);
     const s = await state();
     baselines[name] = { url, cjk: s.cjk, bodyCjk: s.bodyCjk };
-    console.log(`${name.padEnd(14)} ${s.pathname.padEnd(40)} 中文叶子=${String(s.cjk).padStart(4)}(正文${String(s.bodyCjk).padStart(4)})`);
+    console.log(
+        `${name.padEnd(14)} ${s.pathname.padEnd(40)} 中文叶子=${String(s.cjk).padStart(4)}(正文${String(s.bodyCjk).padStart(4)})`,
+    );
 }
 
 // ---- 2. 导航方式矩阵 ----
@@ -163,14 +168,14 @@ const case_ = async (label, { start, action, expect }) => {
     };
     rows.push(row);
 
-    const ratio = row.baseline ? `${Math.round(100 * row.cjk / row.baseline)}%` : '-';
+    const ratio = row.baseline ? `${Math.round((100 * row.cjk) / row.baseline)}%` : '-';
     console.log(
-        `\n${label}\n  触发=${JSON.stringify(triggered)}  ${row.from} -> ${row.to}`
-        + `\n  同一文档=${row.sameDocument ? '是' : '否'} 同一 body=${row.sameBody ? '是' : '否'}`
-        + `  中文叶子=${row.cjk}(正文${row.bodyCjk}) 基线=${row.baseline ?? '-'}（${ratio}）`
-        + `\n  驱动增量=${JSON.stringify(row.driver)} 遍历节点+${row.treeDelta}`
-        + `\n  Turbo 事件=${JSON.stringify(row.turbo)}`
-        + (row.errors.length ? `\n  错误=${JSON.stringify(row.errors)}` : ''),
+        `\n${label}\n  触发=${JSON.stringify(triggered)}  ${row.from} -> ${row.to}` +
+            `\n  同一文档=${row.sameDocument ? '是' : '否'} 同一 body=${row.sameBody ? '是' : '否'}` +
+            `  中文叶子=${row.cjk}(正文${row.bodyCjk}) 基线=${row.baseline ?? '-'}（${ratio}）` +
+            `\n  驱动增量=${JSON.stringify(row.driver)} 遍历节点+${row.treeDelta}` +
+            `\n  Turbo 事件=${JSON.stringify(row.turbo)}` +
+            (row.errors.length ? `\n  错误=${JSON.stringify(row.errors)}` : ''),
     );
 };
 
@@ -178,12 +183,18 @@ console.log('\n== 导航方式矩阵 ==');
 
 await case_('A. 整页加载（Page.navigate 对照）', {
     start: TARGETS.repo,
-    action: async () => { await openPage(session, TARGETS.issues); return 'Page.navigate'; },
+    action: async () => {
+        await openPage(session, TARGETS.issues);
+        return 'Page.navigate';
+    },
     expect: 'issues',
 });
 await case_('B. 原地刷新（Page.reload）', {
     start: TARGETS.issues,
-    action: async () => { await session.send('Page.reload'); return 'Page.reload'; },
+    action: async () => {
+        await session.send('Page.reload');
+        return 'Page.reload';
+    },
     expect: 'issues',
 });
 await case_('C. Turbo：点仓库导航「议题」标签', {
@@ -219,12 +230,24 @@ await case_('G. Turbo.visit 直接跳转', {
 });
 await case_('H. 浏览器后退（history.back）', {
     start: TARGETS.repo,
-    action: async () => { await clickHref(`${REPO}/issues`); await sleep(2500); await session.evaluate('history.back()'); return 'click + back'; },
+    action: async () => {
+        await clickHref(`${REPO}/issues`);
+        await sleep(2500);
+        await session.evaluate('history.back()');
+        return 'click + back';
+    },
     expect: 'repo',
 });
 await case_('I. 浏览器前进（history.forward）', {
     start: TARGETS.repo,
-    action: async () => { await clickHref(`${REPO}/issues`); await sleep(2500); await session.evaluate('history.back()'); await sleep(2500); await session.evaluate('history.forward()'); return 'click + back + forward'; },
+    action: async () => {
+        await clickHref(`${REPO}/issues`);
+        await sleep(2500);
+        await session.evaluate('history.back()');
+        await sleep(2500);
+        await session.evaluate('history.forward()');
+        return 'click + back + forward';
+    },
     expect: 'issues',
 });
 await case_('J. 只改 hash（location.hash）', {
@@ -234,7 +257,8 @@ await case_('J. 只改 hash（location.hash）', {
 });
 await case_('K. 只 pushState（内容不变）', {
     start: TARGETS.repo,
-    action: () => session.evaluate(`(() => { history.pushState({}, '', '${REPO}?tab=readme-ov-file'); return 'pushState'; })()`),
+    action: () =>
+        session.evaluate(`(() => { history.pushState({}, '', '${REPO}?tab=readme-ov-file'); return 'pushState'; })()`),
     expect: 'repo',
 });
 await case_('L. Turbo：跨版块 repo -> notifications -> repo', {
@@ -252,8 +276,10 @@ await case_('L. Turbo：跨版块 repo -> notifications -> repo', {
 if (registrations) await uninstallHarness(session, registrations);
 console.log(`\n== 汇总（相对同 URL 整页加载的中文叶子对比）==`);
 for (const row of rows) {
-    const ratio = row.baseline ? `${Math.round(100 * row.cjk / row.baseline)}%` : '-';
-    console.log(`${row.label.padEnd(46)} 同文档=${row.sameDocument ? '是' : '否'} 叶子=${String(row.cjk).padStart(4)} 基线=${String(row.baseline ?? '-').padStart(4)} (${ratio.padStart(4)}) walkHeader+${row.driver.walkHeader}`);
+    const ratio = row.baseline ? `${Math.round((100 * row.cjk) / row.baseline)}%` : '-';
+    console.log(
+        `${row.label.padEnd(46)} 同文档=${row.sameDocument ? '是' : '否'} 叶子=${String(row.cjk).padStart(4)} 基线=${String(row.baseline ?? '-').padStart(4)} (${ratio.padStart(4)}) walkHeader+${row.driver.walkHeader}`,
+    );
 }
 
 session.close();

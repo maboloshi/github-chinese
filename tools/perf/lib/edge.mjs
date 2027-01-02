@@ -5,8 +5,5 @@
 export function proxyArgs(env = process.env) {
     if (env.EDGE_DEBUG_NO_PROXY) return [];
     const proxy = env.EDGE_DEBUG_PROXY || 'http://127.0.0.1:7890';
-    return [
-        `--proxy-server=${proxy}`,
-        '--proxy-bypass-list=127.0.0.1;localhost',
-    ];
+    return [`--proxy-server=${proxy}`, '--proxy-bypass-list=127.0.0.1;localhost'];
 }

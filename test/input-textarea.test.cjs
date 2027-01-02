@@ -11,11 +11,7 @@ const { loadConfig } = require('./helpers/load-config.cjs');
 const ROOT = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(ROOT, 'main.user.js'), 'utf8').replace(/\r\n/g, '\n');
 
-const editableSelectors = [
-    '[contenteditable=""]',
-    '[contenteditable="true"]',
-    '[contenteditable="plaintext-only"]',
-];
+const editableSelectors = ['[contenteditable=""]', '[contenteditable="true"]', '[contenteditable="plaintext-only"]'];
 
 function extractFunction(name) {
     const start = source.indexOf(`    function ${name}(`);
@@ -41,8 +37,11 @@ function loadHandleElementNode() {
         },
         transTimeElement() {},
     });
-    vm.runInContext(`${extractFunction('handleElementNode')}
-globalThis.__handle = handleElementNode;`, context);
+    vm.runInContext(
+        `${extractFunction('handleElementNode')}
+globalThis.__handle = handleElementNode;`,
+        context,
+    );
     return { calls, handle: element => context.__handle(element) };
 }
 
@@ -91,7 +90,10 @@ test('textarea 翻 placeholder / aria-label', () => {
     const { calls, handle } = loadHandleElementNode();
     handle(textarea);
 
-    assert.deepEqual(calls.filter(call => call.target === textarea).map(call => call.attr), ['ariaLabel', 'placeholder']);
+    assert.deepEqual(
+        calls.filter(call => call.target === textarea).map(call => call.attr),
+        ['ariaLabel', 'placeholder'],
+    );
 });
 
 test('新增的 input 由通用 mutation 管线遍历，无需单独补翻', () => {
@@ -104,8 +106,11 @@ test('新增的 input 由通用 mutation 管线遍历，无需单独补翻', () 
         traverseNode: node => traversed.push(node),
         console: { log() {} },
     });
-    vm.runInContext(`${extractFunction('processMutations')}
-globalThis.__process = processMutations;`, context);
+    vm.runInContext(
+        `${extractFunction('processMutations')}
+globalThis.__process = processMutations;`,
+        context,
+    );
 
     const input = { tagName: 'INPUT', nodeName: 'INPUT', parentElement: null };
     context.__process([
@@ -162,20 +167,22 @@ test('input / textarea 交给通用遍历，不再留在忽略表里', () => {
             !config.ignoreMutationSelectorPage['*'].includes(selector),
             `${selector} 不应再被 MutationObserver 忽略`,
         );
-        assert.ok(
-            !config.ignoreSelectorPage['*'].includes(selector),
-            `${selector} 不应再被遍历忽略`,
-        );
+        assert.ok(!config.ignoreSelectorPage['*'].includes(selector), `${selector} 不应再被遍历忽略`);
     }
 });
 
 test('textarea 的子文本（默认值）不会被当作文本节点翻译', () => {
     const translated = [];
     const context = vm.createContext({
-        transElementAttrs(node, attr) { translated.push({ node, attr }); },
+        transElementAttrs(node, attr) {
+            translated.push({ node, attr });
+        },
     });
-    vm.runInContext(`${extractFunction('handleTextNode')}
-globalThis.__handleText = handleTextNode;`, context);
+    vm.runInContext(
+        `${extractFunction('handleTextNode')}
+globalThis.__handleText = handleTextNode;`,
+        context,
+    );
 
     const textareaDefaultValue = { length: 12, parentElement: { tagName: 'TEXTAREA' } };
     context.__handleText(textareaDefaultValue);
@@ -183,5 +190,8 @@ globalThis.__handleText = handleTextNode;`, context);
 
     const bodyText = { length: 12, parentElement: { tagName: 'P' } };
     context.__handleText(bodyText);
-    assert.deepEqual(translated.map(call => call.attr), ['data']);
+    assert.deepEqual(
+        translated.map(call => call.attr),
+        ['data'],
+    );
 });

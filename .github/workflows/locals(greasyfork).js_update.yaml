@@ -2,7 +2,7 @@ name: main(greasyfork).user.js and locals(greasyfork).js update
 on:
   schedule:
     # 每周四的UTC时间16点（北京时间周五凌晨0点）
-    - cron: "0 16 * * 4"
+    - cron: '0 16 * * 4'
   workflow_dispatch:
 
 permissions:
@@ -63,5 +63,5 @@ jobs:
           token: ${{ steps.generate_token.outputs.token }}
           app-slug: ${{ steps.generate_token.outputs.app-slug }}
           parent-sha: ${{ github.sha }}
-          files: "locals(greasyfork).js, main(greasyfork).user.js"
-          headline: "main(greasyfork).user.js Sync Thesaurus to ${{ steps.greasyfork_version.outputs.version }}"
+          files: 'locals(greasyfork).js, main(greasyfork).user.js'
+          headline: 'main(greasyfork).user.js Sync Thesaurus to ${{ steps.greasyfork_version.outputs.version }}'

@@ -1,0 +1,8 @@
+#!/bin/sh
+# 提交前检查暂存文件的格式，规则见 .prettierrc.json；本地可用 npm run format 自动修正
+if [ ! -f ./node_modules/prettier/bin/prettier.cjs ]; then
+    echo "缺少依赖：请先在仓库根目录执行 npm install" >&2
+    exit 1
+fi
+
+exec node ./script/check-format.cjs

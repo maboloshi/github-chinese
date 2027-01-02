@@ -1,11 +1,11 @@
 name: Bug 提交（简体中文）
 description: 提交 BUG
-labels: ["bug"]
+labels: ['bug']
 
 body:
   - type: markdown
     attributes:
-      value: "### 欢迎！"
+      value: '### 欢迎！'
   - type: markdown
     attributes:
       value: |
@@ -89,7 +89,7 @@ body:
         请填入管理本插件的脚本管理器的版本。
 
         [Microsoft Edge 扩展](https://support.microsoft.com/zh-cn/topic/a3ae1ebb-8e7f-49df-a5f8-8c3f56c8078b)
-      placeholder: "5.4.1"
+      placeholder: '5.4.1'
     validations:
       required: true
   - type: input
@@ -100,6 +100,6 @@ body:
         请填入 GitHub 中文化插件的版本。
 
         见 [GitHub 中文化插件](extension://iikmkjmpaadaobahmlepeloendndfphd/options.html#nav=49f369f3-16e7-423f-86d9-1aa23aa2fd1c)源码中 `@version` 的值（不再接受 1.9.2 版本反馈）。
-      placeholder: "1.9.3"
+      placeholder: '1.9.3'
     validations:
       required: true

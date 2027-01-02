@@ -18,7 +18,9 @@
 
 import { resolve } from 'node:path';
 
-const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(new URL('./lib/cdp.mjs', import.meta.url));
+const { attach, debugPort, sleep, openPage, benchUrl, closeOtherPages } = await import(
+    new URL('./lib/cdp.mjs', import.meta.url)
+);
 const { installHarness, uninstallHarness } = await import(new URL('./lib/instrument.mjs', import.meta.url));
 
 const args = process.argv.slice(2);
@@ -101,8 +103,20 @@ const clickSelector = async selector => {
 
     await session.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y, button: 'none' });
     await sleep(120);
-    await session.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
-    await session.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    await session.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: box.x,
+        y: box.y,
+        button: 'left',
+        clickCount: 1,
+    });
+    await session.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: box.x,
+        y: box.y,
+        button: 'left',
+        clickCount: 1,
+    });
 
     return true;
 };
@@ -154,12 +168,12 @@ const hop = async (label, action, expectedPath) => {
     const sameDocument = after.sentinel === base.sentinel;
 
     console.log(
-        `${label}\n  ${before.pathname} -> ${after.pathname}（期望 ${expectedPath}${arrived ? ' ✓' : ' ✗ 未到达'}）`
-        + `\n  同一文档=${sameDocument ? '是（站内跳转）' : '否（整页重载）'}`
-        + `  中文叶子 ${before.cjkLeaves} -> ${after.cjkLeaves}（正文 ${after.bodyCjk}）`
-        + `\n  驱动增量: ${JSON.stringify(d)}`
-        + `\n  头部导航样本: ${JSON.stringify((after.headerNav || []).slice(0, 6))}`
-        + `\n  Turbo 事件: ${JSON.stringify(await takeTurboLog())}`,
+        `${label}\n  ${before.pathname} -> ${after.pathname}（期望 ${expectedPath}${arrived ? ' ✓' : ' ✗ 未到达'}）` +
+            `\n  同一文档=${sameDocument ? '是（站内跳转）' : '否（整页重载）'}` +
+            `  中文叶子 ${before.cjkLeaves} -> ${after.cjkLeaves}（正文 ${after.bodyCjk}）` +
+            `\n  驱动增量: ${JSON.stringify(d)}` +
+            `\n  头部导航样本: ${JSON.stringify((after.headerNav || []).slice(0, 6))}` +
+            `\n  Turbo 事件: ${JSON.stringify(await takeTurboLog())}`,
     );
 
     return { arrived, sameDocument };
@@ -167,13 +181,16 @@ const hop = async (label, action, expectedPath) => {
 
 // GitHub 用 Turbo 做站内跳转：Turbo.visit 与点站内链接走的是同一条路径
 // （turbo:visit → turbo:render → turbo:load），比去找「哪条链接是 Turbo 链接」可靠。
-const turboVisit = url => session.evaluate(
-    `(() => {
+const turboVisit = url =>
+    session
+        .evaluate(
+            `(() => {
         if (!window.Turbo || typeof window.Turbo.visit !== 'function') return false;
         window.Turbo.visit(${JSON.stringify(url)});
         return true;
     })()`,
-).catch(() => false);
+        )
+        .catch(() => false);
 const hasTurbo = await session.evaluate('!!(window.Turbo && window.Turbo.visit)');
 console.log(`页面 Turbo 可用: ${hasTurbo}`);
 
@@ -206,15 +223,21 @@ await session.evaluate('history.back()');
 await sleep(2500);
 const afterBack = await record('history.back() 回上一步');
 console.log(
-    `history.back()\n  ${beforeBack.pathname} -> ${afterBack.pathname}`
-    + `\n  同一文档=${afterBack.sentinel === base.sentinel ? '是' : '否'}`
-    + `  中文叶子 ${beforeBack.cjkLeaves} -> ${afterBack.cjkLeaves}（正文 ${afterBack.bodyCjk}）`
-    + `\n  驱动增量: ${JSON.stringify(delta(beforeBack.driver, afterBack.driver))}`,
+    `history.back()\n  ${beforeBack.pathname} -> ${afterBack.pathname}` +
+        `\n  同一文档=${afterBack.sentinel === base.sentinel ? '是' : '否'}` +
+        `  中文叶子 ${beforeBack.cjkLeaves} -> ${afterBack.cjkLeaves}（正文 ${afterBack.bodyCjk}）` +
+        `\n  驱动增量: ${JSON.stringify(delta(beforeBack.driver, afterBack.driver))}`,
 );
 
 const errors = await json('(window.__gnavSnapshot ? window.__gnavSnapshot().errors : null)');
 console.log(`\n页面错误: ${JSON.stringify(errors)}`);
-console.log(`快照: ${JSON.stringify(steps.map(s => ({ label: s.label, pathname: s.pathname, driver: s.driver })), null, 2)}`);
+console.log(
+    `快照: ${JSON.stringify(
+        steps.map(s => ({ label: s.label, pathname: s.pathname, driver: s.driver })),
+        null,
+        2,
+    )}`,
+);
 
 if (registrations) await uninstallHarness(session, registrations);
 session.close();

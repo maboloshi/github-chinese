@@ -52,7 +52,7 @@ function walkNgrams(value, cb) {
 }
 
 const buildGlobal = () => {
-    for (const e of entries) walkNgrams(e.value, (g) => globalNgrams.set(g, (globalNgrams.get(g) || 0) + 1));
+    for (const e of entries) walkNgrams(e.value, g => globalNgrams.set(g, (globalNgrams.get(g) || 0) + 1));
     globalGramTotal = TOTAL;
 };
 buildGlobal();
@@ -121,14 +121,23 @@ function variantsOf(group, minCount = 5, minCoverage = 0.03, limit = 10) {
     // 包含关系去重：A ⊂ B 且出现次数几乎相同，保留更长的 B
     const picked = [];
     for (const s of scored) {
-        const covered = picked.find((p) => p.gram.includes(s.gram) && Math.abs(p.count - s.count) <= Math.max(2, p.count * 0.1));
+        const covered = picked.find(
+            p => p.gram.includes(s.gram) && Math.abs(p.count - s.count) <= Math.max(2, p.count * 0.1),
+        );
         if (covered) continue;
         picked.push(s);
         if (picked.length >= limit * 2) break;
     }
 
     const cleaned = picked.filter(
-        (s) => !picked.some((p) => p !== s && p.gram.length > s.gram.length && p.gram.includes(s.gram) && Math.abs(p.count - s.count) <= Math.max(2, p.count * 0.1)),
+        s =>
+            !picked.some(
+                p =>
+                    p !== s &&
+                    p.gram.length > s.gram.length &&
+                    p.gram.includes(s.gram) &&
+                    Math.abs(p.count - s.count) <= Math.max(2, p.count * 0.1),
+            ),
     );
     return cleaned.slice(0, limit);
 }
@@ -161,22 +170,26 @@ function topSuffix(values, len) {
 
 function cmdTemplate(phrase) {
     const p = phrase.toLowerCase();
-    const group = entries.filter((e) => e.key.toLowerCase().startsWith(p));
+    const group = entries.filter(e => e.key.toLowerCase().startsWith(p));
     if (!group.length) {
         console.log(`没有以「${phrase}」开头的键`);
         return;
     }
-    const values = group.map((e) => e.value);
+    const values = group.map(e => e.value);
     console.log(`### 模板 ${phrase}（${group.length} 个键）`);
 
     for (const len of [6, 4]) {
-        const rows = topPrefix(values, len).filter(([, n]) => n / values.length >= 0.03).slice(0, 5);
+        const rows = topPrefix(values, len)
+            .filter(([, n]) => n / values.length >= 0.03)
+            .slice(0, 5);
         if (!rows.length) continue;
         console.log(`前缀 ${len} 字：`);
         for (const [v, n] of rows) console.log(`   ${v}  ×${n}  ${((n / values.length) * 100).toFixed(0)}%`);
     }
     for (const len of [4, 3]) {
-        const rows = topSuffix(values, len).filter(([, n]) => n / values.length >= 0.03).slice(0, 5);
+        const rows = topSuffix(values, len)
+            .filter(([, n]) => n / values.length >= 0.03)
+            .slice(0, 5);
         if (!rows.length) continue;
         console.log(`后缀 ${len} 字：`);
         for (const [v, n] of rows) console.log(`   ${v}  ×${n}  ${((n / values.length) * 100).toFixed(0)}%`);
@@ -207,7 +220,10 @@ function cmdKeys(limit) {
     rows.sort((a, b) => b.total * (1 - b.share) - a.total * (1 - a.share));
     console.log(`同键多译：${rows.length} 个键（显示前 ${Math.min(limit, rows.length)}）`);
     for (const r of rows.slice(0, limit)) {
-        const detail = r.values.slice(0, 3).map(([v, n]) => `${v.slice(0, 24)}×${n}`).join(' | ');
+        const detail = r.values
+            .slice(0, 3)
+            .map(([v, n]) => `${v.slice(0, 24)}×${n}`)
+            .join(' | ');
         console.log(`\n${r.key.slice(0, 68)}  (${r.total})  ${detail}`);
     }
 }
@@ -236,7 +252,10 @@ function cmdScan(limit) {
 
     console.log(`短键多译：${rows.length} 个键（显示前 ${Math.min(limit, rows.length)}）`);
     for (const r of rows.slice(0, limit)) {
-        const detail = r.values.slice(0, 4).map(([v, n]) => `${v.slice(0, 20)}×${n}`).join(' | ');
+        const detail = r.values
+            .slice(0, 4)
+            .map(([v, n]) => `${v.slice(0, 20)}×${n}`)
+            .join(' | ');
         console.log(`\n${r.key.slice(0, 56)}  (${r.total})  ${detail}`);
     }
 }
@@ -258,7 +277,7 @@ function cmdTemplates(limit, minCount = 30) {
     const rows = [];
     for (const [phrase, group] of groups) {
         if (group.length < minCount) continue;
-        const values = group.map((e) => e.value);
+        const values = group.map(e => e.value);
 
         let best = null;
         for (const len of [4, 5, 6, 8]) {
@@ -267,7 +286,9 @@ function cmdTemplates(limit, minCount = 30) {
             if (!best || coverage > best.coverage) best = { len, gram: top[0], count: top[1], coverage };
         }
         if (!best || best.coverage < 0.5) continue; // 没有稳定模板的不看
-        const alts = topPrefix(values, best.len).slice(1, 3).filter(([, n]) => n / values.length >= 0.05);
+        const alts = topPrefix(values, best.len)
+            .slice(1, 3)
+            .filter(([, n]) => n / values.length >= 0.05);
         if (best.coverage >= 0.98 && !alts.length) continue; // 已经完全统一
         rows.push({ phrase, total: group.length, ...best, alts });
     }
@@ -276,7 +297,9 @@ function cmdTemplates(limit, minCount = 30) {
     console.log(`模板漂移：${rows.length} 个前缀（显示前 ${Math.min(limit, rows.length)}）`);
     for (const r of rows.slice(0, limit)) {
         const alts = r.alts.map(([v, n]) => `${v}×${n}`).join(' | ');
-        console.log(`${r.phrase}  (${r.total})  主：${r.gram}×${r.count} ${(r.coverage * 100).toFixed(0)}%${alts ? '  异：' + alts : ''}`);
+        console.log(
+            `${r.phrase}  (${r.total})  主：${r.gram}×${r.count} ${(r.coverage * 100).toFixed(0)}%${alts ? '  异：' + alts : ''}`,
+        );
     }
 }
 

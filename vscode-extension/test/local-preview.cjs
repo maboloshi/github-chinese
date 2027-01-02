@@ -26,16 +26,19 @@ const files = {
 };
 
 function findVsCode() {
-    if (process.env.VSCODE_BIN) { return process.env.VSCODE_BIN; }
+    if (process.env.VSCODE_BIN) {
+        return process.env.VSCODE_BIN;
+    }
 
-    const candidates = process.platform === 'win32'
-        ? [
-            path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe'),
-            path.join(process.env.ProgramFiles || '', 'Microsoft VS Code', 'Code.exe'),
-        ]
-        : process.platform === 'darwin'
-            ? ['/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code']
-            : ['/usr/share/code/code', '/usr/bin/code', '/snap/bin/code'];
+    const candidates =
+        process.platform === 'win32'
+            ? [
+                  path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe'),
+                  path.join(process.env.ProgramFiles || '', 'Microsoft VS Code', 'Code.exe'),
+              ]
+            : process.platform === 'darwin'
+              ? ['/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code']
+              : ['/usr/share/code/code', '/usr/bin/code', '/snap/bin/code'];
 
     return candidates.find(candidate => candidate && fs.existsSync(candidate)) || null;
 }
@@ -47,8 +50,10 @@ function launchVsCode(binary, env) {
         `--user-data-dir=${userDataDir}`,
         // 复用已安装的扩展；隔离的 profile 才能让 --enable-proposed-api 生效
         `--extensions-dir=${path.join(os.homedir(), '.vscode', 'extensions')}`,
-        '--enable-proposed-api', 'maboloshi.github-chinese',
-        '--enable-proposed-api', 'boylett.integrated-browser-extensions',
+        '--enable-proposed-api',
+        'maboloshi.github-chinese',
+        '--enable-proposed-api',
+        'boylett.integrated-browser-extensions',
     ];
     const child = spawn(binary, args, { env, detached: true, stdio: 'ignore' });
     child.unref();
@@ -60,10 +65,15 @@ async function main() {
     const options = { port: 18765, launch: true };
     for (let index = 0; index < argv.length; index++) {
         const arg = argv[index];
-        if (arg === '--no-launch') { options.launch = false; }
-        else if (arg === '--port') { options.port = Number(argv[++index]); }
-        else if (arg === '--help' || arg === '-h') { options.help = true; }
-        else { throw new Error(`未知参数：${arg}`); }
+        if (arg === '--no-launch') {
+            options.launch = false;
+        } else if (arg === '--port') {
+            options.port = Number(argv[++index]);
+        } else if (arg === '--help' || arg === '-h') {
+            options.help = true;
+        } else {
+            throw new Error(`未知参数：${arg}`);
+        }
     }
     if (!options.help && (!Number.isInteger(options.port) || options.port <= 0)) {
         throw new Error(`端口无效：${options.port}`);
@@ -75,7 +85,9 @@ async function main() {
     }
 
     for (const [route, filePath] of Object.entries(files)) {
-        if (!fs.existsSync(filePath)) { throw new Error(`缺少文件：${filePath}`); }
+        if (!fs.existsSync(filePath)) {
+            throw new Error(`缺少文件：${filePath}`);
+        }
         console.log(`[preview] ${route} -> ${filePath} (${fs.statSync(filePath).size} 字节)`);
     }
 

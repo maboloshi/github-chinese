@@ -33,10 +33,10 @@ test('术语表规则生效：禁用译法被识别并给出行号', async () =>
     const { check } = await loadChecker();
     const result = check({ dict: FIXTURE_DRIFT, baseline: MISSING_BASELINE });
 
-    const ids = result.blocked.map((v) => v.id).sort();
+    const ids = result.blocked.map(v => v.id).sort();
     assert.deepEqual(ids, ['actions', 'repository']);
 
-    const repository = result.blocked.find((v) => v.id === 'repository');
+    const repository = result.blocked.find(v => v.id === 'repository');
     assert.equal(repository.key, 'Repositories');
     assert.equal(repository.value, '存储库');
     assert.equal(repository.expect, '仓库');

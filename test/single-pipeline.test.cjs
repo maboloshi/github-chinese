@@ -27,11 +27,7 @@ const removalSymbols = [
 
 test('main.user.js 不再携带 React GlobalNav 旁路引擎', () => {
     for (const symbol of removalSymbols) {
-        assert.doesNotMatch(
-            mainScript,
-            new RegExp(`\\b${symbol}\\b`),
-            `main.user.js 仍残留 ${symbol}`,
-        );
+        assert.doesNotMatch(mainScript, new RegExp(`\\b${symbol}\\b`), `main.user.js 仍残留 ${symbol}`);
     }
 });
 
@@ -64,19 +60,13 @@ test('失效的旧搜索选择器不再保留', () => {
         ['ignoreSelectorPage', traversalIgnored],
     ]) {
         assert.ok(!list.includes('qbsearch-input'), `${name} 不应再有 qbsearch-input`);
-        assert.ok(
-            !list.some(selector => selector.includes('Search-module__')),
-            `${name} 不应再有 Search-module__`,
-        );
+        assert.ok(!list.some(selector => selector.includes('Search-module__')), `${name} 不应再有 Search-module__`);
     }
 });
 
 test('locals.js 不再有独立的 GlobalNav 词表', () => {
     assert.equal(config.reactGlobalNavLabels, undefined);
-    assert.doesNotMatch(
-        fs.readFileSync(path.join(repoRoot, 'locals.js'), 'utf8'),
-        /reactGlobalNavLabels\s*:/,
-    );
+    assert.doesNotMatch(fs.readFileSync(path.join(repoRoot, 'locals.js'), 'utf8'), /reactGlobalNavLabels\s*:/);
 });
 
 test('GlobalNav 文案并入公共词库，仍可被通用查表命中', () => {
@@ -84,13 +74,13 @@ test('GlobalNav 文案并入公共词库，仍可被通用查表命中', () => {
 
     const expected = {
         'Pull requests': '拉取请求',
-        'Wiki': 'Wiki',
-        'Billing': '账单',
-        'Following': '正在关注',
+        Wiki: 'Wiki',
+        Billing: '账单',
+        Following: '正在关注',
         'Search suggestions': '搜索建议',
-        'Branches': '分支',
-        'Tags': '标签',
-        'Copilot': 'GitHub Copilot',
+        Branches: '分支',
+        Tags: '标签',
+        Copilot: 'GitHub Copilot',
         'Repository navigation': '仓库导航',
     };
 

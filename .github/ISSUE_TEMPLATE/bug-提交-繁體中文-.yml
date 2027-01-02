@@ -1,11 +1,11 @@
 name: Bug 提交（繁體中文）
 description: 提交 BUG
-labels: ["bug"]
+labels: ['bug']
 
 body:
   - type: markdown
     attributes:
-      value: "### 欢迎！"
+      value: '### 欢迎！'
   - type: markdown
     attributes:
       value: |

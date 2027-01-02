@@ -35,13 +35,20 @@ const TARGET = 'https://github.com/maboloshi/github-chinese';
 const extensionRoot = mkdtempSync(join(tmpdir(), 'ds-ext-'));
 const extension = join(extensionRoot, 'ext');
 mkdirSync(extension, { recursive: true });
-writeFileSync(join(extension, 'manifest.json'), JSON.stringify({
-    manifest_version: 3,
-    name: 'ds-probe',
-    version: '1.0',
-    content_scripts: [{ matches: ['https://github.com/*'], run_at: 'document_start', js: ['cs.js'], all_frames: false }],
-}));
-writeFileSync(join(extension, 'cs.js'), `
+writeFileSync(
+    join(extension, 'manifest.json'),
+    JSON.stringify({
+        manifest_version: 3,
+        name: 'ds-probe',
+        version: '1.0',
+        content_scripts: [
+            { matches: ['https://github.com/*'], run_at: 'document_start', js: ['cs.js'], all_frames: false },
+        ],
+    }),
+);
+writeFileSync(
+    join(extension, 'cs.js'),
+    `
 window.postMessage({ __dsprobe: {
   who: 'content-script(document_start)',
   docEl: !!document.documentElement,
@@ -50,19 +57,24 @@ window.postMessage({ __dsprobe: {
   readyState: document.readyState,
   t: Math.round(performance.now()),
 } }, '*');
-`);
+`,
+);
 
 const profile = mkdtempSync(join(tmpdir(), 'ds-prof-'));
-const child = spawn(EDGE, [
-    '--headless=new',
-    `--remote-debugging-port=${PORT}`,
-    `--user-data-dir=${profile}`,
-    ...proxyArgs(),
-    `--load-extension=${extension}`,
-    '--no-first-run',
-    '--no-default-browser-check',
-    'about:blank',
-], { stdio: 'ignore' });
+const child = spawn(
+    EDGE,
+    [
+        '--headless=new',
+        `--remote-debugging-port=${PORT}`,
+        `--user-data-dir=${profile}`,
+        ...proxyArgs(),
+        `--load-extension=${extension}`,
+        '--no-first-run',
+        '--no-default-browser-check',
+        'about:blank',
+    ],
+    { stdio: 'ignore' },
+);
 
 try {
     let ready = false;
@@ -79,7 +91,8 @@ try {
     await session.send('Page.enable');
     await session.send('Runtime.enable');
 
-    await session.send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    await session.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `
         window.__dsProbe = [];
         addEventListener('message', e => { if (e.data && e.data.__dsprobe) window.__dsProbe.push(e.data.__dsprobe); });
         window.__dsProbe.push({
@@ -90,15 +103,18 @@ try {
             readyState: document.readyState,
             t: Math.round(performance.now()),
         });
-    ` });
+    `,
+    });
     await session.send('Page.navigate', { url: TARGET });
     await sleep(9000);
 
     const probes = JSON.parse(await session.evaluate('JSON.stringify(window.__dsProbe || [])'));
     console.log('注入时机对照（按发生顺序）:');
-    probes.forEach((p, i) => console.log(
-        `  ${i + 1}. ${p.who}\n     documentElement=${p.docEl} head=${p.head} body=${p.body} readyState=${p.readyState} t=${p.t}ms`,
-    ));
+    probes.forEach((p, i) =>
+        console.log(
+            `  ${i + 1}. ${p.who}\n     documentElement=${p.docEl} head=${p.head} body=${p.body} readyState=${p.readyState} t=${p.t}ms`,
+        ),
+    );
     if (!probes.some(p => p.who.startsWith('content-script'))) {
         console.log('  (内容脚本未上报：扩展是否被加载？)');
     }

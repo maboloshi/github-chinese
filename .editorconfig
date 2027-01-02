@@ -25,3 +25,10 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 tab_width = 2
+
+# 与 .prettierrc.json 的 overrides 保持一致
+[*.{json,jsonc,yaml,yml}]
+indent_size = 2
+
+[vscode-extension/.vscode/*.json]
+indent_size = 4

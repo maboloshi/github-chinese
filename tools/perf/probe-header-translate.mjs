@@ -63,7 +63,14 @@ if (!first) {
 }
 
 console.log(`## ${URL_}`);
-console.log(`\n出现中文的采样点: ${samples.filter(s => s.data?.cjkAnywhere).map(s => s.at + 'ms').join(', ') || '（一次也没有）'}`);
+console.log(
+    `\n出现中文的采样点: ${
+        samples
+            .filter(s => s.data?.cjkAnywhere)
+            .map(s => s.at + 'ms')
+            .join(', ') || '（一次也没有）'
+    }`,
+);
 
 let previous = '';
 for (const { at, data } of samples) {

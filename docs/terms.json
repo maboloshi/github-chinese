@@ -185,9 +185,7 @@
       "forbid": ["智能体任务"],
       "severity": "error",
       "note": "「agent 任务」仍译「智能体任务」；agent 会话页面用「智能体会话」。",
-      "overrides": [
-        { "sectionPrefix": "repository/agents", "zh": "智能体会话" }
-      ]
+      "overrides": [{ "sectionPrefix": "repository/agents", "zh": "智能体会话" }]
     },
     {
       "id": "all",
@@ -245,9 +243,7 @@
       "forbid": ["存档", "归档文件"],
       "severity": "error",
       "note": "仓库设置里的 Archives 指归档文件本身，按段落覆盖。",
-      "overrides": [
-        { "sectionPrefix": "repository/settings", "labels": ["Archives"], "zh": "归档文件" }
-      ]
+      "overrides": [{ "sectionPrefix": "repository/settings", "labels": ["Archives"], "zh": "归档文件" }]
     },
     {
       "id": "discussions",

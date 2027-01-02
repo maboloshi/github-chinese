@@ -4,12 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const runtimeScripts = [
-    'main.user.js',
-    'main(nju.edu).user.js',
-    'main_zh-TW.user.js',
-    'main(greasyfork).user.js',
-];
+const runtimeScripts = ['main.user.js', 'main(nju.edu).user.js', 'main_zh-TW.user.js', 'main(greasyfork).user.js'];
 
 const mainScriptPath = path.join(__dirname, '..', 'main.user.js');
 const mainSource = fs.readFileSync(mainScriptPath, 'utf8');
@@ -42,8 +37,8 @@ function createButton() {
         textContent: '',
         disabled: false,
         classList: {
-            add: (className) => classes.add(className),
-            contains: (className) => classes.has(className),
+            add: className => classes.add(className),
+            contains: className => classes.has(className),
         },
         listeners: {},
         addEventListener(type, handler) {
@@ -97,23 +92,29 @@ function loadWatchReactCommits() {
     let mounts = 0;
     const context = vm.createContext({
         PerformanceObserver: class {
-            constructor(handler) { callback = handler; }
-            observe(observeOptions) { options = observeOptions; }
+            constructor(handler) {
+                callback = handler;
+            }
+            observe(observeOptions) {
+                options = observeOptions;
+            }
         },
         safe: fn => fn,
-        mountDescButton: () => { mounts += 1; },
+        mountDescButton: () => {
+            mounts += 1;
+        },
         console: { error() {} },
     });
-    const watchReactCommits = vm.runInContext(
-        `(${extractFunction(mainSource, 'watchReactCommits')})`,
-        context,
-        { filename: mainScriptPath },
-    );
+    const watchReactCommits = vm.runInContext(`(${extractFunction(mainSource, 'watchReactCommits')})`, context, {
+        filename: mainScriptPath,
+    });
     watchReactCommits();
     return {
-        get mounts() { return mounts; },
+        get mounts() {
+            return mounts;
+        },
         options,
-        notify: (names) => callback({ getEntries: () => names.map(name => ({ name })) }),
+        notify: names => callback({ getEntries: () => names.map(name => ({ name })) }),
     };
 }
 

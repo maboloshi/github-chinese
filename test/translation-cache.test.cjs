@@ -25,19 +25,27 @@ function extractFunction(name) {
 
 function createHarness({ missedTerms = false } = {}) {
     const reads = new Map();
-    const staticDict = new Proxy({ Hello: '你好', 'Hello 2': '你好 2' }, {
-        get(target, key) {
-            reads.set(key, (reads.get(key) || 0) + 1);
-            return target[key];
+    const staticDict = new Proxy(
+        { Hello: '你好', 'Hello 2': '你好 2' },
+        {
+            get(target, key) {
+                reads.set(key, (reads.get(key) || 0) + 1);
+                return target[key];
+            },
         },
-    });
+    );
     const calls = { record: 0, cleanup: 0, refresh: 0, rules: 0 };
     const pageConfig = {
         staticDict,
-        regexpRules: [[/^A(\d+)$/, (match, value) => {
-            calls.rules += 1;
-            return `甲${value}`;
-        }]],
+        regexpRules: [
+            [
+                /^A(\d+)$/,
+                (match, value) => {
+                    calls.rules += 1;
+                    return `甲${value}`;
+                },
+            ],
+        ],
         transCache: new Map(),
         currentPath: '/owner/repo',
     };
@@ -49,16 +57,20 @@ function createHarness({ missedTerms = false } = {}) {
         State,
         TRANS_CACHE_LIMIT: 5000,
         MissedTermsManager: {
-            record: () => { calls.record += 1; },
-            cleanup: () => { calls.cleanup += 1; },
+            record: () => {
+                calls.record += 1;
+            },
+            cleanup: () => {
+                calls.cleanup += 1;
+            },
         },
-        refreshMenuStates: () => { calls.refresh += 1; },
+        refreshMenuStates: () => {
+            calls.refresh += 1;
+        },
     });
-    const fetchTransResult = vm.runInContext(
-        `(${extractFunction('fetchTransResult')})`,
-        context,
-        { filename: path.join(ROOT, 'main.user.js') },
-    );
+    const fetchTransResult = vm.runInContext(`(${extractFunction('fetchTransResult')})`, context, {
+        filename: path.join(ROOT, 'main.user.js'),
+    });
     return { fetchTransResult, State, pageConfig, reads, calls };
 }
 

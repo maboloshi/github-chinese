@@ -41,7 +41,9 @@ const EDGE = [
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
     '/usr/bin/microsoft-edge',
-].filter(Boolean).find(existsSync);
+]
+    .filter(Boolean)
+    .find(existsSync);
 
 if (!EDGE) {
     console.error('找不到 Edge，可用 EDGE_BIN 指定');
@@ -51,22 +53,23 @@ if (!EDGE) {
 const PORT = Number(process.env.EDGE_DEBUG_PORT || 9273);
 const URLS = process.argv.slice(2).length
     ? process.argv.slice(2)
-    : [
-        'https://github.com/maboloshi/github-chinese',
-        'https://github.com/community/community',
-    ];
+    : ['https://github.com/maboloshi/github-chinese', 'https://github.com/community/community'];
 
 const profile = mkdtempSync(join(tmpdir(), 'gnav-smoke-'));
-const child = spawn(EDGE, [
-    '--headless=new',
-    `--remote-debugging-port=${PORT}`,
-    `--user-data-dir=${profile}`,
-    ...proxyArgs(),
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-component-extensions-with-background-pages',
-    'about:blank',
-], { stdio: 'ignore' });
+const child = spawn(
+    EDGE,
+    [
+        '--headless=new',
+        `--remote-debugging-port=${PORT}`,
+        `--user-data-dir=${profile}`,
+        ...proxyArgs(),
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-component-extensions-with-background-pages',
+        'about:blank',
+    ],
+    { stdio: 'ignore' },
+);
 
 const CJK = /[\u3400-\u9fff]/;
 
@@ -89,7 +92,7 @@ function check(name, ok, detail) {
 let failures = 0;
 
 try {
-    if (!await waitForPort(PORT)) throw new Error(`调试端口 ${PORT} 未就绪`);
+    if (!(await waitForPort(PORT))) throw new Error(`调试端口 ${PORT} 未就绪`);
 
     const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
     const page = list.find(target => target.type === 'page');
@@ -98,16 +101,24 @@ try {
     await session.send('Runtime.enable');
     const identifiers = await installChunked(session);
 
-    const evaluate = async expression => (await session.send('Runtime.evaluate', {
-        expression, returnByValue: true, awaitPromise: true,
-    })).result?.value;
+    const evaluate = async expression =>
+        (
+            await session.send('Runtime.evaluate', {
+                expression,
+                returnByValue: true,
+                awaitPromise: true,
+            })
+        ).result?.value;
 
     for (const url of URLS) {
         await session.send('Page.navigate', { url });
         await sleep(9000);
 
-        const snapshot = JSON.parse(await evaluate('JSON.stringify(window.__gnavSnapshot && window.__gnavSnapshot())') || 'null');
-        const probe = JSON.parse(await evaluate(`JSON.stringify((() => {
+        const snapshot = JSON.parse(
+            (await evaluate('JSON.stringify(window.__gnavSnapshot && window.__gnavSnapshot())')) || 'null',
+        );
+        const probe = JSON.parse(
+            (await evaluate(`JSON.stringify((() => {
             const header = document.querySelector('header.GlobalNav');
             if (!header) return { header: false };
             const labels = [...header.querySelectorAll('a,button,summary')]
@@ -118,12 +129,17 @@ try {
             const breadcrumbs = [...header.querySelectorAll('nav[data-component="Breadcrumbs"] a[href]')]
                 .map(a => ({ text: (a.textContent || '').trim(), path: a.pathname }));
             return { header: true, labels: unique, searchEntry: searchEntry ? searchEntry.textContent.trim() : null, breadcrumbs };
-        })())`) || 'null');
+        })())`)) || 'null',
+        );
 
         console.log(`\n## ${url}`);
         failures += !check('页面有 header.GlobalNav', probe?.header);
         const labels = probe?.labels || [];
-        failures += !check('头部导航出现中文', labels.some(text => CJK.test(text)), labels.slice(0, 10).join(' | '));
+        failures += !check(
+            '头部导航出现中文',
+            labels.some(text => CJK.test(text)),
+            labels.slice(0, 10).join(' | '),
+        );
         console.log(`    顶部搜索入口: ${JSON.stringify(probe?.searchEntry)}`);
         if (probe?.breadcrumbs?.length) {
             const bad = probe.breadcrumbs.filter(item => CJK.test(item.text));
@@ -131,14 +147,24 @@ try {
         }
         if (snapshot) {
             failures += !check('无未捕获错误', snapshot.errors.length === 0, JSON.stringify(snapshot.errors));
-            failures += !check('无 removeChild 错误', snapshot.removeChildErrors === 0, `removeChildErrors=${snapshot.removeChildErrors}`);
-            console.log(`    指标: 中文写入=${snapshot.cjkTextWrites} 回写=${snapshot.revertWrites} ` +
-                `销毁式写入=${snapshot.destructiveTextWrites} MO回调=${snapshot.moCallbacks}`);
-            console.log(`    覆盖: ${JSON.stringify(await evaluate('JSON.stringify(window.__gnavCoverage && window.__gnavCoverage())'))}`);
+            failures += !check(
+                '无 removeChild 错误',
+                snapshot.removeChildErrors === 0,
+                `removeChildErrors=${snapshot.removeChildErrors}`,
+            );
+            console.log(
+                `    指标: 中文写入=${snapshot.cjkTextWrites} 回写=${snapshot.revertWrites} ` +
+                    `销毁式写入=${snapshot.destructiveTextWrites} MO回调=${snapshot.moCallbacks}`,
+            );
+            console.log(
+                `    覆盖: ${JSON.stringify(await evaluate('JSON.stringify(window.__gnavCoverage && window.__gnavCoverage())'))}`,
+            );
         }
     }
 
-    for (const identifier of identifiers) { await session.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }).catch(() => {}); }
+    for (const identifier of identifiers) {
+        await session.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }).catch(() => {});
+    }
     session.close();
 } finally {
     spawn('taskkill', ['/F', '/T', '/PID', String(child.pid)], { stdio: 'ignore' });
