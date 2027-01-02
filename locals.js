@@ -380,6 +380,53 @@ function defineI18nAlias(locale, name, source) {
     });
 }
 
+// 公共文本与页面词条内嵌的日期共用同一套年月日顺序。
+function createDateRule() {
+    return [/\b(Updated (?:on )?|Commits on |Joined on |on )?(?:(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?),? )?(?:(\d{1,2})(?:st|nd|rd|th)? )?(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?: (\d{1,2})(?:st|nd|rd|th)?\b)?(?:,? (\d{4}))?\b/g, function (all, prefix, week, date1, month, date2, year) {
+        var prefixKey = {
+            "Updated on ": "更新于 ",
+            "Updated "   : "更新于 ",
+            "Commits on ": "提交于 ",
+            "Joined on " : "加入于 ",
+            //"Submitted ": "提交于 ", // 教育
+        };
+        var weekKey = {
+            "Sun"  : "周日",
+            "Mon"  : "周一",
+            "Tue"  : "周二",
+            "Wed"  : "周三",
+            "Thu"  : "周四",
+            "Fri"  : "周五",
+            "Sat"  : "周六"
+        };
+        var monthKey = {
+            "Jan": "1月",
+            "Feb": "2月",
+            "Mar": "3月",
+            "Apr": "4月",
+            "May": "5月",
+            "Jun": "6月",
+            "Jul": "7月",
+            "Aug": "8月",
+            "Sep": "9月",
+            "Oct": "10月",
+            "Nov": "11月",
+            "Dec": "12月"
+        };
+
+        // 处理日期
+        const date = date1 || date2;
+        if (!date && !year) return all; // May I ... 等非日期文本
+        var formattedDate = (year ? year + '年' : '') + monthKey[month.substring(0, 3)] + (date ? date + '日' : '');
+
+        // 处理星期
+        var formattedWeek = week ? '，' + weekKey[week.substring(0, 3)] : '';
+
+        // 返回翻译结果
+        return (prefixKey[prefix] ? prefixKey[prefix] : '') + formattedDate + formattedWeek;
+    }];
+}
+
 defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
     "static": { // 静态翻译
         // 错误页面
@@ -1799,47 +1846,7 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
          * 正则中的 ?? 前面的字符 重复0次或1次
          * 正则中的 ?: 非捕获符号(即关闭圆括号的捕获能力) 使用方法 (?: 匹配规则) -->该匹配不会被捕获 为 $数字
          */
-        [/(^Updated (?:on )?|^Commits on |^Joined on |on )?(?:(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)?,? )?(?:(\d{1,2})(?:st.|nd.|rd.|th.)?)? ?(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) ?(\d{1,2})?,? (\d{4})?/g, function (all, prefix, week, date1, month, date2, year) {
-            var prefixKey = {
-                "Updated "   : "更新于 ",
-                "Commits on ": "提交于 ",
-                "Joined on " : "加入于 ",
-                //"Submitted ": "提交于 ", // 教育
-            };
-            var weekKey = {
-                "Sun"  : "周日",
-                "Mon"  : "周一",
-                "Tue"  : "周二",
-                "Wed"  : "周三",
-                "Thu"  : "周四",
-                "Fri"  : "周五",
-                "Sat"  : "周六"
-            };
-            var monthKey = {
-                "Jan": "1月",
-                "Feb": "2月",
-                "Mar": "3月",
-                "Apr": "4月",
-                "May": "5月",
-                "Jun": "6月",
-                "Jul": "7月",
-                "Aug": "8月",
-                "Sep": "9月",
-                "Oct": "10月",
-                "Nov": "11月",
-                "Dec": "12月"
-            };
-
-            // 处理日期
-            var date = date1 ? date1 : date2;
-            var formattedDate = (year ? year + '年' : '') + monthKey[month.substring(0, 3)] + (date ? date + '日' : '');
-
-            // 处理星期
-            var formattedWeek = week ? '，' + weekKey[week.substring(0, 3)] : '';
-
-            // 返回翻译结果
-            return (prefixKey[prefix] ? prefixKey[prefix] : '') + formattedDate + formattedWeek;
-        }],
+        createDateRule(),
         /**
          * 相对时间格式处理
          *
@@ -1899,70 +1906,7 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
         [/to enable two-factor authentication as an additional security measure. Your activity on GitHub includes you in this requirement. You will need to enable two-factor authentication on your account before ?(.+?), or be restricted from account actions./, "启用双因素身份验证（2FA）作为额外安全措施。您在 GitHub 上的活动让您接收到此要求。您将需要在 $1 前启用双因素身份验证，否则会被限制账户操作。"],
     ],
     "time-regexp": [ // 时间正则翻译专项
-        /**
-         * 匹配时间格式
-         *
-         * 月 日 或 月 日, 年
-         * Mar 19, 2015 – Mar 19, 2016
-         * January 26 – March 19
-         * March 26
-         *
-         * 不知道是否稳定, 暂时先试用着. 2016-03-19 20:46:45
-         *
-         * 更新于 2021-10-04 15:19:18
-         * 增加 带介词 on 的格式，on 翻译不体现
-         * on Mar 19, 2015
-         * on March 26
-         *
-         * 更新于 2021-10-10 13:44:36
-         * on 星期(简写), 月 日 年  // 个人访问令牌 有效期
-         * on Tue, Nov 9 2021
-         *
-         * 2021-10-19 12:04:19 融合更多规则
-         *
-         * 4 Sep
-         * 30 Dec 2020
-         *
-         * on 4 Sep
-         * on 30 Dec 2020
-         *
-         * 2021-11-22 12:51:57 新增 格式
-         *
-         * 星期(全称), 月 日, 年 // 仓库-->洞察-->流量 图示标识
-         * Sunday, November 14, 2021
-         *
-         * Tip:
-         * 正则中的 ?? 前面的字符 重复0次或1次
-         * 正则中的 ?: 非捕获符号(即关闭圆括号的捕获能力) 使用方法 (?: 匹配规则) -->该匹配不会被捕获 为 $数字
-         */
-        [/(?:on |)(?:(\d{1,2}) |)(?:(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?), |)(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May(?:)??|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:,? |$))(\d{4}|)(\d{1,2}|)(?:,? (\d{4})|)/g, function (all, date1, week, month, year1, date2, year2) {
-            var weekKey = {
-                "Sun"  : "周日",
-                "Mon"  : "周一",
-                "Tue"  : "周二",
-                "Wed"  : "周三",
-                "Thu"  : "周四",
-                "Fri"  : "周五",
-                "Sat"  : "周六",
-            };
-            var monthKey = {
-                "Jan": "1月",
-                "Feb": "2月",
-                "Mar": "3月",
-                "Apr": "4月",
-                "May": "5月",
-                "Jun": "6月",
-                "Jul": "7月",
-                "Aug": "8月",
-                "Sep": "9月",
-                "Oct": "10月",
-                "Nov": "11月",
-                "Dec": "12月"
-            };
-            var date = date1 ? date1 : date2;
-            var year = year1 ? year1 : year2;
-            return (year ? year + '年' : '') + monthKey[month.substring(0, 3)] + (date ? date + '日' : '') + (week ? ', ' + weekKey[week.substring(0, 3)] : '');
-        }],
+        createDateRule(),
         /**
          * 相对时间格式处理
          *
