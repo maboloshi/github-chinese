@@ -89,9 +89,9 @@ VS Code 集成浏览器  |
 > - 🛡️ 稳定版：每周一同步开发版词库，更稳定
 
 > [!TIP]
-> **Safari / iPadOS + Tampermonkey 提示**：
-> - 「GitHub 源【开发版】」安装后若完全没有汉化、并弹出「词库文件 locals.js 未加载」，通常是 Tampermonkey 拉取 `raw.githubusercontent.com` 的 `@require` 词库失败（见 [#514](https://github.com/maboloshi/github-chinese/issues/514)）。请改用[南大镜像源【开发版】][main(nju.edu).user.js] 或 [GreasyFork 源【稳定版】][main(greasyfork).user.js]，或按下方「若无效」在 Tampermonkey 中开启 `外部(@require 和 @resource)` 后重新安装。
-> - Safari 下无需任何 Safari 专属修改；不要给脚本加 `@sandbox DOM`（会因 GitHub 的 CSP 被拦截，脚本完全不执行且没有提示）。
+> **安装后没有汉化 / 弹出「词库文件 locals.js 未加载」？**
+> - 通常是脚本管理器拉取 `raw.githubusercontent.com` 的 `@require` 词库失败（网络问题，与浏览器无关，见 [#514](https://github.com/maboloshi/github-chinese/issues/514)）。请改用[南大镜像源【开发版】][main(nju.edu).user.js] 或 [GreasyFork 源【稳定版】][main(greasyfork).user.js] 重新安装；仍无效时，按下方「若无效」在 Tampermonkey 中开启 `外部(@require 和 @resource)`。
+> - Safari 无需任何专属修改；自行修改脚本时不要加 `@sandbox DOM`（该注入方式会被 GitHub 的 CSP 拦截，脚本完全不执行且无提示）。
 
 ### VS Code 集成浏览器
 
